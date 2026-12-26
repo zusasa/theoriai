@@ -1,0 +1,9 @@
+rules_version='2';
+service cloud.firestore{match /databases/{database}/documents{
+ match /demoLeads/{id}{allow create:if true;allow read,update,delete:if false;}
+ match /users/{uid}{allow read,write,delete:if request.auth!=null&&request.auth.uid==uid;}
+ match /connections/{id}{allow read:if request.auth!=null&&resource.data.userId==request.auth.uid;allow write:if false;}
+ match /approvals/{id}{allow read:if request.auth!=null&&resource.data.userId==request.auth.uid;allow write:if false;}
+ match /auditEvents/{id}{allow read:if request.auth!=null&&resource.data.userId==request.auth.uid;allow write:if false;}
+ match /{document=**}{allow read,write:if false;}
+}}
