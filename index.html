@@ -3429,6 +3429,113 @@ body[data-route="live-chat"]{overscroll-behavior:none}
   .ios-kb{--kb-key-h:44px; --kb-gap:9px}
 }
 
+/* =====================================================================
+   Keyboard positioning cloned from Romello's reference photo
+   (mobile only; Live Test Chat + Admin Studio live preview).
+   Stack from the bottom, exactly as photographed:
+     1. full-bleed keyboard tray flush to both edges and the bottom,
+        large rounded top corners, suggestion bar, tall white keys,
+        emoji/mic row inside the safe area;
+     2. floating frosted accessory pill inset from the edges —
+        up-chevron, down-chevron, checkmark;
+     3. composer pill nearly full width with the sky-blue focused
+        border + glow, +, mic, and solid blue circular send.
+   Content sits behind/above the stack; the sheet stays locked.
+   ===================================================================== */
+@media (max-width:640px){
+  /* composer pill: ~8px side margins, ~64px tall, fully rounded */
+  .composer-wrap{padding-left:8px; padding-right:8px}
+  .drawer-composer-wrap{padding-left:8px; padding-right:8px}
+  .composer,.drawer-composer{min-height:64px; border-radius:999px;
+    padding:6px; align-items:flex-end}
+  .composer textarea,.drawer-composer textarea{min-height:50px;
+    font-size:17px; line-height:1.4; padding:13px 8px}
+  .composer .plus-btn,.composer .mic-btn,
+  .drawer-plus,.drawer-mic{width:44px; height:44px; margin-bottom:3px}
+  .composer .send-btn,.drawer-send{width:50px; height:50px; margin-bottom:0}
+  .composer .send-btn.ready,.drawer-send.ready{
+    background:linear-gradient(150deg,#0ea5e9,#0284c7); color:#ffffff;
+    box-shadow:0 10px 24px -8px rgba(2,132,199,.75),inset 0 1px 0 rgba(255,255,255,.45)}
+  /* focused state from the photo: sky border + soft blue glow ring */
+  body.ios-kb-open .composer,body.ios-kb-open .drawer-composer,
+  .composer:focus-within,.drawer-composer:focus-within{
+    border-color:#0ea5e9;
+    box-shadow:0 18px 44px -14px rgba(2,32,54,.35),
+      0 0 0 4px rgba(56,189,248,.28),0 0 26px rgba(56,189,248,.35)}
+  /* gaps in the stack show the content behind, like the photo */
+  body.ios-kb-open .composer-wrap,
+  body.ios-kb-open .drawer-composer-wrap{background:transparent}
+
+  /* the keyboard element is now the whole stack: transparent wrapper
+     holding the accessory pill above the opaque tray */
+  .ios-kb{--kb-bg:#d3d6de; --kb-key:#ffffff; --kb-special:#ffffff;
+    --kb-key-h:clamp(44px,13.3vw,56px); --kb-gap:clamp(9px,2.8vw,12px);
+    background:transparent; padding:0;
+    margin:24px -8px calc(-10px - var(--safe-bottom))}
+  .drawer-composer-wrap .ios-kb{
+    margin:24px -8px calc(-12px - var(--safe-bottom))}
+  html[data-theme="dark"] .ios-kb{--kb-bg:#1b1c1f; --kb-key:#3d3e42;
+    --kb-special:#3d3e42}
+
+  /* floating accessory pill: inset ~16px, ~52px, frosted, rounded */
+  .ios-kb-accessory{display:flex; align-items:center; height:52px;
+    margin:0 16px 14px; padding:0 10px; border-radius:999px;
+    background:rgba(255,255,255,.92); color:#000000;
+    border:1px solid rgba(15,40,60,.14);
+    backdrop-filter:blur(16px) saturate(1.5);
+    -webkit-backdrop-filter:blur(16px) saturate(1.5);
+    box-shadow:0 16px 36px -14px rgba(2,32,54,.35),
+      inset 0 1px 0 rgba(255,255,255,.9)}
+  html[data-theme="dark"] .ios-kb-accessory{
+    background:rgba(28,30,34,.92); color:#ffffff;
+    border-color:rgba(186,230,253,.20);
+    box-shadow:0 16px 36px -14px rgba(0,0,0,.8),
+      inset 0 1px 0 rgba(186,230,253,.14)}
+  .ios-kb-acc-btn{width:52px; height:44px; display:grid; place-items:center;
+    border-radius:999px; color:inherit}
+  .ios-kb-acc-btn:active{background:rgba(120,120,128,.22)}
+  .ios-kb-acc-btn:disabled{color:#b7bcc4; pointer-events:none}
+  html[data-theme="dark"] .ios-kb-acc-btn:disabled{color:#5b5e64}
+  .ios-kb-acc-spacer{flex:1}
+
+  /* tray: full-bleed, flush bottom, large rounded top corners */
+  .ios-kb-tray{background:var(--kb-bg); color:var(--kb-text);
+    border-radius:24px 24px 0 0; padding:0 0 calc(2px + var(--safe-bottom));
+    box-shadow:0 -14px 40px -18px rgba(2,32,54,.35),
+      inset 0 1px 0 rgba(255,255,255,.55)}
+  html[data-theme="dark"] .ios-kb-tray{
+    box-shadow:0 -14px 40px -18px rgba(0,0,0,.8),
+      inset 0 1px 0 rgba(255,255,255,.10)}
+
+  /* suggestion bar: three equal columns, thin dividers, ~44px */
+  .ios-kb-suggest{height:44px; padding:0 4px}
+  .ios-kb-sug{font-size:clamp(.98rem,4.4vw,1.08rem)}
+  .ios-kb-sug+.ios-kb-sug{border-left:1px solid var(--kb-div)}
+
+  /* keys at photo proportions: ~6px side padding/gaps, ~10px radius,
+     lowercase letters ~24px at 390px wide, scaling 320–430px */
+  .ios-kb-keys{padding:2px 6px 0}
+  .ios-kb-row{gap:clamp(5px,1.6vw,7px)}
+  .ios-kb-row.offset{padding:0 clamp(16px,6.2vw,27px)}
+  .ios-kb-key{border-radius:10px; font-size:clamp(20px,6.2vw,26px);
+    box-shadow:0 1px 1px rgba(0,0,0,.22)}
+  .ios-kb-key.special{font-size:clamp(.95rem,4.6vw,1.08rem); font-weight:560}
+  .ios-kb-key.space{font-size:clamp(.92rem,4.4vw,1.02rem)}
+  .ios-kb-key.return{font-size:clamp(.95rem,4.6vw,1.08rem)}
+
+  /* bottom tray row: smiley bottom-left, microphone bottom-right */
+  .ios-kb-bottom{display:flex; align-items:center; height:52px;
+    padding:2px 14px 0}
+  .ios-kb-bottom-btn{width:48px; height:48px; display:grid;
+    place-items:center; border-radius:50%; color:var(--kb-text)}
+  .ios-kb-bottom-btn:active{background:rgba(120,120,128,.28)}
+  .ios-kb-bottom-btn[aria-pressed="true"]{background:rgba(120,120,128,.30)}
+  .ios-kb-bottom-spacer{flex:1}
+}
+@media (prefers-reduced-motion:reduce){
+  .ios-kb-accessory,.ios-kb-tray{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -8993,14 +9100,16 @@ function mobile(){ return !!(mq&&mq.matches); }
 
 var state={open:false,target:null,layer:"alpha",shift:"off",autoCap:true,
   lastSpaceAt:0,lastShiftAt:0,closeTimer:0,returnLong:false,
-  pinEl:null,pinned:false,pinTop:0,pinRaf:0,locked:false,lockY:0};
-var kb,suggestEl,keysEl,popEl,accentEl,hideBtn;
+  pinEl:null,pinned:false,pinTop:0,pinRaf:0,locked:false,lockY:0,
+  hist:{main:[],drawer:[]},histIdx:null,histDraft:""};
+var kb,accessoryEl,accUpBtn,accDownBtn,accCheckBtn,trayEl,suggestEl,
+  keysEl,bottomEl,emojiBtn,globeBtn,trayMicBtn,popEl,accentEl;
 var deleteTimer=0,deleteRepeat=0,longTimer=0,accentBase=null,lastEffShift=null;
 
 var ACCENTS={a:"áàäâãå",e:"éèëê",i:"íìïî",o:"óòöôõ",u:"úùüû",n:"ñ",c:"ç",
   y:"ýÿ",s:"ß","!":"¡","?":"¿","'":"’",'"':"“”"};
 var DICT={
- en:["hello","thanks","please","booking","book","appointment","tomorrow","today",
+ en:["hey","hello","thanks","please","booking","book","appointment","tomorrow","today",
   "openings","available","availability","price","pricing","cost","hours","spanish",
   "english","reschedule","cancel","confirm","name","phone","number","service",
   "offer","human","help","question","morning","afternoon","evening","want","need",
@@ -9036,7 +9145,13 @@ var ICON={
  del:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5h9A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19h-9L4 12Z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg>',
  globe:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>',
  emoji:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.8 1.2 2 1.9 3.5 1.9s2.7-.7 3.5-1.9"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.4"/></svg>',
- hide:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>'
+ hide:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>',
+ chevUp:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>',
+ chevDown:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>',
+ check:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>',
+ returnKey:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5a4 4 0 0 1-4 4H5"/><path d="m9.5 10-4.5 4 4.5 4"/></svg>',
+ smiley:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.3 14.2c.9 1.5 2.2 2.3 3.7 2.3s2.8-.8 3.7-2.3"/><path d="M9 9.6h.01M15 9.6h.01" stroke-width="2.6"/></svg>',
+ mic:'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg>'
 };
 
 /* ---------- device keyboard on/off by breakpoint ---------- */
@@ -9056,17 +9171,55 @@ function applyInputMode(){
 }
 
 /* ---------- build the tray once; it moves to the active composer ---------- */
+function accBtn(action,html){
+  var b=document.createElement("button");
+  b.type="button"; b.tabIndex=-1; b.className="ios-kb-acc-btn";
+  b.dataset.kbAction=action; b.innerHTML=html;
+  return b;
+}
 function buildKb(){
   kb=document.createElement("div");
   kb.className="ios-kb"; kb.id="iosKb"; kb.hidden=true;
   kb.setAttribute("role","group");
+  /* floating accessory pill above the tray, as in the photo:
+     up-chevron, down-chevron (grayed when unavailable), checkmark */
+  accessoryEl=document.createElement("div");
+  accessoryEl.className="ios-kb-accessory";
+  accUpBtn=accBtn("hist-up",ICON.chevUp);
+  accDownBtn=accBtn("hist-down",ICON.chevDown);
+  accCheckBtn=accBtn("confirm",ICON.check);
+  var accSpacer=document.createElement("span");
+  accSpacer.className="ios-kb-acc-spacer";
+  accessoryEl.appendChild(accUpBtn); accessoryEl.appendChild(accDownBtn);
+  accessoryEl.appendChild(accSpacer); accessoryEl.appendChild(accCheckBtn);
+  /* full-bleed tray: suggestion bar, keys, emoji/mic bottom row */
+  trayEl=document.createElement("div"); trayEl.className="ios-kb-tray";
   suggestEl=document.createElement("div"); suggestEl.className="ios-kb-suggest";
   keysEl=document.createElement("div"); keysEl.className="ios-kb-keys";
+  bottomEl=document.createElement("div"); bottomEl.className="ios-kb-bottom";
+  emojiBtn=document.createElement("button");
+  emojiBtn.type="button"; emojiBtn.tabIndex=-1;
+  emojiBtn.className="ios-kb-bottom-btn";
+  emojiBtn.dataset.kbAction="emoji-toggle"; emojiBtn.innerHTML=ICON.smiley;
+  globeBtn=document.createElement("button");
+  globeBtn.type="button"; globeBtn.tabIndex=-1;
+  globeBtn.className="ios-kb-bottom-btn";
+  globeBtn.dataset.kbAction="globe"; globeBtn.innerHTML=ICON.globe;
+  trayMicBtn=document.createElement("button");
+  trayMicBtn.type="button"; trayMicBtn.tabIndex=-1;
+  trayMicBtn.className="ios-kb-bottom-btn";
+  trayMicBtn.dataset.kbAction="tray-mic"; trayMicBtn.innerHTML=ICON.mic;
+  var bottomSpacer=document.createElement("span");
+  bottomSpacer.className="ios-kb-bottom-spacer";
+  bottomEl.appendChild(emojiBtn); bottomEl.appendChild(globeBtn);
+  bottomEl.appendChild(bottomSpacer); bottomEl.appendChild(trayMicBtn);
+  trayEl.appendChild(suggestEl); trayEl.appendChild(keysEl);
+  trayEl.appendChild(bottomEl);
   popEl=document.createElement("div"); popEl.className="ios-kb-pop";
   popEl.hidden=true; popEl.setAttribute("aria-hidden","true");
   accentEl=document.createElement("div"); accentEl.className="ios-kb-accents";
   accentEl.hidden=true;
-  kb.appendChild(suggestEl); kb.appendChild(keysEl);
+  kb.appendChild(accessoryEl); kb.appendChild(trayEl);
   kb.appendChild(popEl); kb.appendChild(accentEl);
   mainWrap.appendChild(kb);
   kb.addEventListener("pointerdown",onKbPointerDown);
@@ -9091,29 +9244,49 @@ function charRow(chars,offset){
   var row=document.createElement("div");
   row.className="ios-kb-row"+(offset?" offset":"");
   chars.split("").forEach(function(ch){
-    var shown=/[a-záéíóúñüç]/i.test(ch)&&effShift()?ch.toUpperCase():ch;
-    row.appendChild(keyBtn(shown,{char:ch,aria:shown}));
+    row.appendChild(keyBtn(ch,{char:ch,aria:ch}));
   });
   return row;
 }
+function spaceBtn(flex){
+  /* blank space bar in English like the photo; "espacio" in Spanish */
+  return keyBtn(isEs()?"espacio":"",{cls:"space",flex:flex,action:"space",
+    aria:L("Space","Espacio")});
+}
+function returnBtn(flex){
+  /* return-arrow key in English like the photo; "enviar" in Spanish */
+  return keyBtn(isEs()?"enviar":"",{cls:"special return",flex:flex,
+    action:"return",html:isEs()?null:ICON.returnKey,
+    aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")});
+}
 function bottomRow(modeLabel){
   var row=document.createElement("div"); row.className="ios-kb-row";
-  row.appendChild(keyBtn(modeLabel,{cls:"special",flex:1.55,action:"mode",
+  row.appendChild(keyBtn(modeLabel,{cls:"special",flex:2.35,action:"mode",
     aria:modeLabel==="ABC"?L("Letters keyboard","Teclado de letras")
       :L("Numbers and symbols","Números y símbolos")}));
-  row.appendChild(keyBtn("",{cls:"special",flex:1.05,action:"emoji",
-    html:ICON.emoji,aria:L("Emoji keyboard","Teclado de emojis")}));
-  row.appendChild(keyBtn("",{cls:"special",flex:1.05,action:"globe",
-    html:ICON.globe,aria:isEs()?"Switch to English":"Cambiar a español"}));
-  row.appendChild(keyBtn(L("space","espacio"),{cls:"space",flex:4.6,action:"space",
-    aria:L("Space","Espacio")}));
-  row.appendChild(keyBtn(L("send","enviar"),{cls:"special return",flex:2.05,action:"return",
-    aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")}));
+  row.appendChild(spaceBtn(4.9));
+  row.appendChild(returnBtn(2.35));
   return row;
 }
 function renderKeys(){
   lastEffShift=effShift();
   kb.setAttribute("aria-label",L("In-app keyboard","Teclado en la aplicación"));
+  if(accUpBtn){
+    accUpBtn.setAttribute("aria-label",
+      L("Previous message or suggestion","Mensaje o sugerencia anterior"));
+    accDownBtn.setAttribute("aria-label",
+      L("Next message","Mensaje siguiente"));
+    accCheckBtn.setAttribute("aria-label",
+      L("Done — hide keyboard","Listo — ocultar el teclado"));
+    emojiBtn.setAttribute("aria-label",state.layer==="emoji"
+      ?L("Letters keyboard","Teclado de letras")
+      :L("Emoji keyboard","Teclado de emojis"));
+    emojiBtn.setAttribute("aria-pressed",
+      state.layer==="emoji"?"true":"false");
+    globeBtn.setAttribute("aria-label",
+      isEs()?"Switch to English":"Cambiar a español");
+    trayMicBtn.setAttribute("aria-label",L("Voice input","Entrada de voz"));
+  }
   keysEl.innerHTML="";
   var layer=state.layer;
   if(layer==="alpha"){
@@ -9126,8 +9299,7 @@ function renderKeys(){
       aria:state.shift==="caps"?L("Caps lock on. Tap to turn off.","Mayúsculas fijas activadas. Toca para desactivar.")
         :L("Shift. Double-tap for caps lock.","Mayúsculas. Toca dos veces para fijarlas.")}));
     "zxcvbnm".split("").forEach(function(ch){
-      var shown=effShift()?ch.toUpperCase():ch;
-      row.appendChild(keyBtn(shown,{char:ch,aria:shown}));
+      row.appendChild(keyBtn(ch,{char:ch,aria:ch}));
     });
     row.appendChild(keyBtn("",{cls:"special",flex:1.42,action:"delete",
       html:ICON.del,aria:L("Delete","Borrar")}));
@@ -9173,10 +9345,8 @@ function renderKeys(){
       aria:L("Letters keyboard","Teclado de letras")}));
     er.appendChild(keyBtn("",{cls:"special",flex:1.42,action:"delete",
       html:ICON.del,aria:L("Delete","Borrar")}));
-    er.appendChild(keyBtn(L("space","espacio"),{cls:"space",flex:4.6,action:"space",
-      aria:L("Space","Espacio")}));
-    er.appendChild(keyBtn(L("send","enviar"),{cls:"special return",flex:2.05,action:"return",
-      aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")}));
+    er.appendChild(spaceBtn(4.6));
+    er.appendChild(returnBtn(2.05));
     keysEl.appendChild(er);
   }
 }
@@ -9206,6 +9376,7 @@ function afterEdit(){
   updateAutoCap();
   renderSuggestions();
   if(effShift()!==lastEffShift) renderKeys();
+  updateAccessory();
 }
 function insertText(text){
   var input=target(); if(!input) return;
@@ -9285,20 +9456,85 @@ function renderSuggestions(){
   suggestEl.innerHTML="";
   var cw=currentWord();
   var cap=effShift()||/^[A-ZÀ-Þ]/.test(cw.word);
-  suggestions().forEach(function(w){
-    var shown=cap?capWord(w):w;
+  var list=suggestions();
+  /* iOS style from the photo: the typed word, quoted, in column one */
+  if(cw.word) list=[{word:cw.word,label:'"'+cw.word+'"'}]
+    .concat(list.slice(0,2).map(function(w){return {word:w};}));
+  else list=list.slice(0,3).map(function(w){return {word:w};});
+  while(list.length<3) list.push(null);
+  list.forEach(function(item){
+    if(!item){
+      var spacer=document.createElement("span");
+      spacer.className="ios-kb-sug"; spacer.setAttribute("aria-hidden","true");
+      suggestEl.appendChild(spacer);
+      return;
+    }
+    var shown=item.label||(cap?capWord(item.word):item.word);
     var b=document.createElement("button");
     b.type="button"; b.tabIndex=-1; b.className="ios-kb-sug";
-    b.dataset.kbAction="suggestion"; b.dataset.kbWord=w;
+    b.dataset.kbAction="suggestion"; b.dataset.kbWord=item.word;
     b.textContent=shown;
     b.setAttribute("aria-label",L("Insert suggestion ","Insertar sugerencia ")+shown);
     suggestEl.appendChild(b);
   });
-  hideBtn=document.createElement("button");
-  hideBtn.type="button"; hideBtn.tabIndex=-1; hideBtn.className="ios-kb-hide";
-  hideBtn.dataset.kbAction="hide"; hideBtn.innerHTML=ICON.hide;
-  hideBtn.setAttribute("aria-label",L("Hide keyboard","Ocultar el teclado"));
-  suggestEl.appendChild(hideBtn);
+  updateAccessory();
+}
+/* ---------- accessory pill: history chevrons + checkmark ---------- */
+function histKey(){ return state.target===drawerInput?"drawer":"main"; }
+function recordHistory(input){
+  if(!input) return;
+  var value=input.value.trim();
+  if(!value) return;
+  var list=state.hist[input===drawerInput?"drawer":"main"];
+  if(list[list.length-1]!==value) list.push(value);
+  if(list.length>30) list.shift();
+  state.histIdx=null; state.histDraft="";
+}
+function updateAccessory(){
+  if(!accUpBtn) return;
+  var list=state.hist[histKey()];
+  /* up is live when there is history to recall or a suggestion to
+     accept; down stays grayed (as in the photo) until you have
+     stepped back into history */
+  accUpBtn.disabled=!(state.histIdx===null||state.histIdx>0);
+  accDownBtn.disabled=state.histIdx===null;
+  accUpBtn.setAttribute("aria-disabled",accUpBtn.disabled?"true":"false");
+  accDownBtn.setAttribute("aria-disabled",accDownBtn.disabled?"true":"false");
+}
+function setInputValue(value){
+  var input=target(); if(!input) return;
+  focusTarget();
+  input.value=value;
+  try{ input.setSelectionRange(value.length,value.length); }catch(err){}
+  afterEdit();
+}
+function pressHistUp(){
+  var input=target(); if(!input) return;
+  var list=state.hist[histKey()];
+  if(list.length&&(state.histIdx===null||state.histIdx>0)){
+    if(state.histIdx===null){
+      state.histDraft=input.value;
+      state.histIdx=list.length-1;
+    }else state.histIdx--;
+    setInputValue(list[state.histIdx]);
+    return;
+  }
+  if(state.histIdx!==null) return; /* already at the oldest message */
+  /* no history yet: accept the top suggestion, like the photo bar */
+  var top=suggestions()[0];
+  if(top) insertSuggestion(top);
+}
+function pressHistDown(){
+  if(state.histIdx===null) return;
+  var list=state.hist[histKey()];
+  if(state.histIdx<list.length-1){
+    state.histIdx++;
+    setInputValue(list[state.histIdx]);
+  }else{
+    state.histIdx=null;
+    setInputValue(state.histDraft);
+    state.histDraft="";
+  }
 }
 function insertSuggestion(word){
   var input=target(); if(!input) return;
@@ -9353,6 +9589,7 @@ function pressShift(){
 }
 function pressReturn(){
   var input=target(); if(!input) return;
+  recordHistory(input);
   var form=input===drawerInput?$("drawerComposer"):$("composer");
   focusTarget();
   if(form.requestSubmit) form.requestSubmit();
@@ -9382,6 +9619,17 @@ function runAction(action,btn){
   else if(action==="symbols"){ state.layer="symbols"; renderKeys(); }
   else if(action==="numbers"){ state.layer="numbers"; renderKeys(); }
   else if(action==="emoji"){ state.layer="emoji"; renderKeys(); }
+  else if(action==="emoji-toggle"){
+    state.layer=state.layer==="emoji"?"alpha":"emoji"; renderKeys();
+  }
+  else if(action==="tray-mic"){
+    var mic=state.target===drawerInput?$("drawerMicBtn"):$("micBtn");
+    if(mic) mic.click();
+    setTimeout(focusTarget,30);
+  }
+  else if(action==="hist-up") pressHistUp();
+  else if(action==="hist-down") pressHistDown();
+  else if(action==="confirm") closeKb(false,true);
   else if(action==="globe") pressGlobe();
   else if(action==="hide") closeKb(false,true);
   else if(action==="suggestion") insertSuggestion(btn.dataset.kbWord||"");
@@ -9581,6 +9829,7 @@ function openKb(input){
     updateAutoCap();
   }
   state.open=true;
+  state.histIdx=null; state.histDraft="";
   /* reopening mid-close starts from the current height, never snaps */
   var startH=(!kb.hidden&&kb.style.height)?kb.offsetHeight:0;
   var startMargin=startH?getComputedStyle(kb).marginTop:"0px";
@@ -9618,6 +9867,7 @@ function closeKb(instant,blur){
   if(!state.open) return;
   capturePin();
   state.open=false;
+  state.histIdx=null; state.histDraft="";
   hidePop(); hideAccents(); stopDeleteRepeat(); clearTimeout(longTimer);
   if(blur&&state.target&&document.activeElement===state.target) state.target.blur();
   if(instant||reduced){
@@ -9699,6 +9949,9 @@ function closeKb(instant,blur){
   input.addEventListener("input",function(){
     if(state.open&&state.target===input) renderSuggestions();
   });
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey) recordHistory(input);
+  },true);
   /* hardware keyboards at phone widths still type, readonly or not */
   input.addEventListener("keydown",function(e){
     if(!mobile()||e.metaKey||e.ctrlKey||e.altKey) return;
@@ -9730,6 +9983,7 @@ document.addEventListener("pointerdown",function(e){
   if(e.target.closest(".ios-kb")) return;
   if(e.target===state.target) return;
   if(e.target.closest("#sendBtn,#drawerSend,[data-lang-btn],.quick button,.drawer-suggestion")){
+    if(e.target.closest("#sendBtn,#drawerSend")) recordHistory(state.target);
     e.preventDefault();
     return;
   }
