@@ -3610,6 +3610,58 @@ html{background:var(--bg)}
     transition:none}
 }
 
+/* =====================================================================
+   Visual-viewport bottom anchor + zero strip below the tray (mobile)
+   Real iPhone Safari proved bottom:0 is not enough: fixed elements
+   are clipped to the VISUAL viewport, so the tray ended at the
+   visual bottom while the browser-chrome zone below it still
+   painted page content and the white theme-color band around the
+   home indicator. Script now tracks visualViewport (resize+scroll)
+   into --kb-vv-bottom (true visible bottom in layout coords) and
+   --kb-below (visual bottom -> physical screen bottom, covering
+   browser chrome + safe area). While the keyboard is open:
+     - the composer stack / form tray anchor by top+translateY(-100%)
+       to the visual bottom, so the tray bottom is the visible
+       bottom in every browser, drawer and live-chat sheet included;
+     - an opaque tray-color filler in DOCUMENT space (the only space
+       Safari paints under its bottom chrome) covers everything
+       from the tray bottom through the safe area to the physical
+       edge — no content strip, no white band;
+     - html background and the theme-color meta switch to the tray
+       color (script) so the chrome itself tints to match, and are
+       restored to the page theme the moment the keyboard closes.
+   Closed, the page background/theme-color match the day/night theme,
+   so no white band sits under the composer or bottom sheet either.
+   ===================================================================== */
+:root{--kb-below:0px; --kb-vv-bottom:100dvh}
+@media (max-width:640px){
+  body{background-color:var(--bg)}
+  body.ios-kb-open{--kb-tray-bg:#d3d6de}
+  html[data-theme="dark"] body.ios-kb-open{--kb-tray-bg:#1b1c1f}
+  html:has(body.ios-kb-open){background:#d3d6de}
+  html[data-theme="dark"]:has(body.ios-kb-open){background:#1b1c1f}
+  /* document-space filler: top/height set by script from
+     visualViewport; z-index above page content, below the stack */
+  .ios-kb-below-fill{position:absolute; left:0; right:0; z-index:54;
+    background:var(--kb-tray-bg,#d3d6de); pointer-events:none}
+  .ios-kb-below-fill[hidden]{display:none!important}
+  /* fixed-space filler too, for webviews that do paint fixed
+     overflow past the visual bottom: tray color all the way down */
+  .ios-kb::after{top:calc(100% - 1px);
+    height:calc(var(--kb-below,0px) + 48px + var(--safe-bottom))}
+  /* anchor the whole stack to the visual viewport bottom */
+  body.ios-kb-open .composer-wrap{top:var(--kb-vv-bottom,100dvh);
+    bottom:auto; transform:translateY(-100%); transition:none}
+  .ios-kb.ios-kb-form{top:var(--kb-vv-bottom,100dvh); bottom:auto;
+    transform:translateY(-100%)}
+  body.ios-kb-open .app-drawer,body.ios-kb-open .left-drawer{
+    height:var(--kb-vv-bottom,100dvh);
+    max-height:var(--kb-vv-bottom,100dvh)}
+  body.ios-kb-open[data-route="live-chat"] .main{
+    height:var(--kb-vv-bottom,100dvh);
+    max-height:var(--kb-vv-bottom,100dvh)}
+}
+
 </style>
 </head>
 <body>
@@ -9185,7 +9237,7 @@ var state={open:false,target:null,kind:"chat",variant:"chat",
   pinEl:null,pinned:false,pinTop:0,pinRaf:0,locked:false,lockY:0,
   hist:{main:[],drawer:[]},histIdx:null,histDraft:""};
 var kb,accessoryEl,accUpBtn,accDownBtn,accCheckBtn,trayEl,suggestEl,
-  keysEl,bottomEl,emojiBtn,globeBtn,trayMicBtn,popEl,accentEl;
+  keysEl,bottomEl,emojiBtn,globeBtn,trayMicBtn,popEl,accentEl,fillEl;
 var deleteTimer=0,deleteRepeat=0,longTimer=0,accentBase=null,lastEffShift=null;
 
 var ACCENTS={a:"áàäâãå",e:"éèëê",i:"íìïî",o:"óòöôõ",u:"úùüû",n:"ñ",c:"ç",
@@ -9382,6 +9434,14 @@ function buildKb(){
   kb.appendChild(accessoryEl); kb.appendChild(trayEl);
   kb.appendChild(popEl); kb.appendChild(accentEl);
   mainWrap.appendChild(kb);
+  /* opaque tray-color filler in document space: covers the zone
+     between the visual-viewport bottom (where iOS Safari clips
+     fixed elements) and the physical screen bottom, so no page
+     content or white band can show under the tray */
+  fillEl=document.createElement("div");
+  fillEl.className="ios-kb-below-fill"; fillEl.hidden=true;
+  fillEl.setAttribute("aria-hidden","true");
+  document.body.appendChild(fillEl);
   kb.addEventListener("pointerdown",onKbPointerDown);
   kb.addEventListener("click",onKbClick);
   kb.addEventListener("contextmenu",function(e){ e.preventDefault(); });
@@ -10247,6 +10307,77 @@ function syncFormHeight(){
   document.documentElement.style.setProperty(
     "--kb-form-h",Math.round(kb.getBoundingClientRect().height)+"px");
 }
+/* ---------- visual-viewport bottom anchor (real iOS Safari) ----------
+   Fixed elements are clipped to the visual viewport, whose bottom
+   sits above the physical screen bottom while Safari's bottom
+   chrome / home-indicator zone is reserved: that zone paints
+   document content plus the theme-color, which is exactly the
+   content strip + white band seen under the tray on device.
+   Track visualViewport into CSS vars so the stack anchors to the
+   true visible bottom, position the document-space tray filler
+   from there through the safe area to the physical edge, and tint
+   theme-color to the tray while open (restored on close). */
+var themeMetas=null,themeOrig=null;
+function trayColor(){
+  return document.documentElement.dataset.theme==="dark"
+    ?"#1b1c1f":"#d3d6de";
+}
+function syncKbViewport(){
+  var vv=window.visualViewport;
+  var visualBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
+  var below=Math.max(0,window.innerHeight-visualBottom);
+  /* screen.height is the physical device height only when the page
+     spans the full device width (phone Safari / webview); in a
+     narrow desktop window it would invent a gap, so ignore it */
+  if(window.screen&&Math.abs(window.screen.width-window.innerWidth)<=2)
+    below=Math.max(below,window.screen.height-visualBottom);
+  below=Math.min(160,Math.max(0,Math.round(below)));
+  var root=document.documentElement;
+  root.style.setProperty("--kb-vv-bottom",Math.round(visualBottom)+"px");
+  root.style.setProperty("--kb-below",below+"px");
+  var showing=!!(mobile()&&kb&&!kb.hidden);
+  if(fillEl){
+    fillEl.hidden=!showing;
+    if(showing){
+      /* document coords of the visual bottom: while the background
+         is scroll-locked the body is fixed at -lockY and becomes
+         the filler's containing block, so lockY is the scroll
+         offset either way */
+      var docY=state.locked?state.lockY
+        :(window.scrollY||window.pageYOffset||0);
+      fillEl.style.top=Math.round(docY+visualBottom-1)+"px";
+      fillEl.style.height=(below+40)+"px";
+    }
+  }
+  if(!themeMetas){
+    themeMetas=Array.prototype.slice.call(
+      document.querySelectorAll('meta[name="theme-color"]'));
+    themeOrig=themeMetas.map(function(m){ return m.getAttribute("content"); });
+  }
+  themeMetas.forEach(function(m,i){
+    m.setAttribute("content",showing?trayColor():themeOrig[i]);
+  });
+}
+var kbVpRaf=0;
+function queueKbViewport(){
+  if(kbVpRaf) return;
+  kbVpRaf=requestAnimationFrame(function(){
+    kbVpRaf=0; syncKbViewport();
+  });
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",queueKbViewport);
+  window.visualViewport.addEventListener("scroll",queueKbViewport);
+}
+window.addEventListener("resize",queueKbViewport);
+window.addEventListener("scroll",function(){
+  if(state.open&&!state.locked) queueKbViewport();
+},{passive:true});
+if("MutationObserver" in window){
+  new MutationObserver(queueKbViewport).observe(
+    document.documentElement,
+    {attributes:true,attributeFilter:["data-theme"]});
+}
 function scrollFieldIntoView(input){
   if(!input||state.kind!=="form") return;
   requestAnimationFrame(function(){
@@ -10309,6 +10440,7 @@ function openKb(input){
   var startH=(!kb.hidden&&kb.style.height)?kb.offsetHeight:0;
   var startMargin=startH?getComputedStyle(kb).marginTop:"0px";
   kb.hidden=false;
+  syncKbViewport();
   renderKeys(); renderSuggestions(); updateAccessory();
   if(state.kind==="chat") lockBackground();
   if(state.kind==="form"){
@@ -10357,6 +10489,7 @@ function finishClose(rows){
   document.documentElement.style.removeProperty("--kb-form-h");
   (rows||[]).forEach(function(el){ el.style.maxHeight=""; });
   unlockBackground();
+  syncKbViewport();
   applyPin();
 }
 function closeKb(instant,blur){
@@ -10587,6 +10720,7 @@ if(mq){
 window.addEventListener("orientationchange",function(){
   setTimeout(function(){
     applyInputMode();
+    syncKbViewport();
     if(state.open){
       capturePin(); applyPin(); syncFormHeight();
       scrollFieldIntoView(state.target);
@@ -10711,7 +10845,10 @@ window.addEventListener("hashchange",function(){
 
 buildKb();
 applyInputMode();
+syncKbViewport();
 window.TAIKeyboard={
+  syncViewport:function(){ syncKbViewport(); },
+  belowFill:function(){ return fillEl; },
   open:function(which){
     var input=which==="drawer"?drawerInput
       :which==="main"||!which?mainInput
