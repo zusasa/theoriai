@@ -2289,6 +2289,175 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
   .splash.done{transform:none; transition:opacity .2s ease, visibility 0s .2s}
 }
 
+/* =====================================================================
+   Admin Studio live demo: ChatGPT-style right app drawer
+   ===================================================================== */
+.studio-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px}
+.studio-actions .btn{flex:1 1 190px; justify-content:center}
+.studio-actions .btn-outline{background:var(--surface)}
+.app-drawer{--drawer-accent:#0284c7; width:min(520px,94vw); height:100dvh;
+  padding:0; overflow:hidden; border-radius:28px 0 0 28px;
+  background:
+    radial-gradient(560px 300px at 92% -8%,rgba(56,189,248,.20),transparent 64%),
+    linear-gradient(180deg,var(--bg),var(--recess) 58%,var(--bg));
+  box-shadow:-44px 0 96px -36px rgba(3,50,80,.72),inset 1px 0 0 rgba(255,255,255,.65)}
+html[data-theme="dark"] .app-drawer{background:
+    radial-gradient(560px 300px at 92% -8%,rgba(14,165,233,.28),transparent 64%),
+    linear-gradient(180deg,#050d16,#000000 58%,#03121f);
+  box-shadow:-44px 0 96px -30px rgba(0,0,0,.95),inset 1px 0 0 rgba(186,230,253,.12)}
+.drawer-head{flex:none; gap:8px; margin:0;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5)}
+.drawer-icon-btn{width:40px; height:40px; flex:none; border-radius:50%; display:grid; place-items:center;
+  color:var(--muted); background:transparent; border:1px solid transparent;
+  transition:background .2s,color .2s,transform .25s var(--spring),border-color .2s}
+.drawer-icon-btn:hover{background:var(--sky-soft); color:var(--sky-strong); transform:translateY(-1px)}
+.drawer-icon-btn:active{transform:scale(.93)}
+.drawer-icon-btn[aria-pressed="true"]{background:var(--sky-soft); color:var(--sky-strong);
+  border-color:rgba(56,189,248,.45)}
+.drawer-identity{display:flex; align-items:center; gap:11px; flex:1; min-width:0}
+.drawer-head-avatar,.drawer-welcome-avatar,.dmsg-avatar,.drawer-live-avatar{
+  background:var(--drawer-accent); color:#ffffff; border-radius:50%; display:grid; place-items:center;
+  font-weight:750; flex:none; box-shadow:0 10px 24px -12px rgba(2,132,199,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+.drawer-head-avatar{width:42px; height:42px; font-size:1rem}
+.drawer-identity-text{min-width:0}
+.drawer-head-name{font-size:1rem; font-weight:680; letter-spacing:-.018em; line-height:1.25;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.drawer-head-sub{display:flex; align-items:center; gap:6px; color:var(--muted);
+  font-size:.8rem; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.drawer-head-sub .live-dot{width:7px; height:7px; border-radius:50%; background:var(--sky); flex:none;
+  box-shadow:0 0 0 0 rgba(56,189,248,.55); animation:livePulse 1.8s ease-out infinite}
+.drawer-config{flex:none; display:flex; flex-wrap:wrap; gap:7px; padding:11px 18px 2px}
+.app-drawer[data-view="app"] .drawer-config{display:none}
+.drawer-chip{display:inline-flex; align-items:center; gap:6px; max-width:100%;
+  padding:6px 10px; border-radius:999px; border:1px solid var(--line);
+  background:color-mix(in srgb,var(--surface) 86%,transparent); color:var(--muted);
+  font-size:.78rem; font-weight:620; line-height:1.3}
+.drawer-chip svg{color:var(--drawer-accent); flex:none}
+.drawer-chip span{min-width:0; overflow-wrap:anywhere}
+.drawer-chat-view{display:flex; flex-direction:column; flex:1; min-height:0}
+.drawer-chat-view[hidden],.drawer-app-view[hidden]{display:none!important}
+.drawer-thread{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:20px 20px 14px; scrollbar-width:thin}
+.drawer-welcome{text-align:center; padding:18px 18px 22px; margin-bottom:22px;
+  border:1px solid color-mix(in srgb,var(--line) 78%,transparent); border-radius:26px;
+  background:radial-gradient(360px 190px at 50% -35%,rgba(56,189,248,.28),transparent 68%),
+    linear-gradient(180deg,var(--surface),var(--recess));
+  box-shadow:var(--card-shadow); animation:riseIn .55s var(--ease) both}
+.drawer-welcome-avatar{width:58px; height:58px; margin:0 auto 14px; font-size:1.35rem}
+.drawer-welcome h3{font-size:1.55rem; font-weight:680; letter-spacing:-.032em; line-height:1.12}
+.drawer-welcome p{color:var(--muted); font-size:.97rem; line-height:1.6; margin:10px auto 0; max-width:38ch}
+.drawer-welcome .drawer-welcome-meta{color:var(--sky-strong); font-size:.82rem; font-weight:700;
+  letter-spacing:.02em; margin-top:14px}
+.drawer-messages{display:flex; flex-direction:column; gap:20px}
+.dmsg{display:flex; gap:11px; align-items:flex-start; animation:msgIn .45s var(--spring) both;
+  overflow-wrap:anywhere}
+.dmsg.user{justify-content:flex-end; animation-name:msgInUser}
+.dmsg-avatar{width:32px; height:32px; font-size:.82rem; margin-top:1px}
+.dmsg-main{min-width:0; flex:1; padding-top:2px}
+.dmsg-name{font-size:.82rem; font-weight:700; letter-spacing:-.01em; margin-bottom:3px}
+.dmsg-text{font-size:1rem; line-height:1.62; white-space:pre-wrap}
+.dmsg-bubble{max-width:84%; padding:11px 16px; border-radius:22px 22px 7px 22px;
+  background:#edf6fc; color:#102a3d; font-size:1rem; line-height:1.55; white-space:pre-wrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shadow:inset 0 1px 0 rgba(186,230,253,.14)}
+.dmsg-booked{display:block; margin-top:11px; padding:10px 13px; border-radius:14px;
+  background:var(--sky-soft); border:1px solid rgba(56,189,248,.5); color:var(--sky-strong);
+  font-size:.9rem; font-weight:650; line-height:1.45}
+.dmsg-actions{display:flex; flex-wrap:wrap; gap:4px; margin-top:9px}
+.dmsg-action{display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 10px;
+  border-radius:999px; color:var(--muted); font-size:.8rem; font-weight:620;
+  transition:background .2s,color .2s,transform .2s var(--spring)}
+.dmsg-action:hover{background:var(--sky-soft); color:var(--sky-strong); transform:translateY(-1px)}
+.dmsg-action:active{transform:scale(.94)}
+.drawer-thinking{display:flex; align-items:center; gap:12px; padding:4px 0 2px 43px;
+  color:var(--muted); font-weight:620; font-size:.94rem}
+.drawer-thinking .ring-loader{width:26px; height:26px; flex:none}
+.drawer-suggestions{flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  padding:4px 18px 12px}
+.drawer-suggestions[hidden]{display:none!important}
+.drawer-suggestion{display:flex; align-items:center; gap:8px; min-height:48px; text-align:left;
+  padding:10px 13px; border-radius:16px; border:1px solid var(--line);
+  background:color-mix(in srgb,var(--surface) 90%,transparent); color:var(--ink);
+  font-size:.88rem; font-weight:560; line-height:1.35;
+  transition:transform .2s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.drawer-suggestion svg{color:var(--drawer-accent); flex:none}
+.drawer-suggestion:hover{transform:translateY(-2px); background:var(--sky-soft);
+  border-color:rgba(56,189,248,.65); box-shadow:0 14px 28px -20px rgba(2,132,199,.8)}
+.drawer-suggestion:active{transform:scale(.98)}
+.drawer-composer-wrap{flex:none; padding:4px 16px calc(12px + var(--safe-bottom));
+  background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 88%,transparent) 30%)}
+.drawer-composer{display:flex; align-items:flex-end; gap:5px; padding:6px;
+  border:1px solid var(--line); border-radius:28px; background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:var(--composer-shadow),inset 0 1px 0 rgba(255,255,255,.8);
+  transition:border-color .2s,box-shadow .25s}
+.drawer-composer:focus-within{border-color:var(--drawer-accent);
+  box-shadow:var(--composer-shadow),0 0 0 4px rgba(56,189,248,.18)}
+.drawer-composer textarea{flex:1; min-width:0; min-height:44px; max-height:132px; resize:none;
+  border:0; outline:none; background:transparent; color:var(--ink); font:inherit;
+  font-size:1rem; line-height:1.45; padding:11px 5px}
+.drawer-composer textarea::placeholder{color:var(--faint)}
+.drawer-plus,.drawer-mic{width:40px; height:40px; margin-bottom:2px; border-radius:50%;
+  display:grid; place-items:center; flex:none; color:var(--muted);
+  transition:background .2s,color .2s,transform .25s var(--spring)}
+.drawer-plus:hover,.drawer-mic:hover{background:var(--sky-soft); color:var(--sky-strong); transform:scale(1.07)}
+.drawer-send{position:relative; width:40px; height:40px; margin-bottom:2px; border-radius:50%;
+  display:grid; place-items:center; flex:none; background:var(--sky-soft); color:var(--faint);
+  transition:transform .25s var(--spring),background .2s,color .2s,box-shadow .25s}
+.drawer-send.ready{background:var(--drawer-accent); color:#ffffff;
+  box-shadow:0 12px 26px -12px rgba(2,132,199,.9),inset 0 1px 0 rgba(255,255,255,.45)}
+.drawer-send.ready:hover{transform:scale(1.08)}
+.drawer-send:active{transform:scale(.9)}
+.drawer-send .icon-stop{display:none}
+.drawer-send.streaming{background:var(--drawer-accent); color:#ffffff;
+  box-shadow:0 12px 26px -10px rgba(2,132,199,.9),0 0 22px rgba(14,165,233,.45)}
+.drawer-send.streaming .icon-send{display:none}
+.drawer-send.streaming .icon-stop{display:block}
+.drawer-send.streaming::after{content:""; position:absolute; inset:-5px; border-radius:50%;
+  border:2px solid rgba(56,189,248,.55); animation:livePulse 1.5s ease-out infinite}
+.drawer-composer-note{margin:8px 4px 0; text-align:center; color:var(--faint); font-size:.76rem; line-height:1.4}
+.drawer-app-view{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:18px 18px calc(20px + var(--safe-bottom)); scrollbar-width:thin}
+.drawer-app-view .drawer-content{display:block; animation:riseIn .45s var(--ease) both}
+@media (min-width:1025px){
+  /* Desktop drawer coexists with Admin Studio so fields/presets can be
+     edited while it is open and update the live demo in place. */
+  .drawer-scrim.open{pointer-events:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+    background:linear-gradient(90deg,transparent 52%,rgba(0,12,24,.16) 100%)}
+}
+@media (max-width:1024px){
+  .app-drawer{width:min(560px,94vw)}
+}
+@media (max-width:640px){
+  .app-drawer{width:100vw; border-left:0; border-radius:28px 0 0 28px}
+  .drawer-head{padding-left:10px; padding-right:10px; gap:4px}
+  .drawer-icon-btn{width:38px; height:38px}
+  .drawer-head-avatar{width:38px; height:38px}
+  .drawer-identity{gap:8px}
+  .drawer-head-name{font-size:.94rem}
+  .drawer-head-sub{font-size:.76rem}
+  .drawer-config{padding-left:14px; padding-right:14px}
+  .drawer-thread{padding:16px 16px 12px}
+  .drawer-welcome{padding:20px 16px; border-radius:24px}
+  .drawer-welcome h3{font-size:1.38rem}
+  .drawer-suggestions{padding-left:14px; padding-right:14px}
+  .drawer-suggestion{font-size:.84rem; padding:9px 11px}
+  .drawer-composer-wrap{padding-left:12px; padding-right:12px}
+  .drawer-composer-note{display:none}
+  /* Back closes the sheet and composer + opens app actions, so the
+     agent/business name gets the full header width on phones. */
+  #drawerAppBtn,#drawerClose{display:none}
+  body.drawer-open .toast-stack{top:calc(76px + env(safe-area-inset-top,0px)); bottom:auto}
+  .studio-actions .btn{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .app-drawer,.drawer-welcome,.dmsg,.drawer-suggestion,.drawer-icon-btn{animation:none; transition:none}
+  .drawer-suggestion:hover,.drawer-icon-btn:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -2462,7 +2631,7 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
             <button class="thread-tool" id="threadNewChat" type="button" aria-label="New chat" title="New chat">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
-            <button class="thread-tool" id="drawerBtn" type="button" aria-label="Open app drawer" aria-haspopup="dialog" title="App drawer">
+            <button class="thread-tool" id="drawerBtn" type="button" aria-label="Open live demo in right app drawer" aria-haspopup="dialog" title="Live demo app drawer">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg>
             </button>
           </span>
@@ -2507,12 +2676,12 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
       <div class="sec-head reveal">
         <p class="kicker">Admin studio · live demo</p>
         <h2>Change the words. Not the whole system.</h2>
-        <p>Build the platform once, then shape it for any business from the admin panel. Try it — pick a business type, edit the fields, and watch the agent preview at the top of the page update instantly.</p>
+        <p>Build the platform once, then shape it for any business from the admin panel. Pick a business type, edit the fields, then publish or preview — the live demo loads in a ChatGPT-style right app drawer.</p>
       </div>
       <div class="studio-grid">
         <div class="panel reveal">
           <h3>Business configuration</h3>
-          <p class="sub">Everything a customer hears is editable here. Draft, test, publish, roll back.</p>
+          <p class="sub">Everything a customer hears is editable here. Draft, preview in the right drawer, publish, roll back.</p>
           <div class="field">
             <label for="presetSearch">Business type <span id="presetCount"></span></label>
             <input id="presetSearch" type="search" placeholder="Search business types — try “yoga”, “hotel”, or “email”" autocomplete="off">
@@ -2536,7 +2705,13 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
               <div class="swatches" id="swatches" role="group" aria-label="Brand color"></div>
             </div>
           </div>
-          <button class="btn btn-primary" id="publishBtn" type="button">Publish changes</button>
+          <div class="studio-actions">
+            <button class="btn btn-primary" id="publishBtn" type="button">Publish &amp; open demo</button>
+            <button class="btn btn-outline" id="previewBtn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5Z"/></svg>
+              Preview live demo
+            </button>
+          </div>
           <p class="feedback" id="publishMsg" role="status"></p>
         </div>
         <div class="panel reveal">
@@ -2549,7 +2724,7 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
             <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span><span><b>Workflows</b><p>Trigger → condition → delay → action. Example: missed call → text back within a minute.</p></span></li>
             <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></span><span><b>Reusable packs</b><p>Clone a proven setup for a new location or business, tweak the words, publish.</p></span></li>
           </ul>
-          <p class="preview-note">Your edits are live in the chat preview at the top of this page.</p>
+          <p class="preview-note">Publish or preview to load the agent in the right app drawer. On desktop, keep editing here while the drawer is open — greeting, service, offer, tone, and color update live.</p>
         </div>
       </div>
     </div>
@@ -3093,22 +3268,97 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
 </div>
 
 <div class="drawer-scrim" id="drawerScrim"></div>
-<aside class="app-drawer" id="appDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+<aside class="app-drawer" id="appDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" data-view="chat">
   <div class="drawer-head">
-    <h2 id="drawerTitle">App drawer</h2>
-    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close app drawer">
+    <button class="drawer-icon-btn" id="drawerBack" type="button" aria-label="Back to Admin Studio" title="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+    </button>
+    <div class="drawer-identity">
+      <span class="drawer-head-avatar drawer-live-avatar" id="drawerHeadAvatar" aria-hidden="true">A</span>
+      <span class="drawer-identity-text">
+        <h2 class="drawer-head-name" id="drawerTitle">Ava · Bright Dental Studio</h2>
+        <span class="drawer-head-sub"><span class="live-dot" aria-hidden="true"></span><span id="drawerHeadSub">Live demo · Online</span></span>
+      </span>
+    </div>
+    <button class="drawer-icon-btn" id="drawerChatNew" type="button" aria-label="New chat" title="New chat">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+    <button class="drawer-icon-btn" id="drawerAppBtn" type="button" aria-label="App actions and configuration" aria-pressed="false" title="App actions">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+    </button>
+    <button class="drawer-icon-btn" id="drawerClose" type="button" aria-label="Close live demo drawer" title="Close">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </button>
   </div>
-  <div class="drawer-loading" id="drawerLoading" role="status" aria-live="polite">
-    <svg class="ring-loader md" viewBox="0 0 68 68" aria-hidden="true"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>
-    <span>Loading your app drawer…</span>
-    <span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+
+  <div class="drawer-config" aria-label="Current Admin Studio configuration">
+    <span class="drawer-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>
+      <span id="drawerServiceChip">New-patient exam &amp; cleaning</span>
+    </span>
+    <span class="drawer-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H5a1.5 1.5 0 0 0-1.5 1.5v7.6c0 .4.16.78.44 1.06l7.6 7.6a1.5 1.5 0 0 0 2.12 0l7.6-7.6a1.5 1.5 0 0 0 0-2.12l-7.6-7.6A1.5 1.5 0 0 0 12.6 3.5Z"/><path d="M8 8h.01"/></svg>
+      <span id="drawerOfferChip">$99 new-patient special this month</span>
+    </span>
+    <span class="drawer-chip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      <span id="drawerToneChip">Warm &amp; friendly</span>
+    </span>
   </div>
-  <div class="drawer-content" id="drawerContent">
+
+  <div class="drawer-chat-view" id="drawerChatView">
+    <div class="drawer-thread" id="drawerThread">
+      <div class="drawer-welcome" id="drawerWelcome">
+        <span class="drawer-welcome-avatar drawer-live-avatar" id="drawerWelcomeAvatar" aria-hidden="true">A</span>
+        <h3 id="drawerWelcomeTitle">Hi, I’m Ava.</h3>
+        <p id="drawerGreeting">Hi, thanks for reaching out to Bright Dental Studio! I can help you book a visit or answer questions. What do you need?</p>
+        <p class="drawer-welcome-meta" id="drawerWelcomeMeta">Bright Dental Studio · AI front desk</p>
+      </div>
+      <div class="drawer-messages" id="drawerMessages" aria-live="polite" aria-label="Live demo conversation"></div>
+    </div>
+
+    <div class="drawer-suggestions" id="drawerSuggestions" role="group" aria-label="Suggested messages">
+      <button class="drawer-suggestion" type="button" data-drawer-prompt="0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span>Do you have openings tomorrow?</span>
+      </button>
+      <button class="drawer-suggestion" type="button" data-drawer-prompt="1">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H5a1.5 1.5 0 0 0-1.5 1.5v7.6c0 .4.16.78.44 1.06l7.6 7.6a1.5 1.5 0 0 0 2.12 0l7.6-7.6a1.5 1.5 0 0 0 0-2.12l-7.6-7.6A1.5 1.5 0 0 0 12.6 3.5Z"/><path d="M8 8h.01"/></svg>
+        <span>What does it cost?</span>
+      </button>
+      <button class="drawer-suggestion" type="button" data-drawer-prompt="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        <span>I need to reschedule</span>
+      </button>
+      <button class="drawer-suggestion" type="button" data-drawer-prompt="3">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        <span>¿Hablas español?</span>
+      </button>
+    </div>
+
+    <div class="drawer-composer-wrap">
+      <form class="drawer-composer" id="drawerComposer">
+        <button class="drawer-plus" id="drawerPlusBtn" type="button" aria-label="App actions and configuration" title="App actions">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <textarea id="drawerInput" rows="1" placeholder="Message Ava" autocomplete="off" aria-label="Message Ava"></textarea>
+        <button class="drawer-mic" id="drawerMicBtn" type="button" aria-label="Voice input" title="Voice input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+        </button>
+        <button class="drawer-send" id="drawerSend" type="submit" aria-label="Send message" title="Send message">
+          <svg class="icon-send" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+          <svg class="icon-stop" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+        </button>
+      </form>
+      <p class="drawer-composer-note">Live demo — replies use your current Admin Studio configuration. Enter to send · Shift+Enter for a new line.</p>
+    </div>
+  </div>
+
+  <div class="drawer-app-view" id="drawerAppView" hidden>
+  <div class="drawer-content show" id="drawerContent">
     <div class="drawer-agent">
-      <span class="avatar" id="drawerAvatar">A</span>
-      <span><b id="drawerAgent">Ava · Bright Dental Studio</b><small>AI front desk · live demo</small></span>
+      <span class="avatar drawer-live-avatar" id="drawerAvatar">A</span>
+      <span><b id="drawerAgent">Ava · Bright Dental Studio</b><small>AI front desk · Admin Studio live demo</small></span>
       <span class="online">Online</span>
     </div>
 
@@ -3125,7 +3375,7 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
     <div class="drawer-rows">
       <button class="drawer-row" type="button" data-drawer-go="live-chat">
         <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
-        <span><b>Live Test Chat</b><small>Open the ChatGPT-style live demo</small></span>
+        <span><b>Live Test Chat</b><small>Open the separate full-page test chat</small></span>
         <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button class="drawer-row" type="button" data-drawer-go="studio">
@@ -3140,7 +3390,7 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
       </button>
       <button class="drawer-row" type="button" id="drawerNewChat">
         <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-        <span><b>New chat</b><small>Start a fresh conversation with the agent</small></span>
+        <span><b>New chat</b><small>Start a fresh conversation in this drawer</small></span>
         <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button class="drawer-row" type="button" data-drawer-go="community">
@@ -3164,6 +3414,7 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
         <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
+  </div>
   </div>
 </aside>
 
@@ -3435,6 +3686,7 @@ function syncPreview(){
   $("pvAvatar").textContent=(cfg.agent[0]||"A").toUpperCase();
   document.documentElement.style.setProperty("--accent",cfg.color);
   updateEmbed();
+  if(window.__syncStudioDrawer) window.__syncStudioDrawer();
 }
 function readForm(){
   cfg.biz=$("fBiz").value.trim()||cfg.biz;
@@ -3518,19 +3770,38 @@ COLORS.forEach(function(c){
 ["fBiz","fAgent","fService","fOffer","fGreet"].forEach(function(id){ $(id).addEventListener("input",readForm); });
 $("fTone").addEventListener("change",function(){
   var label=this.options[this.selectedIndex].text;
+  if(window.__syncStudioDrawer) window.__syncStudioDrawer();
   agentSay(toneWrap("Got it — I'll use a "+label.toLowerCase()+" tone from now on. Anything else I can help with?"));
   if(window.TAI) TAI.toast("info","Tone updated","The agent will now sound "+label.toLowerCase()+".");
 });
-$("publishBtn").addEventListener("click",function(){
+var studioActionBusy=false;
+function openStudioDemo(source,btn){
+  if(studioActionBusy) return;
   readForm();
-  if(window.TAI) TAI.showLoader("Publishing changes…","Updating "+cfg.agent+" for "+cfg.biz,700);
-  resetChat();
-  $("publishMsg").textContent="Published ✓ "+cfg.agent+" is live for "+cfg.biz+" with your new wording. (Demo — nothing was sent anywhere.)";
-  window.scrollTo({top:0,behavior:"smooth"});
-  setTimeout(function(){
-    if(window.TAI) TAI.toast("success","Changes published",cfg.agent+" is live for "+cfg.biz+" with your new wording.");
-  },740);
-});
+  if(source==="publish"){
+    resetChat();
+    $("publishMsg").textContent="Published ✓ "+cfg.agent+" is live for "+cfg.biz+" — loading the live demo in the right app drawer. (Demo — nothing was sent anywhere.)";
+  }else{
+    $("publishMsg").textContent="Previewing "+cfg.agent+" for "+cfg.biz+" — loading the live demo in the right app drawer.";
+  }
+  if(window.TAI&&TAI.openStudioDrawer){
+    studioActionBusy=true;
+    if(TAI.buttonLoading) TAI.buttonLoading(btn,true);
+    TAI.openStudioDrawer({
+      source:source,
+      reset:source==="publish",
+      opener:btn,
+      onOpened:function(){
+        studioActionBusy=false;
+        if(window.TAI&&TAI.buttonLoading) TAI.buttonLoading(btn,false);
+      }
+    });
+  }else{
+    $("publishMsg").textContent="The live demo drawer is still loading — try again in a moment.";
+  }
+}
+$("publishBtn").addEventListener("click",function(){ openStudioDemo("publish",this); });
+$("previewBtn").addEventListener("click",function(){ openStudioDemo("preview",this); });
 
 /* ---------- integrations ---------- */
 var INTEG=[
@@ -3555,6 +3826,7 @@ INTEG.forEach(function(it){
   function paint(){ st.textContent=it.on?"Connected":"Not connected"; btn.textContent=it.on?"Disconnect":"Connect"; card.classList.toggle("on",it.on); }
   btn.addEventListener("click",function(){
     it.on=!it.on; paint(); updateEmbed();
+    if(window.__syncStudioDrawer) window.__syncStudioDrawer();
     if(window.TAI) TAI.toast(it.on?"success":"info",
       it.on?"Connected":"Disconnected",
       it.name+(it.on?" is now connected to the agent (demo).":" was disconnected from the agent (demo)."));
@@ -3697,7 +3969,8 @@ if("IntersectionObserver" in window){
     if(Date.now()<suppressUntil){ e.preventDefault(); e.stopPropagation(); }
   },true);
   document.addEventListener("touchstart",function(e){
-    if(isDesktop() || $("sheet").classList.contains("open")){ drag=null; return; }
+    if(isDesktop() || $("sheet").classList.contains("open") ||
+       $("appDrawer").classList.contains("open")){ drag=null; return; }
     var t=e.changedTouches[0], open=body.classList.contains("menu-open");
     if(!open && t.clientX>28){ drag=null; return; }
     drag={x:t.clientX, y:t.clientY, t:Date.now(), open:open, active:false,
@@ -3935,6 +4208,13 @@ if("IntersectionObserver" in window){
 
 /* init */
 fillForm(cfg); markSwatch(cfg.color); syncPreview(); resetChat();
+window.StudioDemo={
+  getConfig:function(){
+    return Object.assign({},cfg,{tone:$("fTone").value});
+  },
+  prompts:PROMPTS,
+  replyFor:replyFor
+};
 })();
 </script>
 <script>
@@ -4551,8 +4831,9 @@ function closeLogin(){
   $("loginPassword").value="";
   setTimeout(function(){
     scrim.hidden=true;
-    if(!$("appDrawer").classList.contains("open")&&
-       !$("sheet").classList.contains("open")&&$("readerScrim").hidden){
+    if((!$("appDrawer").classList.contains("open")||window.innerWidth>1024)&&
+       !$("sheet").classList.contains("open")&&$("readerScrim").hidden&&
+       !document.body.classList.contains("menu-open")){
       document.body.style.overflow="";
     }
     if(loginLastFocus&&loginLastFocus.focus) loginLastFocus.focus();
@@ -4780,65 +5061,434 @@ $("donateAgain").addEventListener("click",function(){
 });
 updateDonate();
 
-/* ================= Right app drawer ================= */
-var drawerTimer=null;
+/* ================= Right app drawer: Admin Studio live demo ================= */
+var drawerOpenTimer=null, drawerFocusTimer=null, drawerPending=false,
+    drawerPendingDone=null, drawerReturnFocus=null, drawerStreaming=null,
+    lastDrawerExchange=null;
+var DRAWER_RING='<svg class="ring-loader" viewBox="0 0 68 68" aria-hidden="true"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>';
+function studioConfig(){
+  if(window.StudioDemo&&StudioDemo.getConfig) return StudioDemo.getConfig();
+  return {
+    biz:$("fBiz").value||"Your business",
+    agent:$("fAgent").value||"Agent",
+    greet:$("fGreet").value||"Hi! How can I help?",
+    service:$("fService").value||"Featured service",
+    offer:$("fOffer").value||"Current offer",
+    color:"#0284c7",
+    tone:$("fTone").value||"warm"
+  };
+}
+function drawerToneLabel(tone){
+  return {warm:"Warm & friendly",pro:"Professional",brief:"Short & direct"}[tone]||"Warm & friendly";
+}
 function updateDrawer(){
-  $("drawerAgent").textContent=$("pvAgent").textContent;
-  $("drawerAvatar").textContent=$("pvAvatar").textContent;
-  $("drawerBiz").textContent=$("fBiz").value||"—";
-  $("drawerService").textContent=$("fService").value||"—";
-  $("drawerOffer").textContent=$("fOffer").value||"—";
+  var cfg=studioConfig();
+  $("drawerAgent").textContent=cfg.agent+" · "+cfg.biz;
+  $("drawerAvatar").textContent=(cfg.agent[0]||"A").toUpperCase();
+  $("drawerBiz").textContent=cfg.biz||"—";
+  $("drawerService").textContent=cfg.service||"—";
+  $("drawerOffer").textContent=cfg.offer||"—";
   var connected=document.querySelectorAll(".integ.on").length;
   $("drawerSystems").textContent=connected+" connected";
   syncAuthUI();
 }
-function openDrawer(){
+function syncStudioDrawer(){
+  var cfg=studioConfig(), initial=(cfg.agent[0]||"A").toUpperCase();
+  var drawer=$("appDrawer");
+  drawer.style.setProperty("--drawer-accent",cfg.color||"#0284c7");
+  $("drawerTitle").textContent=cfg.agent+" · "+cfg.biz;
+  $("drawerHeadSub").textContent="Admin Studio live demo · Online";
+  $("drawerHeadAvatar").textContent=initial;
+  $("drawerWelcomeAvatar").textContent=initial;
+  $("drawerWelcomeTitle").textContent="Hi, I’m "+cfg.agent+".";
+  $("drawerGreeting").textContent=cfg.greet;
+  $("drawerWelcomeMeta").textContent=cfg.biz+" · AI front desk";
+  $("drawerServiceChip").textContent=cfg.service;
+  $("drawerOfferChip").textContent=cfg.offer;
+  $("drawerToneChip").textContent=drawerToneLabel(cfg.tone);
+  $("drawerInput").placeholder="Message "+cfg.agent;
+  $("drawerInput").setAttribute("aria-label","Message "+cfg.agent);
+  document.querySelectorAll("#drawerMessages .dmsg-avatar").forEach(function(el){
+    el.textContent=initial;
+  });
+  document.querySelectorAll("#drawerMessages .dmsg-name").forEach(function(el){
+    el.textContent=cfg.agent;
+  });
+  var thinking=document.querySelector(".drawer-thinking-label");
+  if(thinking) thinking.textContent=cfg.agent+" is thinking";
   updateDrawer();
-  $("drawerLoading").style.display="flex";
-  $("drawerContent").classList.remove("show");
+}
+window.__syncStudioDrawer=syncStudioDrawer;
+function drawerIsModal(){ return window.innerWidth<=1024; }
+function setDrawerView(view){
+  var app=view==="app";
+  $("appDrawer").dataset.view=app?"app":"chat";
+  $("drawerChatView").hidden=app;
+  $("drawerAppView").hidden=!app;
+  $("drawerAppBtn").setAttribute("aria-pressed",app?"true":"false");
+  $("drawerBack").setAttribute("aria-label",app?"Back to live demo":"Back to Admin Studio");
+  if(app) updateDrawer();
+}
+function scrollDrawerChat(){
+  var thread=$("drawerThread");
+  requestAnimationFrame(function(){ thread.scrollTop=thread.scrollHeight; });
+}
+function drawerAutoGrow(){
+  var input=$("drawerInput");
+  input.style.height="auto";
+  input.style.height=Math.min(input.scrollHeight,132)+"px";
+}
+function updateDrawerSend(){
+  var btn=$("drawerSend"), input=$("drawerInput");
+  btn.classList.toggle("streaming",!!drawerStreaming);
+  btn.classList.toggle("ready",!!drawerStreaming||input.value.trim().length>0);
+  btn.setAttribute("aria-label",drawerStreaming?"Stop generating":"Send message");
+  btn.title=drawerStreaming?"Stop generating":"Send message";
+}
+function copyDrawerText(text){
+  function done(){ toast("success","Copied","Response copied to your clipboard."); }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("error","Copy failed","Select the response and copy it manually."); }
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+}
+function clearDrawerRegen(){
+  document.querySelectorAll("#drawerMessages .drawer-regen").forEach(function(el){ el.remove(); });
+}
+function refreshDrawerRegen(){
+  clearDrawerRegen();
+  if(drawerStreaming||!lastDrawerExchange) return;
+  var agents=document.querySelectorAll("#drawerMessages .dmsg.agent");
+  var last=agents[agents.length-1];
+  if(!last) return;
+  var bar=last.querySelector(".dmsg-actions");
+  if(!bar) return;
+  var regen=document.createElement("button");
+  regen.type="button"; regen.className="dmsg-action drawer-regen";
+  regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Regenerate';
+  regen.addEventListener("click",function(){
+    if(drawerStreaming||!lastDrawerExchange) return;
+    var gen=lastDrawerExchange.gen;
+    last.remove();
+    toast("info","Regenerating response","Asking "+studioConfig().agent+" to answer again…");
+    var r=gen();
+    drawerAgentSay(r.a,r.booked||null,gen);
+  });
+  bar.appendChild(regen);
+}
+function addDrawerMsg(text,who,booked){
+  var cfg=studioConfig(), box=$("drawerMessages");
+  var d=document.createElement("div");
+  d.className="dmsg "+who;
+  if(who==="user"){
+    var bubble=document.createElement("div");
+    bubble.className="dmsg-bubble"; bubble.textContent=text;
+    d.appendChild(bubble);
+    clearDrawerRegen();
+  }else{
+    var avatar=document.createElement("span");
+    avatar.className="dmsg-avatar drawer-live-avatar";
+    avatar.textContent=(cfg.agent[0]||"A").toUpperCase();
+    avatar.setAttribute("aria-hidden","true");
+    var main=document.createElement("div"); main.className="dmsg-main";
+    var name=document.createElement("div"); name.className="dmsg-name"; name.textContent=cfg.agent;
+    var body=document.createElement("div"); body.className="dmsg-text"; body.textContent=text;
+    main.appendChild(name); main.appendChild(body);
+    if(booked){
+      var pill=document.createElement("span");
+      pill.className="dmsg-booked"; pill.textContent=booked;
+      main.appendChild(pill);
+    }
+    var actions=document.createElement("div"); actions.className="dmsg-actions";
+    var copy=document.createElement("button");
+    copy.type="button"; copy.className="dmsg-action";
+    copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
+    copy.addEventListener("click",function(){ copyDrawerText(text); });
+    actions.appendChild(copy);
+    main.appendChild(actions);
+    d.appendChild(avatar); d.appendChild(main);
+  }
+  box.appendChild(d);
+  scrollDrawerChat();
+  if(who==="agent") refreshDrawerRegen();
+  return d;
+}
+function finishDrawerStream(stopped){
+  if(!drawerStreaming) return;
+  var st=drawerStreaming; drawerStreaming=null;
+  clearTimeout(st.thinkTimer); clearInterval(st.timer);
+  if(st.el) st.el.remove();
+  var text=st.shown||"";
+  if(stopped&&!text.trim()){
+    var cfg=studioConfig();
+    text="Stopped. Ask me anything else about "+cfg.biz+" — booking, pricing, hours, or Spanish.";
+  }
+  addDrawerMsg(text,"agent",stopped?null:st.booked);
+  updateDrawerSend(); scrollDrawerChat();
+}
+function stopDrawerStreaming(notify){
+  if(!drawerStreaming) return;
+  finishDrawerStream(true);
+  if(notify!==false){
+    toast("info","Response stopped","Generation was stopped. Send another message whenever you are ready.");
+  }
+}
+function drawerAgentSay(text,booked,gen){
+  if(drawerStreaming) stopDrawerStreaming(false);
+  clearDrawerRegen();
+  if(gen&&lastDrawerExchange) lastDrawerExchange.gen=gen;
+  var cfg=studioConfig();
+  var t=document.createElement("div");
+  t.className="drawer-thinking";
+  t.setAttribute("role","status");
+  t.setAttribute("aria-label",cfg.agent+" is thinking");
+  t.innerHTML=DRAWER_RING+'<span class="drawer-thinking-label"></span>'+
+    '<span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  t.querySelector(".drawer-thinking-label").textContent=cfg.agent+" is thinking";
+  $("drawerMessages").appendChild(t);
+  scrollDrawerChat();
+  var st={el:t,shown:"",booked:booked||null,thinkTimer:null,timer:null};
+  drawerStreaming=st; updateDrawerSend();
+  st.thinkTimer=setTimeout(function(){
+    if(drawerStreaming!==st) return;
+    if(reduced){ st.shown=text; finishDrawerStream(false); return; }
+    var liveCfg=studioConfig();
+    t.className="dmsg agent drawer-streaming";
+    t.removeAttribute("role"); t.innerHTML="";
+    var avatar=document.createElement("span");
+    avatar.className="dmsg-avatar drawer-live-avatar";
+    avatar.textContent=(liveCfg.agent[0]||"A").toUpperCase();
+    avatar.setAttribute("aria-hidden","true");
+    var main=document.createElement("div"); main.className="dmsg-main";
+    var name=document.createElement("div"); name.className="dmsg-name"; name.textContent=liveCfg.agent;
+    var body=document.createElement("div"); body.className="dmsg-text";
+    var cursor=document.createElement("span");
+    cursor.className="stream-cursor"; cursor.setAttribute("aria-hidden","true");
+    body.appendChild(cursor);
+    main.appendChild(name); main.appendChild(body);
+    t.appendChild(avatar); t.appendChild(main);
+    var tokens=text.split(/(\s+)/), i=0;
+    st.timer=setInterval(function(){
+      if(drawerStreaming!==st){ clearInterval(st.timer); return; }
+      var chunk="";
+      for(var n=0;n<2&&i<tokens.length;n++,i++) chunk+=tokens[i];
+      st.shown+=chunk;
+      body.textContent=st.shown;
+      body.appendChild(cursor);
+      scrollDrawerChat();
+      if(i>=tokens.length){ st.shown=text; finishDrawerStream(false); }
+    },24);
+  },reduced?60:650);
+}
+function resetDrawerChat(notify){
+  if(drawerStreaming){
+    var st=drawerStreaming; drawerStreaming=null;
+    clearTimeout(st.thinkTimer); clearInterval(st.timer);
+  }
+  lastDrawerExchange=null;
+  $("drawerMessages").innerHTML="";
+  $("drawerSuggestions").hidden=false;
+  $("drawerInput").value="";
+  drawerAutoGrow(); updateDrawerSend(); syncStudioDrawer();
+  $("drawerThread").scrollTop=0;
+  if(notify){
+    toast("info","New chat started","A fresh conversation with "+studioConfig().agent+" is ready in the drawer.");
+  }
+}
+function drawerReply(text){
+  if(window.StudioDemo&&StudioDemo.replyFor) return StudioDemo.replyFor(text);
+  var cfg=studioConfig();
+  return {a:"Thanks — I can help with "+cfg.service.toLowerCase()+" at "+cfg.biz+". Right now we're running "+cfg.offer.toLowerCase()+"."};
+}
+function askDrawerPrompt(index){
+  if(drawerStreaming){
+    toast("info","Still answering","Stop the current response or wait for it to finish.");
+    return;
+  }
+  var prompts=(window.StudioDemo&&StudioDemo.prompts)||[];
+  var p=prompts[index];
+  if(!p) return;
+  $("drawerSuggestions").hidden=true;
+  addDrawerMsg(p.q,"user");
+  var gen=function(){ return {a:p.a(),booked:p.booked?p.booked():null}; };
+  lastDrawerExchange={q:p.q,gen:gen};
+  var r=gen();
+  drawerAgentSay(r.a,r.booked,gen);
+}
+function showStudioDrawer(opener){
+  syncStudioDrawer();
+  setDrawerView("chat");
+  if(opener) drawerReturnFocus=opener;
   $("drawerScrim").classList.add("open");
   var drawer=$("appDrawer");
   drawer.classList.add("open");
   drawer.setAttribute("aria-hidden","false");
-  document.body.style.overflow="hidden";
-  clearTimeout(drawerTimer);
-  drawerTimer=setTimeout(function(){
-    $("drawerLoading").style.display="none";
-    $("drawerContent").classList.add("show");
-    $("drawerClose").focus();
-  },reduced?60:540);
+  drawer.setAttribute("aria-modal",drawerIsModal()?"true":"false");
+  if("inert" in drawer) drawer.inert=false;
+  document.body.classList.add("drawer-open");
+  if(drawerIsModal()) document.body.style.overflow="hidden";
+  if($("drawerMessages").children.length) scrollDrawerChat();
+  else $("drawerThread").scrollTop=0;
+  clearTimeout(drawerFocusTimer);
+  drawerFocusTimer=setTimeout(function(){
+    var input=$("drawerInput");
+    if(input&&drawer.classList.contains("open")){
+      try{ input.focus({preventScroll:true}); }catch(e){ input.focus(); }
+    }
+  },reduced?60:470);
 }
-function closeDrawer(){
-  clearTimeout(drawerTimer);
+function openStudioDrawer(options){
+  options=options||{};
+  if(drawerPending) return;
+  var cfg=studioConfig(), source=options.source||"preview";
+  if(options.reset) resetDrawerChat(false);
+  syncStudioDrawer();
+  drawerPending=true;
+  drawerPendingDone=options.onOpened||null;
+  var label=source==="publish"?"Publishing changes…":"Loading live demo…";
+  var sub=source==="publish"
+    ? "Loading "+cfg.agent+"’s live demo in the right app drawer"
+    : "Opening "+cfg.agent+" for "+cfg.biz+" in the right app drawer";
+  showLoader(label,sub,reduced?140:720);
+  clearTimeout(drawerOpenTimer);
+  drawerOpenTimer=setTimeout(function(){
+    drawerPending=false;
+    var done=drawerPendingDone; drawerPendingDone=null;
+    showStudioDrawer(options.opener||document.activeElement);
+    var liveCfg=studioConfig();
+    if(source==="publish"){
+      toast("success","Changes published",
+        liveCfg.agent+" is live for "+liveCfg.biz+" — the live demo loaded in the right app drawer.");
+    }else{
+      toast("success","Live demo ready",
+        "Previewing "+liveCfg.agent+" for "+liveCfg.biz+" in the right app drawer. Try a suggestion or send a message.");
+    }
+    if(done) done();
+  },reduced?165:745);
+}
+function openDrawer(){
+  openStudioDrawer({source:"preview",opener:$("drawerBtn")});
+}
+function closeDrawer(options){
+  options=options||{};
+  if(drawerPending){
+    clearTimeout(drawerOpenTimer);
+    drawerPending=false;
+    var done=drawerPendingDone; drawerPendingDone=null;
+    if(done) done();
+  }
+  clearTimeout(drawerFocusTimer);
   $("drawerScrim").classList.remove("open");
   var drawer=$("appDrawer");
   drawer.classList.remove("open");
   drawer.setAttribute("aria-hidden","true");
-  if($("loginScrim").hidden&&!$("sheet").classList.contains("open")&&$("readerScrim").hidden){
+  if("inert" in drawer) drawer.inert=true;
+  document.body.classList.remove("drawer-open");
+  if($("loginScrim").hidden&&!$("sheet").classList.contains("open")&&
+     $("readerScrim").hidden&&!document.body.classList.contains("menu-open")){
     document.body.style.overflow="";
   }
-  var btn=$("drawerBtn"); if(btn) btn.focus();
+  if(options.returnFocus!==false){
+    var target=drawerReturnFocus||$("drawerBtn");
+    if(target&&target.focus){
+      try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+    }
+  }
 }
 $("drawerBtn").addEventListener("click",openDrawer);
-$("drawerClose").addEventListener("click",closeDrawer);
-$("drawerScrim").addEventListener("click",closeDrawer);
+$("drawerClose").addEventListener("click",function(){ closeDrawer(); });
+$("drawerBack").addEventListener("click",function(){
+  if($("appDrawer").dataset.view==="app") setDrawerView("chat");
+  else closeDrawer();
+});
+$("drawerAppBtn").addEventListener("click",function(){
+  setDrawerView($("appDrawer").dataset.view==="app"?"chat":"app");
+});
+$("drawerPlusBtn").addEventListener("click",function(){ setDrawerView("app"); });
+$("drawerChatNew").addEventListener("click",function(){
+  var had=$("drawerMessages").children.length>0;
+  setDrawerView("chat");
+  resetDrawerChat(had);
+  try{ $("drawerInput").focus({preventScroll:true}); }catch(e){ $("drawerInput").focus(); }
+});
+$("drawerMicBtn").addEventListener("click",function(){
+  toast("info","Voice input","Voice is coming to the live demo soon — type your message and "+
+    studioConfig().agent+" will answer in seconds.");
+  $("drawerInput").focus();
+});
+document.querySelectorAll("[data-drawer-prompt]").forEach(function(btn){
+  btn.addEventListener("click",function(){ askDrawerPrompt(+btn.dataset.drawerPrompt); });
+});
+$("drawerInput").addEventListener("input",function(){
+  drawerAutoGrow(); updateDrawerSend();
+});
+$("drawerInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    if(drawerStreaming){ stopDrawerStreaming(true); return; }
+    if(this.value.trim()){
+      var form=$("drawerComposer");
+      if(form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event("submit",{cancelable:true}));
+    }
+  }
+});
+$("drawerComposer").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(drawerStreaming){ stopDrawerStreaming(true); return; }
+  var input=$("drawerInput"), text=input.value.trim();
+  if(!text) return;
+  input.value=""; drawerAutoGrow(); updateDrawerSend();
+  $("drawerSuggestions").hidden=true;
+  addDrawerMsg(text,"user");
+  var gen=function(){ return drawerReply(text); };
+  lastDrawerExchange={q:text,gen:gen};
+  var r=gen();
+  drawerAgentSay(r.a,r.booked||null,gen);
+});
+$("drawerScrim").addEventListener("click",function(){
+  if(drawerIsModal()) closeDrawer();
+});
 document.querySelectorAll("[data-drawer-go]").forEach(function(btn){
   btn.addEventListener("click",function(){
     var go=btn.dataset.drawerGo;
-    closeDrawer();
+    closeDrawer({returnFocus:false});
     if((go==="blog"||go==="community")&&!requireAuth(go)) return;
     if(ROUTE_LABEL[go]) showLoader("Loading "+ROUTE_LABEL[go]+"…","Opening from the app drawer",460);
     location.hash=go;
   });
 });
 $("drawerNewChat").addEventListener("click",function(){
-  closeDrawer();
-  $("newChatSide").click();
+  var had=$("drawerMessages").children.length>0;
+  setDrawerView("chat");
+  resetDrawerChat(had);
+  try{ $("drawerInput").focus({preventScroll:true}); }catch(e){ $("drawerInput").focus(); }
 });
 $("drawerLogin").addEventListener("click",function(){
-  closeDrawer();
+  closeDrawer({returnFocus:false});
   setTimeout(openLogin,reduced?0:220);
 });
+window.addEventListener("resize",function(){
+  var drawer=$("appDrawer");
+  if(!drawer.classList.contains("open")) return;
+  drawer.setAttribute("aria-modal",drawerIsModal()?"true":"false");
+  if(drawerIsModal()) document.body.style.overflow="hidden";
+  else if($("loginScrim").hidden&&!$("sheet").classList.contains("open")&&
+          $("readerScrim").hidden&&!document.body.classList.contains("menu-open")){
+    document.body.style.overflow="";
+  }
+});
+if("inert" in $("appDrawer")) $("appDrawer").inert=true;
+syncStudioDrawer();
+drawerAutoGrow();
+updateDrawerSend();
 
 /* ================= Page transitions + login gate ================= */
 document.addEventListener("click",function(e){
@@ -5181,7 +5831,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Tab"){
     var container=null;
     if(!$("loginScrim").hidden) container=$("loginCard");
-    else if($("appDrawer").classList.contains("open")) container=$("appDrawer");
+    else if($("appDrawer").classList.contains("open")&&window.innerWidth<=1024) container=$("appDrawer");
     if(!container) return;
     var focusables=container.querySelectorAll(
       'button:not([disabled]),a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
@@ -5201,6 +5851,7 @@ window.TAI={
   toast:toast, showLoader:showLoader, hideLoader:hideLoader,
   openLogin:openLogin, closeLogin:closeLogin, requireAuth:requireAuth,
   logout:logout, openDrawer:openDrawer, closeDrawer:closeDrawer,
+  openStudioDrawer:openStudioDrawer, syncStudioDrawer:syncStudioDrawer,
   buttonLoading:buttonLoading
 };
 })();
