@@ -1,4 +1,4 @@
-# Theories AI
+# Sheszo
 
 Open, admin-editable AI agent platform landing page.
 
