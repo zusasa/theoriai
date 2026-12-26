@@ -1551,6 +1551,669 @@ html[data-theme="dark"] .new-thread .field select{background:rgba(2,8,14,.7)}
 /* keep the glowing arc from widening the page; never hide controls pre-reveal */
 html,body,.main,.hero{overflow-x:clip}
 .reveal{opacity:1; transform:none; transition:none}
+
+/* =====================================================================
+   Motion, icons, loader, login, donate, toasts & ChatGPT demo layer
+   ===================================================================== */
+:root{--ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1)}
+html{scroll-behavior:smooth}
+body{transition:background .45s ease,color .3s ease}
+
+/* ---- scroll progress + back to top ---- */
+.scroll-progress{position:fixed; top:0; left:0; height:3px; width:0; z-index:300;
+  background:linear-gradient(90deg,#0369a1,#38bdf8,#7dd3fc);
+  box-shadow:0 0 14px rgba(56,189,248,.85); border-radius:0 99px 99px 0; pointer-events:none}
+.back-top{position:fixed; right:20px; z-index:65; width:48px; height:48px; border-radius:50%;
+  bottom:calc(118px + var(--safe-bottom)); display:grid; place-items:center;
+  background:var(--glass); color:var(--sky-strong); border:1px solid var(--line);
+  backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:0 18px 38px -16px rgba(3,50,80,.5);
+  opacity:0; transform:translateY(14px) scale(.9); pointer-events:none;
+  transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s}
+.back-top.show{opacity:1; transform:none; pointer-events:auto}
+.back-top:hover{background:var(--sky-soft); transform:translateY(-3px)}
+.back-top svg{transition:transform .25s var(--spring)}
+.back-top:hover svg{transform:translateY(-2px)}
+
+/* ---- scroll reveal with stagger (JS adds .motion-ready + --i) ---- */
+body.motion-ready .reveal{opacity:0; transform:translateY(26px) scale(.985);
+  transition:opacity .75s var(--ease),transform .75s var(--ease);
+  transition-delay:calc(var(--i,0)*70ms); will-change:opacity,transform}
+body.motion-ready .reveal.in{opacity:1; transform:none}
+body.motion-ready .hero h1,body.motion-ready .hero .lede,body.motion-ready .hero-ctas,
+body.motion-ready .hero-note{animation:riseIn .85s var(--ease) both}
+body.motion-ready .hero .lede{animation-delay:.1s}
+body.motion-ready .hero-ctas{animation-delay:.2s}
+body.motion-ready .hero-note{animation-delay:.28s}
+body.motion-ready .thread{animation:riseIn .95s var(--ease) .32s both}
+@keyframes riseIn{from{opacity:0; transform:translateY(28px)}to{opacity:1; transform:none}}
+@keyframes popIn{0%{opacity:0; transform:scale(.92) translateY(10px)}100%{opacity:1; transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shakeX{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}
+  30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+.shake{animation:shakeX .45s ease both}
+
+/* ---- buttons: shine, ripple, press, icon micro-motion ---- */
+.btn,.btn-ghost,.btn-link,.quick button,.chips button,.comm-chips button,.presets button,
+.toggle,.new-chat,.cthread-actions button,.reply-form button{position:relative; overflow:hidden;
+  transition:transform .18s var(--ease),box-shadow .22s ease,background .2s ease,
+  border-color .2s ease,color .2s ease,filter .2s ease}
+.btn::before,.btn-ghost::before{content:""; position:absolute; top:0; bottom:0; width:55%;
+  left:-80%; transform:skewX(-22deg); pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  transition:left .55s var(--ease)}
+.btn:hover::before,.btn-ghost:hover::before{left:130%}
+.btn:active,.btn-ghost:active,.quick button:active,.chips button:active,
+.comm-chips button:active,.presets button:active,.toggle:active,
+.cthread-actions button:active,.reply-form button:active{transform:scale(.965)}
+.btn svg,.btn-ghost svg,.btn-link svg,.quick button svg,.new-chat svg,.toggle svg,
+.side-item svg,.sheet-item svg,.top-action svg,.icon-btn svg,.theme-btn svg{
+  transition:transform .28s var(--spring)}
+.btn:hover svg,.btn-ghost:hover svg,.new-chat:hover svg{transform:translateY(-1px) scale(1.12)}
+.btn-link:hover svg{transform:translateX(3px)}
+.quick button:hover svg{transform:rotate(-8deg) scale(1.15)}
+.side-item:hover svg{transform:scale(1.14)}
+.icon-btn:hover svg,.theme-btn:hover svg{transform:rotate(10deg) scale(1.1)}
+.ripple{position:absolute; border-radius:50%; pointer-events:none; z-index:1;
+  background:radial-gradient(circle,rgba(56,189,248,.5) 0%,rgba(56,189,248,.18) 55%,transparent 72%);
+  transform:scale(0); animation:rippleGo .65s var(--ease) forwards}
+.sidebar .ripple{background:radial-gradient(circle,rgba(0,0,0,.20) 0%,rgba(0,0,0,.07) 55%,transparent 72%)}
+html[data-theme="dark"] .sidebar .ripple{background:radial-gradient(circle,rgba(255,255,255,.28) 0%,rgba(255,255,255,.09) 55%,transparent 72%)}
+@keyframes rippleGo{to{transform:scale(1); opacity:0}}
+.btn.is-loading{pointer-events:none; opacity:.88}
+.btn-spinner{display:inline-grid; place-items:center; flex:none}
+.btn-spinner .ring-loader{width:20px; height:20px}
+.btn-spinner .ring-loader circle{stroke-width:3.4}
+
+/* ---- cards: lift, tilt, glow, animated border ---- */
+.job,.integ,.step,.plan,.post,.cthread,.card,.panel,.blog-featured,.comm-aside,.arch,details{
+  position:relative; transform-style:preserve-3d;
+  transition:transform .35s var(--ease),box-shadow .35s ease,border-color .3s ease,background .3s ease}
+.job::after,.integ::after,.step::after,.plan::after,.cthread::after,.card::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),
+    rgba(56,189,248,.20),transparent 62%);
+  transition:opacity .35s ease}
+.job:hover::after,.integ:hover::after,.step:hover::after,.plan:hover::after,
+.cthread:hover::after,.card:hover::after{opacity:1}
+.job:hover,.integ:hover,.step:hover,.plan:hover,.post:hover,.cthread:hover{
+  transform:translateY(-5px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  border-color:rgba(56,189,248,.65);
+  box-shadow:var(--lift-shadow),0 0 0 1px rgba(56,189,248,.35),0 22px 48px -20px rgba(14,165,233,.55)}
+.job .n,.step .n{transition:transform .35s var(--spring),box-shadow .35s ease}
+.job:hover .n,.step:hover .n{transform:scale(1.14) rotate(-6deg);
+  box-shadow:0 14px 30px -10px rgba(2,132,199,.95),0 0 30px rgba(14,165,233,.65),inset 0 1px 0 rgba(255,255,255,.55)}
+.card-ic{display:inline-grid; place-items:center; width:46px; height:46px; border-radius:14px;
+  margin-bottom:16px; color:var(--sky-strong); background:var(--sky-soft);
+  border:1px solid rgba(56,189,248,.4); box-shadow:0 12px 26px -14px rgba(2,132,199,.8),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .35s var(--spring)}
+.job:hover .card-ic,.step:hover .card-ic,.integ:hover .card-ic,.plan:hover .card-ic{transform:translateY(-3px) rotate(-6deg) scale(1.08)}
+.post .cover{position:relative; overflow:hidden}
+.post .cover::after,.blog-featured .cover::after{content:""; position:absolute; inset:0;
+  background:radial-gradient(340px circle at 82% 0%,rgba(255,255,255,.4),transparent 60%);
+  opacity:0; transition:opacity .4s ease}
+.post:hover .cover::after,.blog-featured:hover .cover::after{opacity:1}
+.post .cover b,.blog-featured .cover b{transition:transform .45s var(--ease)}
+.post:hover .cover b,.blog-featured:hover .cover b{transform:translateY(-4px) scale(1.04)}
+.read-link{display:inline-flex; align-items:center; gap:5px}
+.read-link svg{transition:transform .28s var(--spring)}
+.post:hover .read-link svg,.blog-featured:hover .read-link svg{transform:translateX(4px)}
+details .faq-chev{flex:none; color:var(--sky-strong); transition:transform .35s var(--spring)}
+details[open] .faq-chev{transform:rotate(180deg)}
+details summary::after{display:none}
+details .faq-body{overflow:hidden}
+.hero-stats div{transition:transform .3s var(--ease)}
+.hero-stats div:hover{transform:translateY(-4px)}
+.channels span{display:inline-flex; align-items:center; gap:7px; transition:color .2s,transform .25s var(--ease)}
+.channels span:hover{color:var(--sky-strong); transform:translateY(-2px)}
+.channels span svg{color:var(--sky)}
+.field label{display:flex; align-items:center; gap:7px}
+.field label svg{color:var(--sky)}
+input,select,textarea{transition:border-color .2s ease,box-shadow .25s ease,background .2s ease}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:rgba(56,189,248,.65)}
+
+/* ---- top bar donate / login actions ---- */
+.top-action{display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:8px 16px;
+  border-radius:10px; font-weight:600; font-size:.9rem; text-decoration:none; flex:none;
+  border:1px solid var(--line); color:var(--ink); background:transparent;
+  transition:transform .18s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.top-action:hover{background:var(--sky-soft); border-color:var(--sky); transform:translateY(-1px)}
+.top-action:active{transform:scale(.96)}
+.top-action.donate{color:#ffffff; border-color:transparent;
+  background:linear-gradient(150deg,#38bdf8,#0369a1);
+  box-shadow:0 12px 26px -12px rgba(2,132,199,.85),inset 0 1px 0 rgba(255,255,255,.45)}
+.top-action.donate:hover{background:linear-gradient(150deg,#5cc8fb,#0284c7)}
+.top-action.donate:hover svg{transform:scale(1.22)}
+.top-action .auth-avatar{width:24px; height:24px; font-size:.72rem}
+.auth-avatar{border-radius:50%; display:grid; place-items:center; flex:none; font-weight:700;
+  background:linear-gradient(150deg,#38bdf8,#0369a1); color:#ffffff;
+  box-shadow:0 6px 16px -6px rgba(2,132,199,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+@media (max-width:1024px){ .top-action .top-action-label{display:none}
+  .top-action{padding:8px 11px} }
+@media (max-width:640px){ .top-action{min-height:40px; padding:8px 10px}
+  .model-btn{font-size:.98rem} }
+
+/* =====================================================================
+   Infinite circular sky-blue loader (global)
+   ===================================================================== */
+.ring-loader{width:68px; height:68px; display:block; animation:ringSpin 1s linear infinite;
+  filter:drop-shadow(0 0 14px rgba(56,189,248,.75))}
+.ring-loader .track{fill:none; stroke:rgba(56,189,248,.22); stroke-width:5}
+.ring-loader .arc{fill:none; stroke:url(#ringGrad); stroke-width:5; stroke-linecap:round;
+  stroke-dasharray:52 150; animation:ringDash 1.5s ease-in-out infinite}
+.ring-loader.sm{width:24px; height:24px}
+.ring-loader.md{width:44px; height:44px}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes ringDash{0%{stroke-dasharray:14 188; stroke-dashoffset:0}
+  50%{stroke-dasharray:128 74; stroke-dashoffset:-52}
+  100%{stroke-dasharray:14 188; stroke-dashoffset:-202}}
+.global-loader{position:fixed; inset:0; z-index:400; display:grid; place-items:center;
+  background:color-mix(in srgb,var(--bg) 58%,transparent);
+  backdrop-filter:blur(10px) saturate(1.4); -webkit-backdrop-filter:blur(10px) saturate(1.4);
+  opacity:0; visibility:hidden; transition:opacity .3s ease,visibility 0s .3s}
+.global-loader.show{opacity:1; visibility:visible; transition:opacity .25s ease}
+.global-loader.initial{animation:loaderFailsafe .6s ease 4.5s forwards}
+@keyframes loaderFailsafe{to{opacity:0; visibility:hidden}}
+.loader-card{display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center;
+  padding:34px 42px; border-radius:28px; background:var(--glass); border:1px solid var(--line);
+  box-shadow:0 40px 90px -32px rgba(3,50,80,.55),inset 0 1px 0 rgba(255,255,255,.7);
+  transform:scale(.92) translateY(12px); transition:transform .35s var(--spring)}
+.global-loader.show .loader-card{transform:none}
+.loader-orbit{position:relative; width:92px; height:92px; display:grid; place-items:center}
+.loader-orbit::before,.loader-orbit::after{content:""; position:absolute; border-radius:50%;
+  border:1px solid rgba(56,189,248,.4); animation:orbitPulse 2.2s ease-out infinite}
+.loader-orbit::before{inset:0}
+.loader-orbit::after{inset:10px; animation-delay:.7s}
+@keyframes orbitPulse{0%{transform:scale(.82); opacity:.9}100%{transform:scale(1.18); opacity:0}}
+.loader-core{position:absolute; width:14px; height:14px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bae6fd,#0ea5e9 70%);
+  box-shadow:0 0 22px rgba(56,189,248,.95); animation:corePulse 1.4s ease-in-out infinite}
+@keyframes corePulse{0%,100%{transform:scale(.8)}50%{transform:scale(1.18)}}
+.loader-label{font-weight:650; letter-spacing:-.01em; font-size:1.02rem}
+.loader-sub{color:var(--muted); font-size:.88rem; margin-top:-10px}
+.loader-dots{display:flex; gap:6px}
+.loader-dots i{width:7px; height:7px; border-radius:50%; background:var(--sky);
+  animation:dotBounce 1.1s ease-in-out infinite}
+.loader-dots i:nth-child(2){animation-delay:.15s}
+.loader-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dotBounce{0%,100%{transform:translateY(0); opacity:.45}50%{transform:translateY(-6px); opacity:1}}
+
+/* =====================================================================
+   Animated toasts
+   ===================================================================== */
+.toast-stack{position:fixed; z-index:500; top:calc(var(--topbar-h) + 14px); right:18px;
+  display:flex; flex-direction:column; gap:10px; width:min(380px,calc(100vw - 28px));
+  pointer-events:none}
+.toast{pointer-events:auto; position:relative; overflow:hidden; display:flex; gap:12px;
+  align-items:flex-start; padding:15px 14px 17px 15px; border-radius:18px;
+  background:var(--glass); color:var(--ink); border:1px solid var(--line);
+  backdrop-filter:blur(20px) saturate(1.6); -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:0 28px 60px -22px rgba(3,50,80,.55),inset 0 1px 0 rgba(255,255,255,.65);
+  opacity:0; transform:translateX(56px) scale(.95);
+  transition:opacity .45s var(--ease),transform .45s var(--spring)}
+.toast.in{opacity:1; transform:none}
+.toast.out{opacity:0; transform:translateX(64px) scale(.94)}
+.toast-ic{flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+  color:#ffffff; animation:popIn .5s var(--spring) .08s both}
+.toast.success .toast-ic{background:linear-gradient(150deg,#38bdf8,#0369a1);
+  box-shadow:0 10px 24px -10px rgba(2,132,199,.9),0 0 20px rgba(14,165,233,.45)}
+.toast.info .toast-ic{background:linear-gradient(150deg,#7dd3fc,#0284c7);
+  box-shadow:0 10px 24px -10px rgba(2,132,199,.8)}
+.toast.warning .toast-ic{background:linear-gradient(150deg,#fbbf24,#d97706);
+  box-shadow:0 10px 24px -10px rgba(217,119,6,.8)}
+.toast.error .toast-ic{background:linear-gradient(150deg,#fb7185,#be123c);
+  box-shadow:0 10px 24px -10px rgba(190,18,60,.8)}
+.toast-ic svg path.check-path{stroke-dasharray:24; stroke-dashoffset:24;
+  animation:checkDraw .55s var(--ease) .28s forwards}
+@keyframes checkDraw{to{stroke-dashoffset:0}}
+.toast-text{flex:1; min-width:0; padding-top:1px}
+.toast-text b{display:block; font-size:.96rem; letter-spacing:-.01em; line-height:1.3}
+.toast-text span{display:block; color:var(--muted); font-size:.88rem; line-height:1.45; margin-top:2px}
+.toast-close{flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center;
+  color:var(--faint); transition:background .2s,color .2s,transform .25s var(--spring)}
+.toast-close:hover{background:var(--sky-soft); color:var(--ink); transform:rotate(90deg)}
+.toast-progress{position:absolute; left:0; bottom:0; height:3px; width:100%; transform-origin:left;
+  background:linear-gradient(90deg,#0369a1,#38bdf8,#7dd3fc)}
+.toast.warning .toast-progress{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.toast.error .toast-progress{background:linear-gradient(90deg,#be123c,#fb7185)}
+@media (max-width:640px){
+  .toast-stack{top:auto; right:14px; left:14px; width:auto;
+    bottom:calc(104px + var(--safe-bottom))}
+  .toast{transform:translateY(36px) scale(.96)}
+  .toast.out{transform:translateY(40px) scale(.94)}
+}
+
+/* =====================================================================
+   Animated login
+   ===================================================================== */
+.login-scrim{position:fixed; inset:0; z-index:350; display:grid; place-items:center; padding:18px;
+  background:rgba(0,12,24,.52); backdrop-filter:blur(10px) saturate(1.4);
+  -webkit-backdrop-filter:blur(10px) saturate(1.4);
+  opacity:0; visibility:hidden; transition:opacity .32s ease,visibility 0s .32s}
+.login-scrim.open{opacity:1; visibility:visible; transition:opacity .3s ease}
+.login-card{position:relative; width:min(440px,100%); max-height:92dvh; overflow-y:auto;
+  border-radius:30px; padding:36px 34px 30px; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); overscroll-behavior:contain;
+  box-shadow:0 52px 110px -38px rgba(0,0,0,.75),0 0 60px rgba(14,165,233,.22),inset 0 1px 0 rgba(255,255,255,.7);
+  opacity:0; transform:translateY(34px) scale(.94);
+  transition:opacity .45s var(--ease),transform .5s var(--spring)}
+.login-scrim.open .login-card{opacity:1; transform:none}
+.login-card::before{content:""; position:absolute; inset:0 0 auto 0; height:190px; pointer-events:none;
+  background:radial-gradient(360px 190px at 50% -40%,rgba(56,189,248,.5),transparent 68%)}
+.login-close{position:absolute; top:16px; right:16px; z-index:3; width:40px; height:40px;
+  border-radius:50%; display:grid; place-items:center; background:var(--sky-soft);
+  color:var(--sky-strong); transition:transform .3s var(--spring),background .2s}
+.login-close:hover{transform:rotate(90deg); background:var(--tile2)}
+.login-mark{position:relative; width:68px; height:68px; margin:2px auto 18px; display:grid; place-items:center}
+.login-mark .ring-loader{position:absolute; inset:0; width:68px; height:68px; opacity:.9}
+.login-mark .mark-core{width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(150deg,#38bdf8,#0369a1); color:#ffffff; font-weight:750; font-size:1.3rem;
+  box-shadow:0 16px 34px -14px rgba(2,132,199,.9),inset 0 1px 0 rgba(255,255,255,.55);
+  animation:floaty 3.6s ease-in-out infinite}
+.login-card h2{position:relative; text-align:center; font-size:1.72rem; font-weight:680;
+  letter-spacing:-.03em}
+.login-sub{position:relative; text-align:center; color:var(--muted); font-size:.95rem;
+  line-height:1.55; margin:9px auto 24px; max-width:32ch}
+.login-tabs{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px;
+  border-radius:14px; background:var(--recess); border:1px solid var(--line); margin-bottom:22px}
+.login-tabs button{min-height:44px; border-radius:11px; font-weight:620; color:var(--muted);
+  transition:background .25s,color .25s,transform .18s var(--ease),box-shadow .25s}
+.login-tabs button[aria-selected="true"]{background:linear-gradient(150deg,#38bdf8,#0369a1);
+  color:#ffffff; box-shadow:0 12px 26px -12px rgba(2,132,199,.85)}
+.login-tabs button:active{transform:scale(.97)}
+.login-field{position:relative; margin-bottom:15px; animation:riseIn .55s var(--ease) both}
+.login-field:nth-of-type(2){animation-delay:.06s}
+.login-field:nth-of-type(3){animation-delay:.12s}
+.login-field label{display:flex; align-items:center; gap:7px; font-size:.8rem; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:7px}
+.login-field label svg{color:var(--sky)}
+.login-input{position:relative}
+.login-input input{width:100%; min-height:54px; padding:13px 48px 13px 16px; border-radius:15px;
+  border:1px solid var(--line); background:var(--recess); color:var(--ink); outline:none; font-size:1rem}
+.login-input input:focus{border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(56,189,248,.2),0 0 26px rgba(14,165,233,.22)}
+.login-input input.invalid{border-color:#e11d48; box-shadow:0 0 0 4px rgba(225,29,72,.16)}
+.login-eye{position:absolute; right:7px; top:50%; transform:translateY(-50%); width:40px; height:40px;
+  border-radius:50%; display:grid; place-items:center; color:var(--faint)}
+.login-eye:hover{background:var(--sky-soft); color:var(--sky-strong)}
+.login-error{display:none; color:#be123c; font-size:.88rem; font-weight:600; margin:-4px 0 13px}
+html[data-theme="dark"] .login-error{color:#fda4af}
+.login-error.show{display:block; animation:riseIn .35s var(--ease) both}
+.login-submit{width:100%; min-height:56px; font-size:1.02rem; margin-top:4px}
+.login-row{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px}
+.login-link{color:var(--sky-strong); font-weight:620; font-size:.92rem; min-height:44px; padding:8px 4px}
+.login-link:hover{text-decoration:underline}
+.login-divider{display:flex; align-items:center; gap:14px; color:var(--faint); font-size:.82rem;
+  font-weight:600; margin:20px 0 14px}
+.login-divider::before,.login-divider::after{content:""; flex:1; height:1px; background:var(--line)}
+.social-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.social-btn{display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px;
+  border-radius:14px; border:1px solid var(--line); font-weight:620; background:var(--surface);
+  transition:transform .18s var(--ease),border-color .2s,background .2s,box-shadow .2s}
+.social-btn:hover{border-color:var(--sky); background:var(--sky-soft); transform:translateY(-2px);
+  box-shadow:0 16px 32px -20px rgba(2,132,199,.7)}
+.social-btn:active{transform:scale(.97)}
+.login-note{color:var(--faint); font-size:.82rem; line-height:1.55; text-align:center; margin-top:20px}
+.signed-panel{text-align:center; position:relative}
+.signed-panel .auth-avatar{width:76px; height:76px; font-size:1.7rem; margin:4px auto 16px;
+  animation:popIn .55s var(--spring) both}
+.signed-panel h3{font-size:1.4rem; font-weight:680; letter-spacing:-.025em}
+.signed-panel p{color:var(--muted); margin:7px 0 22px}
+.signed-actions{display:grid; gap:10px}
+.auth-chip{display:inline-flex; align-items:center; gap:9px; margin-top:20px; padding:7px 15px 7px 8px;
+  border-radius:999px; background:var(--sky-soft); border:1px solid rgba(56,189,248,.45);
+  font-weight:620; font-size:.9rem; color:var(--sky-strong); animation:popIn .5s var(--spring) both}
+.auth-chip .auth-avatar{width:28px; height:28px; font-size:.78rem}
+@media (max-width:640px){ .login-card{padding:32px 24px 26px; border-radius:26px} }
+
+/* =====================================================================
+   Donate page
+   ===================================================================== */
+#donate{display:none}
+body[data-route="donate"] main>*:not(#donate){display:none}
+body[data-route="donate"] #donate{display:block}
+#donate{padding-top:64px}
+#donate::before{display:none}
+.donate-hero{position:relative; overflow:hidden; border-radius:28px; color:#ffffff;
+  padding:clamp(44px,7vw,76px) clamp(26px,6vw,64px); margin-bottom:20px;
+  border:1px solid rgba(125,211,252,.38);
+  background:radial-gradient(760px 420px at 88% -28%,rgba(56,189,248,.6),transparent 65%),
+    radial-gradient(520px 320px at -8% 118%,rgba(14,165,233,.4),transparent 65%),
+    linear-gradient(162deg,#0a1c2c,#02070d 60%,#03263f);
+  box-shadow:0 52px 104px -44px rgba(0,0,0,.92),0 30px 64px -32px rgba(14,165,233,.5),
+    inset 0 1px 0 rgba(186,230,253,.2)}
+.donate-hero .kicker{color:#38bdf8}
+.donate-hero h2{font-size:clamp(2.5rem,5.6vw,4.2rem); font-weight:620; letter-spacing:-.04em;
+  line-height:1.05; max-width:15ch; margin:14px 0 18px}
+.donate-hero p{color:#b9d2e4; font-size:1.12rem; line-height:1.65; max-width:38rem}
+.donate-hero .heart-float{position:absolute; right:clamp(18px,6vw,64px); top:50%;
+  transform:translateY(-50%); width:118px; height:118px; border-radius:50%;
+  display:grid; place-items:center; color:#ffffff;
+  background:radial-gradient(circle at 35% 30%,rgba(186,230,253,.85),rgba(14,165,233,.55) 45%,rgba(3,105,161,.35));
+  border:1px solid rgba(186,230,253,.55);
+  box-shadow:0 0 70px rgba(56,189,248,.65),inset 0 1px 0 rgba(255,255,255,.7);
+  animation:heartBeat 2.4s ease-in-out infinite}
+@keyframes heartBeat{0%,100%{transform:translateY(-50%) scale(1)}
+  12%{transform:translateY(-50%) scale(1.09)}24%{transform:translateY(-50%) scale(1)}
+  36%{transform:translateY(-50%) scale(1.06)}}
+@media (max-width:760px){ .donate-hero .heart-float{display:none} }
+.donate-grid{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:18px; align-items:start}
+.donate-card{padding:34px; border-radius:24px}
+.donate-card h3{font-size:1.4rem; font-weight:650; letter-spacing:-.026em; margin-bottom:6px}
+.donate-card .sub{color:var(--muted); line-height:1.6; margin-bottom:24px}
+.freq-toggle{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:14px;
+  background:var(--recess); border:1px solid var(--line); margin-bottom:20px}
+.freq-toggle button{min-height:48px; border-radius:11px; font-weight:650; color:var(--muted);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:background .25s,color .25s,transform .18s var(--ease),box-shadow .25s}
+.freq-toggle button[aria-pressed="true"]{background:linear-gradient(150deg,#38bdf8,#0369a1);
+  color:#ffffff; box-shadow:0 14px 28px -12px rgba(2,132,199,.85)}
+.freq-toggle button:active{transform:scale(.97)}
+.amount-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-bottom:16px}
+.amount-btn{min-height:72px; border-radius:18px; border:1px solid var(--line); background:var(--recess);
+  font-size:1.35rem; font-weight:700; letter-spacing:-.02em; color:var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  transition:transform .22s var(--spring),border-color .2s,background .25s,box-shadow .25s,color .2s}
+.amount-btn small{font-size:.72rem; font-weight:650; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--faint)}
+.amount-btn:hover{transform:translateY(-3px); border-color:var(--sky)}
+.amount-btn[aria-pressed="true"]{background:linear-gradient(155deg,#38bdf8,#0369a1); color:#ffffff;
+  border-color:transparent; transform:translateY(-3px) scale(1.03);
+  box-shadow:0 22px 42px -18px rgba(2,132,199,.9),0 0 30px rgba(14,165,233,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.amount-btn[aria-pressed="true"] small{color:#bae6fd}
+.custom-amount{position:relative; margin-bottom:20px}
+.custom-amount span{position:absolute; left:18px; top:50%; transform:translateY(-50%);
+  font-size:1.25rem; font-weight:700; color:var(--sky-strong); pointer-events:none}
+.custom-amount input{width:100%; min-height:60px; padding:14px 18px 14px 42px; border-radius:16px;
+  border:1px solid var(--line); background:var(--recess); color:var(--ink); outline:none;
+  font-size:1.2rem; font-weight:650}
+.custom-amount input:focus{border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(56,189,248,.2),0 0 26px rgba(14,165,233,.2)}
+.custom-amount input.invalid{border-color:#e11d48; box-shadow:0 0 0 4px rgba(225,29,72,.16)}
+.impact-box{display:flex; gap:14px; align-items:flex-start; padding:18px; border-radius:18px;
+  background:var(--sky-soft); border:1px solid rgba(56,189,248,.45); margin-bottom:22px}
+.impact-box .ic{flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(150deg,#38bdf8,#0369a1); color:#ffffff;
+  box-shadow:0 12px 26px -12px rgba(2,132,199,.9)}
+.impact-box b{display:block; letter-spacing:-.01em}
+.impact-box p{color:var(--muted); font-size:.94rem; line-height:1.55}
+.impact-box p b{display:inline; color:var(--sky-strong)}
+.pay-methods{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px}
+.pay-method{min-height:56px; border-radius:15px; border:1px solid var(--line); background:var(--recess);
+  font-weight:650; display:flex; align-items:center; justify-content:center; gap:8px; color:var(--muted);
+  transition:transform .2s var(--ease),border-color .2s,background .2s,color .2s,box-shadow .2s}
+.pay-method:hover{transform:translateY(-2px); border-color:var(--sky); color:var(--ink)}
+.pay-method[aria-pressed="true"]{background:var(--sky-soft); border-color:var(--sky);
+  color:var(--sky-strong); box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+.donate-submit{width:100%; min-height:60px; font-size:1.06rem}
+.donate-note{color:var(--faint); font-size:.85rem; line-height:1.6; text-align:center; margin-top:15px}
+.donate-side{display:grid; gap:18px}
+.impact-card{padding:28px; border-radius:24px}
+.impact-card h3{font-size:1.28rem; font-weight:650; letter-spacing:-.024em; margin-bottom:16px}
+.impact-list{list-style:none; margin:0; padding:0; display:grid; gap:16px}
+.impact-list li{display:flex; gap:13px; align-items:flex-start}
+.impact-list .ic{flex:none; width:42px; height:42px; border-radius:13px; display:grid; place-items:center;
+  background:var(--sky-soft); color:var(--sky-strong); border:1px solid rgba(56,189,248,.4)}
+.impact-list b{display:block}
+.impact-list p{color:var(--muted); font-size:.93rem; line-height:1.55}
+.donate-success{display:none; text-align:center; padding:14px 4px 4px}
+.donate-success.show{display:block; animation:riseIn .6s var(--ease) both}
+.success-ring{position:relative; width:104px; height:104px; margin:6px auto 20px}
+.success-ring svg{width:104px; height:104px; transform:rotate(-90deg)}
+.success-ring .ring-bg{fill:none; stroke:rgba(56,189,248,.22); stroke-width:5}
+.success-ring .ring-fg{fill:none; stroke:#0ea5e9; stroke-width:5; stroke-linecap:round;
+  stroke-dasharray:290; stroke-dashoffset:290; filter:drop-shadow(0 0 10px rgba(56,189,248,.8))}
+.donate-success.show .ring-fg{animation:ringFill .9s var(--ease) .1s forwards}
+@keyframes ringFill{to{stroke-dashoffset:0}}
+.success-check{position:absolute; inset:0; display:grid; place-items:center; color:var(--sky-strong)}
+.success-check svg{width:46px; height:46px}
+.success-check path{stroke-dasharray:40; stroke-dashoffset:40}
+.donate-success.show .success-check path{animation:checkDraw .6s var(--ease) .65s forwards}
+.donate-success h3{font-size:1.65rem; font-weight:680; letter-spacing:-.03em}
+.donate-success>p{color:var(--muted); line-height:1.65; max-width:40ch; margin:10px auto 20px}
+.success-meta{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px}
+.success-meta div{background:var(--recess); border:1px solid var(--line); border-radius:15px; padding:14px 8px}
+.success-meta b{display:block; font-size:1.05rem; letter-spacing:-.01em}
+.success-meta span{color:var(--faint); font-size:.76rem; font-weight:650;
+  letter-spacing:.08em; text-transform:uppercase}
+.success-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit}
+.confetti i{position:absolute; top:-12px; width:8px; height:13px; border-radius:3px; opacity:0;
+  animation:confettiFall 2.6s ease-in forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0); opacity:1}
+  100%{transform:translateY(560px) rotate(680deg); opacity:0}}
+@media (max-width:1024px){ .donate-grid{grid-template-columns:1fr} }
+@media (max-width:640px){
+  #donate{padding-top:40px}
+  .donate-card,.impact-card{padding:26px 22px}
+  .amount-grid{grid-template-columns:repeat(2,1fr)}
+  .pay-methods{grid-template-columns:1fr}
+  .success-meta{grid-template-columns:1fr}
+  .success-actions .btn{width:100%}
+}
+
+/* =====================================================================
+   Right app drawer
+   ===================================================================== */
+.drawer-scrim{position:fixed; inset:0; z-index:320; background:rgba(0,12,24,.45);
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  opacity:0; pointer-events:none; transition:opacity .3s ease}
+.drawer-scrim.open{opacity:1; pointer-events:auto}
+.app-drawer{position:fixed; top:0; right:0; bottom:0; z-index:330; width:min(384px,92vw);
+  background:var(--glass); color:var(--ink); border-left:1px solid var(--line);
+  backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:-40px 0 90px -34px rgba(3,50,80,.65);
+  transform:translateX(106%); visibility:hidden;
+  transition:transform .45s var(--ease),visibility 0s .45s;
+  display:flex; flex-direction:column; padding:20px 20px calc(20px + var(--safe-bottom));
+  overflow-y:auto; overscroll-behavior:contain}
+.app-drawer.open{transform:none; visibility:visible; transition:transform .45s var(--ease)}
+.drawer-head{display:flex; align-items:center; gap:12px; margin-bottom:20px}
+.drawer-head h2{font-size:1.18rem; font-weight:680; letter-spacing:-.024em; flex:1}
+.drawer-close{width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  background:var(--sky-soft); color:var(--sky-strong); transition:transform .3s var(--spring)}
+.drawer-close:hover{transform:rotate(90deg)}
+.drawer-loading{display:flex; flex-direction:column; align-items:center; gap:16px;
+  padding:64px 0; color:var(--muted); font-weight:600}
+.drawer-content{display:none}
+.drawer-content.show{display:block; animation:riseIn .55s var(--ease) both}
+.drawer-agent{display:flex; gap:14px; align-items:center; padding:20px; border-radius:22px;
+  color:#ffffff; margin-bottom:16px; border:1px solid rgba(125,211,252,.4);
+  background:radial-gradient(340px 200px at 88% -30%,rgba(56,189,248,.65),transparent 65%),
+    linear-gradient(158deg,#0a1c2c,#02070d 65%,#03263f);
+  box-shadow:0 34px 68px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(186,230,253,.2)}
+.drawer-agent .avatar{width:54px; height:54px; font-size:1.25rem}
+.drawer-agent b{display:block; font-size:1.08rem; letter-spacing:-.015em}
+.drawer-agent small{color:#a5bfd2}
+.drawer-agent .online{margin-left:auto}
+.drawer-sec{font-size:.74rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--sky-strong); margin:22px 2px 10px}
+.drawer-rows{display:grid; gap:8px}
+.drawer-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+  padding:13px 14px; min-height:58px; border-radius:16px; border:1px solid var(--line);
+  background:var(--surface); text-decoration:none; color:var(--ink);
+  transition:transform .2s var(--ease),border-color .2s,background .2s,box-shadow .2s}
+.drawer-row:hover{transform:translateX(-3px); border-color:var(--sky); background:var(--sky-soft);
+  box-shadow:0 16px 32px -22px rgba(2,132,199,.75)}
+.drawer-row .ic{flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+  background:var(--sky-soft); color:var(--sky-strong); border:1px solid rgba(56,189,248,.4)}
+.drawer-row b{display:block; font-size:.95rem; line-height:1.3}
+.drawer-row small{color:var(--muted); font-size:.83rem; display:block; line-height:1.4}
+.drawer-row .chev{margin-left:auto; color:var(--faint); flex:none; transition:transform .25s var(--spring)}
+.drawer-row:hover .chev{transform:translateX(3px)}
+.drawer-kv{display:grid; gap:0; border:1px solid var(--line); border-radius:18px; overflow:hidden}
+.drawer-kv div{display:flex; justify-content:space-between; gap:16px; padding:13px 16px;
+  background:var(--surface); font-size:.92rem}
+.drawer-kv div+div{border-top:1px solid var(--line)}
+.drawer-kv span{color:var(--muted)}
+.drawer-kv b{text-align:right; letter-spacing:-.01em}
+
+/* =====================================================================
+   Live demo, ChatGPT-style
+   ===================================================================== */
+.thread-tools{display:flex; gap:6px; margin-left:10px}
+.thread-tool{width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  color:var(--sky-strong); background:var(--sky-soft); border:1px solid rgba(56,189,248,.35);
+  transition:transform .25s var(--spring),background .2s,box-shadow .2s}
+.thread-tool:hover{transform:translateY(-2px); box-shadow:0 12px 24px -14px rgba(2,132,199,.8)}
+.live-badge{display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px;
+  background:var(--sky-soft); color:var(--sky-strong); border:1px solid rgba(56,189,248,.45);
+  font-size:.72rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase}
+.live-badge::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--sky);
+  box-shadow:0 0 0 0 rgba(56,189,248,.55); animation:livePulse 1.8s ease-out infinite}
+@keyframes livePulse{70%{box-shadow:0 0 0 8px rgba(56,189,248,0)}100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}}
+.chat{scroll-behavior:smooth}
+.msg{animation:msgIn .45s var(--spring) both}
+@keyframes msgIn{from{opacity:0; transform:translateY(14px) scale(.97)}to{opacity:1; transform:none}}
+.msg.user{animation-name:msgInUser}
+@keyframes msgInUser{from{opacity:0; transform:translateY(14px) translateX(18px) scale(.97)}to{opacity:1; transform:none}}
+.msg-actions{display:flex; gap:4px; margin-top:10px; padding-top:9px;
+  border-top:1px solid var(--line); opacity:0; transform:translateY(4px);
+  transition:opacity .3s ease,transform .3s var(--ease)}
+.msg:hover .msg-actions,.msg:focus-within .msg-actions,.msg-actions.always{opacity:1; transform:none}
+@media (hover:none){ .msg-actions{opacity:1; transform:none} }
+.msg-action{display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 11px;
+  border-radius:999px; font-size:.8rem; font-weight:620; color:var(--muted);
+  transition:background .2s,color .2s,transform .2s var(--spring)}
+.msg-action:hover{background:var(--sky-soft); color:var(--sky-strong); transform:translateY(-1px)}
+.msg-action:active{transform:scale(.94)}
+.thinking{display:flex; align-items:center; gap:12px; padding:14px 17px}
+.thinking .ring-loader{width:26px; height:26px; flex:none}
+.thinking span{color:var(--muted); font-weight:600; font-size:.94rem}
+.thinking .loader-dots{margin-left:2px}
+.stream-cursor{display:inline-block; width:8px; height:1.05em; margin-left:3px; vertical-align:-.16em;
+  border-radius:3px; background:var(--sky); box-shadow:0 0 12px rgba(56,189,248,.85);
+  animation:cursorBlink .85s steps(1) infinite}
+@keyframes cursorBlink{50%{opacity:0}}
+.quick button{display:inline-flex; align-items:center; gap:8px;
+  animation:popIn .55s var(--spring) both; animation-delay:calc(var(--i,0)*80ms)}
+.quick button svg{color:var(--sky)}
+.composer{align-items:flex-end; border-radius:28px; padding:6px}
+.composer textarea{flex:1; min-width:0; border:0; background:transparent; outline:none; resize:none;
+  font-size:1rem; line-height:1.45; min-height:44px; max-height:132px; padding:11px 6px;
+  color:var(--ink); font-family:inherit}
+.composer textarea::placeholder{color:var(--faint)}
+.composer .plus-btn,.composer .mic-btn,.composer .send-btn{margin-bottom:2px}
+.mic-btn{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none;
+  color:var(--muted); transition:background .2s,color .2s,transform .25s var(--spring)}
+.mic-btn:hover{background:var(--sky-soft); color:var(--sky-strong); transform:scale(1.08)}
+.send-btn{transition:transform .25s var(--spring),background .2s,box-shadow .25s,color .2s}
+.send-btn.ready:hover{transform:scale(1.1)}
+.send-btn:active{transform:scale(.9)}
+.send-btn .icon-stop{display:none}
+.send-btn.streaming{background:linear-gradient(150deg,#38bdf8,#0369a1); color:#ffffff;
+  box-shadow:0 12px 26px -10px rgba(2,132,199,.9),0 0 22px rgba(14,165,233,.5)}
+.send-btn.streaming .icon-send{display:none}
+.send-btn.streaming .icon-stop{display:block}
+.send-btn.streaming::after{content:""; position:absolute; inset:-5px; border-radius:50%;
+  border:2px solid rgba(56,189,248,.55); animation:livePulse 1.5s ease-out infinite}
+.send-btn{position:relative}
+.chat-item .chat-del{margin-left:auto; flex:none; width:30px; height:30px; border-radius:50%;
+  display:grid; place-items:center; color:inherit; opacity:0; transition:opacity .2s,background .2s}
+.chat-item:hover .chat-del,.chat-item.active .chat-del{opacity:.75}
+.chat-item .chat-del:hover{opacity:1}
+@media (hover:none){ .chat-item .chat-del{opacity:.6} }
+.reader{animation:popIn .5s var(--spring) both}
+.sheet-item{transition:background .2s,transform .2s var(--ease)}
+.sheet-item:hover{transform:translateX(3px)}
+.sheet-item:hover .ic svg{transform:scale(1.14) rotate(-5deg)}
+.sheet-item .ic svg{transition:transform .3s var(--spring)}
+@media (max-width:640px){
+  .thread-tools{margin-left:4px}
+  .live-badge{display:none}
+  .back-top{right:14px; bottom:calc(96px + var(--safe-bottom))}
+}
+@media (prefers-reduced-motion:reduce){
+  body.motion-ready .reveal{opacity:1; transform:none; transition:none}
+  .global-loader .loader-card,.login-card,.toast,.msg,.quick button{animation:none; transition:none}
+  .donate-hero .heart-float,.login-mark .mark-core,.live-badge::before{animation:none}
+}
+
+
+/* ---- audit fixes: mobile CTAs, reveal failsafe, hidden login ---- */
+.login-scrim[hidden]{display:none!important}
+.back-top{visibility:hidden; transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,visibility 0s .3s}
+.back-top.show{visibility:visible; transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s}
+.msg-actions{opacity:.88; transform:none}
+body.motion-ready .thread{animation-delay:.14s; animation-duration:.7s}
+body.motion-ready .hero h1{animation-duration:.65s}
+body.motion-ready .hero .lede{animation-delay:.06s; animation-duration:.65s}
+body.motion-ready .hero-ctas{animation-delay:.12s; animation-duration:.65s}
+body.motion-ready .hero-note{animation-delay:.18s; animation-duration:.65s}
+/* Scroll reveal via scroll-driven animation: content is never left blank
+   on anchor jumps, find-in-page, fast scrolls, or full-page capture.
+   Browsers without support simply show the content. */
+body.motion-ready .reveal{opacity:1; transform:none; transition:none}
+@supports (animation-timeline: view()){
+  .reveal{animation:revealUp linear both; animation-timeline:view();
+    animation-range-start:entry calc(var(--i,0)*3%);
+    animation-range-end:entry calc(48% + var(--i,0)*3%)}
+  @keyframes revealUp{from{opacity:0; transform:translateY(30px) scale(.985)}
+    to{opacity:1; transform:none}}
+}
+@media (max-width:640px){
+  .hero-ctas{flex-wrap:wrap; gap:12px}
+  .hero-ctas .btn{flex:1 1 148px; white-space:nowrap; padding:13px 16px; justify-content:center}
+  .hero-ctas .btn-link{flex:1 1 100%; justify-content:flex-start; padding-left:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .reveal{animation:none!important; opacity:1!important; transform:none!important}
+}
+
+
+/* reveal animates position only — content is always fully visible */
+@supports (animation-timeline: view()){
+  @keyframes revealUp{from{transform:translateY(34px) scale(.99); filter:saturate(.65)}
+    to{transform:none; filter:none}}
+}
+.back-top[hidden]{display:none!important}
+
+
+/* thread head + sidebar fit */
+.thread-head>span:nth-child(2){flex:1; min-width:0}
+.thread-head b{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+@media (max-width:640px){ .thread-head .online{display:none} }
+@media (min-width:1025px){
+  .sidebar .side-item{min-height:38px; padding-top:6px; padding-bottom:6px}
+  .sidebar .side-label{padding-top:10px; padding-bottom:4px}
+  .sidebar .new-chat{min-height:46px; margin:10px 0 8px}
+  .sidebar .side-search{min-height:42px}
+}
+
+
+/* ---- Live Test Chat: its own view, loaded from the left drawer ---- */
+.live-head{display:none}
+body[data-route="live-chat"] main>*:not(.hero){display:none}
+body[data-route="live-chat"] footer{display:none}
+body[data-route="live-chat"] .hero{padding:44px 0 8px}
+body[data-route="live-chat"] .hero::before,body[data-route="live-chat"] .hero::after{opacity:.55}
+body[data-route="live-chat"] .hero h1,body[data-route="live-chat"] .hero .lede,
+body[data-route="live-chat"] .hero-ctas,body[data-route="live-chat"] .hero-note,
+body[data-route="live-chat"] .channels,body[data-route="live-chat"] .hero-stats{display:none}
+body[data-route="live-chat"] .live-head{display:block; max-width:920px; animation:riseIn .6s var(--ease) both}
+.live-head h2{font-size:clamp(2rem,4.4vw,3.1rem); font-weight:640; letter-spacing:-.036em; line-height:1.06; margin:12px 0 12px}
+.live-head p{color:var(--muted); font-size:1.05rem; line-height:1.6; max-width:38rem}
+.live-head .live-config{display:inline-flex; align-items:center; gap:8px; margin-top:18px;
+  padding:8px 15px; border-radius:999px; background:var(--sky-soft);
+  border:1px solid rgba(56,189,248,.45); color:var(--sky-strong); font-weight:620; font-size:.9rem}
+body[data-route="live-chat"] .thread{margin-top:30px; animation:riseIn .7s var(--ease) .08s both}
+body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px}
+.side-item .live-dot{margin-left:auto; flex:none; width:9px; height:9px; border-radius:50%;
+  background:currentColor; opacity:.85; animation:liveDotPulse 1.8s ease-out infinite}
+@keyframes liveDotPulse{0%{box-shadow:0 0 0 0 rgba(128,128,128,.45)}70%{box-shadow:0 0 0 7px rgba(128,128,128,0)}100%{box-shadow:0 0 0 0 rgba(128,128,128,0)}}
+@media (max-width:640px){
+  body[data-route="live-chat"] .hero{padding-top:30px}
+  body[data-route="live-chat"] .chat{max-height:52dvh; min-height:300px}
+}
+@media (min-width:1025px){
+  .sidebar .side-item{min-height:34px; padding-top:5px; padding-bottom:5px; font-size:.92rem}
+  .sidebar .side-label{padding-top:8px; padding-bottom:3px}
+  .sidebar .new-chat{min-height:44px; margin:8px 0 7px}
+  .sidebar .side-search{min-height:40px}
+  .sidebar .theme-row{min-height:46px; margin-top:8px}
+  .sidebar .profile{min-height:52px}
+}
+
 </style>
 </head>
 <body>
@@ -1582,6 +2245,7 @@ html,body,.main,.hero{overflow-x:clip}
   <nav class="side-scroll" id="sideScroll" aria-label="Sections">
     <p class="side-label">Explore</p>
     <div id="sideNav">
+      <a class="side-item" href="#live-chat" data-nav data-section="live-chat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span class="grow">Live Test Chat</span><span class="live-dot" aria-hidden="true"></span></a>
       <a class="side-item" href="#top" data-nav data-section="home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg><span class="grow">Home</span></a>
       <a class="side-item" href="#platform" data-nav data-section="platform"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg><span class="grow">What the agent does</span></a>
       <a class="side-item" href="#studio" data-nav data-section="studio"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="grow">Admin studio · live demo</span></a>
@@ -1594,8 +2258,12 @@ html,body,.main,.hero{overflow-x:clip}
       <a class="side-item" href="#blog" data-nav data-section="blog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="grow">Blog</span></a>
       <a class="side-item" href="#community" data-nav data-section="community"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg><span class="grow">Community</span></a>
       <a class="side-item" href="#faq" data-nav data-section="faq"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg><span class="grow">FAQ</span></a>
+      <a class="side-item" href="#donate" data-nav data-section="donate"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg><span class="grow">Donate</span></a>
+      <button class="side-item" id="sideLoginBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg><span class="grow" id="sideLoginLabel">Log in</span></button>
     </div>
 
+    <p class="side-label">Chats</p>
+    <div id="chatHistory"></div>
     <p class="side-label">Try asking</p>
     <div id="sideHistory"></div>
     <p class="side-empty" id="sideEmpty" hidden>Nothing matches that search.</p>
@@ -1609,8 +2277,8 @@ html,body,.main,.hero{overflow-x:clip}
 
   <div class="side-foot">
     <button class="profile" id="profileBtn" type="button" aria-haspopup="dialog">
-      <span class="avatar">T</span>
-      <span style="flex:1; min-width:0"><b>Theories AI</b><small id="viewLabel">Website view</small></span>
+      <span class="avatar" id="profileAvatar">T</span>
+      <span style="flex:1; min-width:0"><b id="profileName">Theories AI</b><small id="viewLabel">Website view</small></span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
     <button class="side-settings" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
@@ -1634,6 +2302,8 @@ html,body,.main,.hero{overflow-x:clip}
     <button class="theme-btn" id="themeToggleTop" type="button" aria-pressed="false" aria-label="Switch to night theme">
       <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>
     </button>
+    <a class="top-action donate" href="#donate" aria-label="Donate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg><span class="top-action-label">Donate</span></a>
+    <button class="top-action" id="topLoginBtn" type="button" aria-label="Log in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg><span class="top-action-label" id="topLoginLabel">Log in</span></button>
     <a class="btn btn-primary" href="#contact">Book a demo</a>
     <button class="icon-btn" id="newChatTop" type="button" aria-label="New chat">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -1648,15 +2318,34 @@ html,body,.main,.hero{overflow-x:clip}
       <p class="lede">Theories AI answers calls, texts, chats, and messages in English and Spanish — then qualifies, books, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel. No rebuilding, ever.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="#contact">Book a demo</a>
-        <a class="btn-link" href="#studio">Try the live demo&nbsp;&rsaquo;</a>
+        <a class="btn btn-outline" href="#donate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>Donate</a>
+        <a class="btn-link" href="#live-chat">Try the live demo&nbsp;&rsaquo;</a>
       </div>
       <p class="hero-note">30-day pilot on your real inquiries. No website rebuild.</p>
 
+      <div class="live-head">
+        <p class="kicker">Live Test Chat</p>
+        <h2>Test the agent, live.</h2>
+        <p>This is the ChatGPT-style live demo. Ask about booking, pricing, hours, or Spanish — the agent answers from your selected business configuration, and your conversation stays right here.</p>
+        <span class="live-config">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+          <span id="liveConfig">Ava · Bright Dental Studio</span>
+        </span>
+      </div>
       <div class="thread" aria-label="Live agent preview">
         <div class="thread-head">
           <span class="avatar" id="pvAvatar">A</span>
           <span><b id="pvAgent">Ava · Bright Dental Studio</b><small>AI front desk</small></span>
           <span class="online">Online</span>
+          <span class="live-badge">Live demo</span>
+          <span class="thread-tools">
+            <button class="thread-tool" id="threadNewChat" type="button" aria-label="New chat" title="New chat">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button class="thread-tool" id="drawerBtn" type="button" aria-label="Open app drawer" aria-haspopup="dialog" title="App drawer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14.5 4v16"/></svg>
+            </button>
+          </span>
         </div>
         <div class="chat" id="chat" aria-live="polite"></div>
         <div class="quick" id="quick"></div>
@@ -1934,6 +2623,135 @@ html,body,.main,.hero{overflow-x:clip}
     </div>
   </section>
 
+
+  <!-- ===== Donate (its own page) ===== -->
+  <section id="donate">
+    <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
+      <div class="donate-hero reveal">
+        <p class="kicker">Donate</p>
+        <h2>Help every business answer like the big ones.</h2>
+        <p>Your support helps Theories AI keep building an open, configurable front desk for small businesses — bilingual answering, community playbooks, and tools owners can shape without a developer. Pick an amount and see what it could make possible.</p>
+        <span class="heart-float" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>
+        </span>
+      </div>
+
+      <div class="donate-grid">
+        <div class="card donate-card reveal" id="donateCard">
+          <div id="donateFormWrap">
+            <h3>Make a donation</h3>
+            <p class="sub">Choose an amount, add your details, and confirm. This is a demo checkout — no card details are collected and no payment is processed.</p>
+            <form id="donateForm" novalidate>
+              <div class="freq-toggle" role="group" aria-label="Donation frequency">
+                <button type="button" id="freqOnce" aria-pressed="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>
+                  One-time</button>
+                <button type="button" id="freqMonthly" aria-pressed="false">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+                  Monthly</button>
+              </div>
+
+              <div class="amount-grid" id="amountGrid" role="group" aria-label="Donation amount">
+                <button type="button" class="amount-btn" data-amount="10" aria-pressed="false">$10<small>Starter</small></button>
+                <button type="button" class="amount-btn" data-amount="25" aria-pressed="true">$25<small>Supporter</small></button>
+                <button type="button" class="amount-btn" data-amount="50" aria-pressed="false">$50<small>Champion</small></button>
+                <button type="button" class="amount-btn" data-amount="100" aria-pressed="false">$100<small>Builder</small></button>
+                <button type="button" class="amount-btn" data-amount="250" aria-pressed="false">$250<small>Partner</small></button>
+                <button type="button" class="amount-btn" data-amount="500" aria-pressed="false">$500<small>Patron</small></button>
+              </div>
+
+              <div class="custom-amount">
+                <span aria-hidden="true">$</span>
+                <input id="customAmount" type="number" min="1" step="1" inputmode="decimal"
+                  placeholder="Custom amount" aria-label="Custom donation amount in dollars">
+              </div>
+
+              <div class="impact-box" aria-live="polite">
+                <span class="ic">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>
+                </span>
+                <span><b id="impactTitle">Your $25 could help</b><p id="impactText">keep after-hours answering within reach for a small business testing its first agent.</p></span>
+              </div>
+
+              <div class="two">
+                <div class="field"><label for="donorName">Your name</label>
+                  <input id="donorName" type="text" autocomplete="name" placeholder="e.g. Maria Gonzalez"></div>
+                <div class="field"><label for="donorEmail">Email</label>
+                  <input id="donorEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+              </div>
+              <div class="field"><label for="donorMessage">Message (optional)</label>
+                <textarea id="donorMessage" placeholder="Tell us why you are supporting Theories AI…"></textarea></div>
+
+              <div class="field"><label>Payment method (demo)</label>
+                <div class="pay-methods" role="group" aria-label="Payment method">
+                  <button type="button" class="pay-method" data-method="Card" aria-pressed="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>Card</button>
+                  <button type="button" class="pay-method" data-method="Apple Pay" aria-pressed="false">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Apple&nbsp;Pay</button>
+                  <button type="button" class="pay-method" data-method="PayPal" aria-pressed="false">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20.5 7.6 4h5.2a4.4 4.4 0 0 1 0 8.8H9.4L8.8 16h3a3.6 3.6 0 0 1 0 7.2"/></svg>PayPal</button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary donate-submit" id="donateSubmit" type="submit">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>
+                <span id="donateSubmitLabel">Donate $25 (demo)</span>
+              </button>
+              <p class="donate-note">Demo checkout: this page never asks for card numbers, never transmits your details, and no real payment is processed. The confirmation below simply shows the full success flow.</p>
+            </form>
+          </div>
+
+          <div class="donate-success" id="donateSuccess" role="status">
+            <div class="success-ring" aria-hidden="true">
+              <svg viewBox="0 0 104 104"><circle class="ring-bg" cx="52" cy="52" r="46"/><circle class="ring-fg" cx="52" cy="52" r="46"/></svg>
+              <span class="success-check">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+              </span>
+            </div>
+            <h3 id="successTitle">Thank you!</h3>
+            <p id="successText">Your demo donation was recorded on this page. In a live checkout, a receipt would be on its way to your inbox.</p>
+            <div class="success-meta">
+              <div><b id="successAmount">$25</b><span>Amount</span></div>
+              <div><b id="successFreq">One-time</b><span>Frequency</span></div>
+              <div><b id="successRef">DEMO-0000</b><span>Demo reference</span></div>
+            </div>
+            <div class="success-actions">
+              <button class="btn btn-primary" id="donateAgain" type="button">Donate again</button>
+              <a class="btn btn-outline" href="#community">Visit the community</a>
+              <a class="btn-link" href="#top">Back home&nbsp;&rsaquo;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="donate-side">
+          <div class="card impact-card reveal">
+            <h3>Where support goes</h3>
+            <ul class="impact-list">
+              <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+                <span><b>Bilingual answering</b><p>English and Spanish wording, side by side, so no customer hears “this business is not for me.”</p></span></li>
+              <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg></span>
+                <span><b>Community playbooks</b><p>Free setup guides and owner-to-owner answers in the blog and community.</p></span></li>
+              <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
+                <span><b>Open configuration</b><p>Admin tools that let any business change the words, services, and rules — no rebuilds.</p></span></li>
+              <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+                <span><b>Trust &amp; safety</b><p>Human approvals, audit logs, and guardrails that keep agents honest.</p></span></li>
+            </ul>
+          </div>
+          <div class="card impact-card reveal">
+            <h3>Prefer to help another way?</h3>
+            <p style="color:var(--muted); line-height:1.65; margin-bottom:18px">Share a workflow in the community, read the playbooks on the blog, or book a demo and tell us what your front desk needs most.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <a class="btn btn-outline" href="#community">Community</a>
+              <a class="btn btn-outline" href="#blog">Blog</a>
+              <a class="btn-link" href="#contact">Book a demo&nbsp;&rsaquo;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== FAQ (its own page) ===== -->
   <section id="faq">
     <div class="wrap">
@@ -2008,7 +2826,8 @@ html,body,.main,.hero{overflow-x:clip}
         <p>See your own business answered, booked, and followed up — in English and Spanish, around the clock. Start with a 30-day pilot on your real inquiries, and keep it only if the numbers say so.</p>
         <div class="cta-actions">
           <a class="btn btn-primary" href="#contact">Book my demo</a>
-          <a class="btn-ghost" href="#studio">Try the live demo</a>
+          <a class="btn-ghost" href="#live-chat">Try the live demo</a>
+          <a class="btn-ghost" href="#donate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>Donate</a>
         </div>
         <p class="cta-note">Live in days · Works with your website, booking system, and CRM · Cancel the pilot anytime</p>
       </div>
@@ -2020,7 +2839,7 @@ html,body,.main,.hero{overflow-x:clip}
     <div class="wrap foot">
       <a class="brand" href="#top" style="color:var(--ink)"><span class="dot">T</span>Theories&nbsp;AI</a>
       <nav aria-label="Footer">
-        <a href="#platform">Platform</a><a href="#studio">Live demo</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#faq">FAQ</a><a href="#pilot">Pilot</a><a href="#contact">Book a demo</a>
+        <a href="#platform">Platform</a><a href="#live-chat">Live Test Chat</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#faq">FAQ</a><a href="#pilot">Pilot</a><a href="#donate">Donate</a><a href="#contact">Book a demo</a>
       </nav>
       <span>Answer · Qualify · Book · Follow up · Escalate</span>
     </div>
@@ -2044,18 +2863,206 @@ html,body,.main,.hero{overflow-x:clip}
   </article>
 </div>
 
+
+<!-- ===== Global loader, toasts, login, right app drawer ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#0ea5e9"/>
+    <stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>
+</svg>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<div class="global-loader show initial" id="globalLoader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader-card">
+    <div class="loader-orbit" aria-hidden="true">
+      <svg class="ring-loader" viewBox="0 0 68 68"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>
+      <span class="loader-core"></span>
+    </div>
+    <p class="loader-label" id="loaderLabel">Loading Theories AI…</p>
+    <p class="loader-sub" id="loaderSub">Warming up your AI front desk</p>
+    <span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+<button class="back-top" id="backTop" type="button" aria-label="Back to top" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+</button>
+
+<div class="login-scrim" id="loginScrim" hidden>
+  <div class="login-card" id="loginCard" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="login-close" id="loginClose" type="button" aria-label="Close login">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+
+    <div id="loginFormWrap">
+      <div class="login-mark" aria-hidden="true">
+        <svg class="ring-loader" viewBox="0 0 68 68"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>
+        <span class="mark-core">T</span>
+      </div>
+      <h2 id="loginTitle">Welcome back</h2>
+      <p class="login-sub" id="loginSub">Log in to join the community, save your place in the blog, and pick up right where you left off.</p>
+
+      <div class="login-tabs" role="tablist" aria-label="Login or create account">
+        <button type="button" id="tabLogin" role="tab" aria-selected="true">Log in</button>
+        <button type="button" id="tabSignup" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="login-field" id="nameField" hidden>
+          <label for="loginName">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>
+            Your name</label>
+          <div class="login-input"><input id="loginName" type="text" autocomplete="name" placeholder="e.g. Maria Gonzalez"></div>
+        </div>
+        <div class="login-field">
+          <label for="loginEmail">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            Email</label>
+          <div class="login-input"><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            Password</label>
+          <div class="login-input">
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+            <button class="login-eye" id="togglePassword" type="button" aria-label="Show password">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button class="btn btn-primary login-submit" id="loginSubmit" type="submit">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 8-4 4 4 4M6 12h11"/></svg>
+          <span id="loginSubmitLabel">Log in</span>
+        </button>
+        <div class="login-row">
+          <button class="login-link" id="demoAccountBtn" type="button">Use demo account</button>
+          <button class="login-link" id="forgotBtn" type="button">Forgot password?</button>
+        </div>
+      </form>
+
+      <div class="login-divider">or continue with</div>
+      <div class="social-row">
+        <button class="social-btn" type="button" data-social="Google">
+          <svg width="19" height="19" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5.1 5.1 0 0 1-2.2 3.3v2.8h3.6c2.1-2 3.3-4.8 3.3-8.1Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.6H2.1v2.9A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14a6.6 6.6 0 0 1 0-4V7.1H2.1a11 11 0 0 0 0 9.8L5.8 14Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1L5.8 10c.9-2.7 3.3-4.6 6.2-4.6Z"/></svg>
+          Google</button>
+        <button class="social-btn" type="button" data-social="Apple">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.38 2.1 2.94 3.6 2.88 1.44-.06 1.99-.93 3.73-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.06-4.6ZM14.15 4.06c.8-.96 1.33-2.3 1.18-3.63-1.15.05-2.53.76-3.35 1.72-.74.85-1.38 2.21-1.21 3.51 1.28.1 2.59-.65 3.38-1.6Z"/></svg>
+          Apple</button>
+      </div>
+      <p class="login-note">Front-end demo login only. No real account is created, your password is never stored or sent anywhere, and signing in lasts for this visit.</p>
+    </div>
+
+    <div class="signed-panel" id="signedPanel" hidden>
+      <span class="auth-avatar" id="signedAvatar">M</span>
+      <h3 id="signedName">Maria Gonzalez</h3>
+      <p id="signedEmail">maria@example.com</p>
+      <div class="signed-actions">
+        <a class="btn btn-primary" href="#community" id="signedCommunity">Go to Community</a>
+        <a class="btn btn-outline" href="#blog" id="signedBlog">Read the Blog</a>
+        <button class="btn btn-outline" id="logoutBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m14 8 4 4-4 4M18 12H8"/></svg>
+          Log out</button>
+      </div>
+      <p class="login-note">Demo session — signing out clears it from this page.</p>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="app-drawer" id="appDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">App drawer</h2>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close app drawer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-loading" id="drawerLoading" role="status" aria-live="polite">
+    <svg class="ring-loader md" viewBox="0 0 68 68" aria-hidden="true"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>
+    <span>Loading your app drawer…</span>
+    <span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <div class="drawer-content" id="drawerContent">
+    <div class="drawer-agent">
+      <span class="avatar" id="drawerAvatar">A</span>
+      <span><b id="drawerAgent">Ava · Bright Dental Studio</b><small>AI front desk · live demo</small></span>
+      <span class="online">Online</span>
+    </div>
+
+    <p class="drawer-sec">Current configuration</p>
+    <div class="drawer-kv">
+      <div><span>Business</span><b id="drawerBiz">Bright Dental Studio</b></div>
+      <div><span>Featured service</span><b id="drawerService">New-patient exam &amp; cleaning</b></div>
+      <div><span>Current offer</span><b id="drawerOffer">$99 new-patient special</b></div>
+      <div><span>Systems connected</span><b id="drawerSystems">3</b></div>
+      <div><span>Account</span><b id="drawerAccount">Not signed in</b></div>
+    </div>
+
+    <p class="drawer-sec">Quick actions</p>
+    <div class="drawer-rows">
+      <button class="drawer-row" type="button" data-drawer-go="live-chat">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+        <span><b>Live Test Chat</b><small>Open the ChatGPT-style live demo</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" data-drawer-go="studio">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
+        <span><b>Configure this agent</b><small>35 business types, words, services, rules</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" data-drawer-go="integrations">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg></span>
+        <span><b>Connect a system</b><small>Booking, calendar, CRM, phone, payments</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" id="drawerNewChat">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+        <span><b>New chat</b><small>Start a fresh conversation with the agent</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" data-drawer-go="community">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg></span>
+        <span><b>Community</b><small>Owners helping owners, in the open</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" data-drawer-go="blog">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+        <span><b>Blog</b><small>Playbooks for a front desk that never sleeps</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" data-drawer-go="donate">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg></span>
+        <span><b>Donate</b><small>Support bilingual, open front-desk tools</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="drawer-row" type="button" id="drawerLogin">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg></span>
+        <span><b id="drawerLoginLabel">Log in</b><small id="drawerLoginSub">For Community and Blog access</small></span>
+        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
 <!-- ===== Composer ===== -->
 <div class="composer-wrap">
   <form class="composer" id="composer">
     <button class="plus-btn" id="plusBtn" type="button" aria-label="More options" aria-haspopup="dialog">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
-    <input id="composerInput" type="text" placeholder="Message Theories AI" autocomplete="off" aria-label="Message Theories AI">
+    <textarea id="composerInput" rows="1" placeholder="Message Theories AI" autocomplete="off" aria-label="Message Theories AI"></textarea>
+    <button class="mic-btn" id="micBtn" type="button" aria-label="Voice input">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+    </button>
     <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+      <svg class="icon-send" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+      <svg class="icon-stop" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
     </button>
   </form>
-  <p class="composer-note">Live demo — messages stay on this page. Try “Do you have openings tomorrow?”</p>
+  <p class="composer-note">Live demo — messages stay on this page. Enter to send · Shift+Enter for a new line. Try “Do you have openings tomorrow?”</p>
 </div>
 
 <!-- ===== Bottom sheet ===== -->
@@ -2122,24 +3129,183 @@ var cfg=Object.assign({},PRESETS[0]);
 var chat=$("chat");
 
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"your-business"}
-function addMsg(text,who,booked){
-  var d=document.createElement("div"); d.className="msg "+who; d.textContent=text;
-  if(booked){var b=document.createElement("span"); b.className="booked"; b.textContent=booked; d.appendChild(b);}
-  chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d;
+/* ---------- ChatGPT-style live demo: history, streaming, stop, copy, regenerate ---------- */
+var conversations=[], currentConvo=null, convoSeq=0, streaming=null, lastExchange=null;
+var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var RING='<svg class="ring-loader" viewBox="0 0 68 68" aria-hidden="true"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>';
+function scrollChat(){ requestAnimationFrame(function(){ chat.scrollTop=chat.scrollHeight; }); }
+function ensureConvo(){
+  if(!currentConvo){
+    currentConvo={id:++convoSeq,title:"New chat",messages:[]};
+    conversations.unshift(currentConvo);
+  }
+  return currentConvo;
 }
-function agentSay(text,booked){
-  var t=document.createElement("div"); t.className="msg agent typing"; t.innerHTML="<i></i><i></i><i></i>";
-  chat.appendChild(t); chat.scrollTop=chat.scrollHeight;
-  setTimeout(function(){ t.remove(); addMsg(text,"agent",booked); },650);
+function renderChatHistory(){
+  var box=$("chatHistory"); if(!box) return;
+  box.innerHTML="";
+  if(!conversations.length) ensureConvo();
+  conversations.forEach(function(c){
+    var b=document.createElement("button"); b.type="button";
+    b.className="side-item chat-item"+(currentConvo&&c.id===currentConvo.id?" active":"");
+    b.dataset.search=c.title.toLowerCase();
+    b.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
+    var label=document.createElement("span"); label.className="grow"; label.textContent=c.title;
+    b.appendChild(label);
+    var del=document.createElement("span"); del.className="chat-del"; del.title="Delete chat";
+    del.setAttribute("aria-hidden","true");
+    del.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+    del.addEventListener("click",function(e){
+      e.stopPropagation();
+      conversations=conversations.filter(function(x){return x.id!==c.id;});
+      if(currentConvo&&currentConvo.id===c.id){
+        currentConvo=null;
+        if(conversations.length){ switchConvo(conversations[0].id); }
+        else { ensureConvo(); resetChat(); }
+      }else{ renderChatHistory(); }
+      if(window.TAI) TAI.toast("info","Chat deleted","That conversation was removed from this visit.");
+    });
+    b.appendChild(del);
+    b.addEventListener("click",function(){ closeMenu(); switchConvo(c.id); goHomeForChat(); });
+    box.appendChild(b);
+  });
+}
+function goHomeForChat(){
+  if(location.hash==="#live-chat"){
+    var th=document.querySelector(".thread");
+    if(th) th.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"start"});
+    return;
+  }
+  if(["#blog","#community","#faq","#donate"].indexOf(location.hash)>-1){ location.hash="top"; }
+  else{ window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"}); }
+}
+function switchConvo(id){
+  if(streaming) stopStreaming(false);
+  var c=conversations.filter(function(x){return x.id===id;})[0];
+  if(!c) return;
+  currentConvo=c; lastExchange=null;
+  var lastUser=null;
+  c.messages.forEach(function(m){ if(m.who==="user") lastUser=m.text; });
+  if(lastUser) lastExchange={q:lastUser,gen:function(){ return replyFor(lastUser); }};
+  chat.innerHTML="";
+  var lastAgentIdx=-1;
+  c.messages.forEach(function(m,i){ if(m.who==="agent") lastAgentIdx=i; });
+  c.messages.forEach(function(m,i){
+    addMsg(m.text,m.who,m.booked,{track:false,regen:i===lastAgentIdx&&!!lastExchange});
+  });
+  renderChatHistory(); scrollChat();
+}
+function msgActions(d,text,canRegen){
+  var bar=document.createElement("div"); bar.className="msg-actions";
+  var copy=document.createElement("button"); copy.type="button"; copy.className="msg-action";
+  copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
+  copy.addEventListener("click",function(){ copyText(text,null,"Response copied to your clipboard."); });
+  bar.appendChild(copy);
+  if(canRegen&&lastExchange){
+    var regen=document.createElement("button"); regen.type="button"; regen.className="msg-action";
+    regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Regenerate';
+    regen.addEventListener("click",function(){
+      if(streaming||!lastExchange) return;
+      var gen=lastExchange.gen;
+      d.remove();
+      var c=ensureConvo();
+      for(var i=c.messages.length-1;i>=0;i--){
+        if(c.messages[i].who==="agent"){ c.messages.splice(i,1); break; }
+      }
+      if(window.TAI) TAI.toast("info","Regenerating response","Asking "+cfg.agent+" to answer again…");
+      var r=gen(); agentSay(r.a,r.booked||null,gen);
+    });
+    bar.appendChild(regen);
+  }
+  d.appendChild(bar);
+}
+function trackMsg(text,who,booked){
+  var c=ensureConvo();
+  c.messages.push({text:text,who:who,booked:booked||null});
+  if(who==="user"&&c.title==="New chat"){
+    c.title=text.length>34?text.slice(0,34)+"…":text;
+  }
+  renderChatHistory();
+}
+function addMsg(text,who,booked,opts){
+  opts=opts||{};
+  var d=document.createElement("div"); d.className="msg "+who;
+  var body=document.createElement("span"); body.className="msg-body"; body.textContent=text;
+  d.appendChild(body);
+  if(booked){var b=document.createElement("span"); b.className="booked"; b.textContent=booked; d.appendChild(b);}
+  if(who==="agent"&&opts.actions!==false) msgActions(d,text,!!opts.regen);
+  chat.appendChild(d); scrollChat();
+  if(opts.track!==false) trackMsg(text,who,booked);
+  return d;
+}
+function updateSendBtn(){
+  var btn=$("sendBtn"), input=$("composerInput");
+  if(!btn) return;
+  btn.classList.toggle("streaming",!!streaming);
+  btn.classList.toggle("ready",!!streaming||(input&&input.value.trim().length>0));
+  btn.setAttribute("aria-label",streaming?"Stop generating":"Send message");
+  btn.title=streaming?"Stop generating":"Send message";
+}
+function finishStream(stopped){
+  if(!streaming) return;
+  var st=streaming; streaming=null;
+  clearTimeout(st.thinkTimer); clearInterval(st.timer);
+  var text=st.shown||"";
+  if(st.el) st.el.remove();
+  if(stopped&&!text.trim()){
+    text="Stopped. Ask me anything else about "+cfg.biz+" — booking, pricing, hours, or Spanish.";
+  }
+  addMsg(text,"agent",stopped?null:st.booked,{regen:!!lastExchange});
+  updateSendBtn(); scrollChat();
+}
+function stopStreaming(notify){
+  if(!streaming) return;
+  finishStream(true);
+  if(notify!==false&&window.TAI)
+    TAI.toast("info","Response stopped","Generation was stopped. Send another message whenever you are ready.");
+}
+function agentSay(text,booked,gen){
+  if(streaming) stopStreaming(false);
+  if(gen) lastExchange={q:lastExchange?lastExchange.q:"",gen:gen};
+  var t=document.createElement("div"); t.className="msg agent thinking";
+  t.setAttribute("role","status"); t.setAttribute("aria-label",cfg.agent+" is thinking");
+  t.innerHTML=RING+"<span>"+cfg.agent+" is thinking</span>"+
+    '<span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  chat.appendChild(t); scrollChat();
+  var st={el:t,shown:"",booked:booked||null,thinkTimer:null,timer:null};
+  streaming=st; updateSendBtn();
+  st.thinkTimer=setTimeout(function(){
+    if(streaming!==st) return;
+    if(reducedMotion){ st.shown=text; finishStream(false); return; }
+    t.className="msg agent"; t.removeAttribute("role"); t.innerHTML="";
+    var body=document.createElement("span"); body.className="msg-body";
+    var cursor=document.createElement("span"); cursor.className="stream-cursor";
+    cursor.setAttribute("aria-hidden","true");
+    t.appendChild(body); t.appendChild(cursor);
+    var tokens=text.split(/(\s+)/), i=0;
+    st.timer=setInterval(function(){
+      if(streaming!==st){ clearInterval(st.timer); return; }
+      var chunk="";
+      for(var n=0;n<2&&i<tokens.length;n++,i++) chunk+=tokens[i];
+      st.shown+=chunk; body.textContent=st.shown;
+      scrollChat();
+      if(i>=tokens.length){ st.shown=text; finishStream(false); }
+    },26);
+  },reducedMotion?60:680);
 }
 function toneWrap(core){
   var tone=$("fTone").value;
   if(tone==="brief") return core.split(". ")[0]+".";
   return core;
 }
-function resetChat(){ chat.innerHTML=""; addMsg(cfg.greet,"agent"); }
+function resetChat(){
+  if(streaming){ var st=streaming; streaming=null; clearTimeout(st.thinkTimer); clearInterval(st.timer); }
+  var c=ensureConvo(); c.messages=[]; c.title="New chat"; lastExchange=null;
+  chat.innerHTML=""; addMsg(cfg.greet,"agent"); updateSendBtn(); renderChatHistory();
+}
 function syncPreview(){
   $("pvAgent").textContent=cfg.agent+" · "+cfg.biz;
+  var lc=$("liveConfig"); if(lc) lc.textContent=cfg.agent+" · "+cfg.biz+" · "+cfg.service;
   $("pvAvatar").textContent=(cfg.agent[0]||"A").toUpperCase();
   document.documentElement.style.setProperty("--accent",cfg.color);
   updateEmbed();
@@ -2165,13 +3331,18 @@ var PROMPTS=[
  {q:"¿Hablas español?", a:function(){return "¡Claro! Puedo ayudarte en español. ¿Quieres reservar una cita o tienes alguna pregunta sobre "+cfg.biz+"?";}}
 ];
 function askPrompt(p){
-  if(["#blog","#community","#faq"].indexOf(location.hash)>-1){ location.hash="top"; }
-  else { window.scrollTo({top:0,behavior:"smooth"}); }
-  addMsg(p.q,"user"); agentSay(p.a(), p.booked?p.booked():null);
+  goHomeForChat();
+  addMsg(p.q,"user");
+  var gen=function(){ return {a:p.a(),booked:p.booked?p.booked():null}; };
+  lastExchange={q:p.q,gen:gen};
+  var r=gen(); agentSay(r.a,r.booked,gen);
 }
 var quick=$("quick"), historyBox=$("sideHistory");
-PROMPTS.forEach(function(p){
-  var b=document.createElement("button"); b.type="button"; b.textContent=p.q;
+PROMPTS.forEach(function(p,idx){
+  var b=document.createElement("button"); b.type="button";
+  b.style.setProperty("--i",idx);
+  b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>';
+  b.appendChild(document.createTextNode(p.q));
   b.addEventListener("click",function(){ askPrompt(p); });
   quick.appendChild(b);
   var h=document.createElement("button"); h.type="button"; h.className="side-item";
@@ -2192,6 +3363,7 @@ PRESETS.forEach(function(p,i){
     presetBox.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});
     b.setAttribute("aria-pressed","true");
     cfg=Object.assign({},p); fillForm(p); markSwatch(p.color); syncPreview(); resetChat();
+    if(window.TAI) TAI.toast("success","Preview updated",p.label+" is live in the demo — "+p.agent+" is answering for "+p.biz+".");
   });
   presetBox.appendChild(b);
 });
@@ -2218,11 +3390,20 @@ COLORS.forEach(function(c){
   swBox.appendChild(b);
 });
 ["fBiz","fAgent","fService","fOffer","fGreet"].forEach(function(id){ $(id).addEventListener("input",readForm); });
-$("fTone").addEventListener("change",function(){ agentSay(toneWrap("Got it — I'll use this tone from now on. Anything else I can help with?")); });
+$("fTone").addEventListener("change",function(){
+  var label=this.options[this.selectedIndex].text;
+  agentSay(toneWrap("Got it — I'll use a "+label.toLowerCase()+" tone from now on. Anything else I can help with?"));
+  if(window.TAI) TAI.toast("info","Tone updated","The agent will now sound "+label.toLowerCase()+".");
+});
 $("publishBtn").addEventListener("click",function(){
-  readForm(); resetChat();
+  readForm();
+  if(window.TAI) TAI.showLoader("Publishing changes…","Updating "+cfg.agent+" for "+cfg.biz,700);
+  resetChat();
   $("publishMsg").textContent="Published ✓ "+cfg.agent+" is live for "+cfg.biz+" with your new wording. (Demo — nothing was sent anywhere.)";
   window.scrollTo({top:0,behavior:"smooth"});
+  setTimeout(function(){
+    if(window.TAI) TAI.toast("success","Changes published",cfg.agent+" is live for "+cfg.biz+" with your new wording.");
+  },740);
 });
 
 /* ---------- integrations ---------- */
@@ -2246,7 +3427,12 @@ INTEG.forEach(function(it){
   card.querySelector("p").textContent=it.desc;
   var st=card.querySelector(".status"), btn=card.querySelector(".toggle");
   function paint(){ st.textContent=it.on?"Connected":"Not connected"; btn.textContent=it.on?"Disconnect":"Connect"; card.classList.toggle("on",it.on); }
-  btn.addEventListener("click",function(){ it.on=!it.on; paint(); updateEmbed(); });
+  btn.addEventListener("click",function(){
+    it.on=!it.on; paint(); updateEmbed();
+    if(window.TAI) TAI.toast(it.on?"success":"info",
+      it.on?"Connected":"Disconnected",
+      it.name+(it.on?" is now connected to the agent (demo).":" was disconnected from the agent (demo)."));
+  });
   paint(); grid.appendChild(card);
 });
 function updateEmbed(){
@@ -2255,10 +3441,18 @@ function updateEmbed(){
   $("embedCode").textContent='<script src="https://cdn.theories.ai/widget.js" data-business="'+slug(cfg.biz)+'" data-color="'+cfg.color+'" async><\/script>';
 }
 function copyText(text,msgEl,ok){
-  function done(){ msgEl.textContent=ok; }
+  function done(){
+    if(msgEl) msgEl.textContent=ok;
+    if(window.TAI) TAI.toast("success","Copied",ok.replace(/^[^✓]*✓\s*/,""));
+  }
   function fallback(){
     var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
-    ta.select(); try{document.execCommand("copy"); done();}catch(e){ msgEl.textContent="Copy failed — select the text manually."; }
+    ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){
+      if(msgEl) msgEl.textContent="Copy failed — select the text manually.";
+      if(window.TAI) TAI.toast("error","Copy failed","Select the text and copy it manually.");
+    }
     ta.remove();
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,fallback); }
@@ -2293,9 +3487,13 @@ $("demoForm").addEventListener("submit",function(e){
     "","Interested in: 30-day pilot"
   ];
   $("dSummary").value=lines.join("\n");
+  if(window.TAI) TAI.showLoader("Preparing your demo…","Building a summary around your business",760);
   $("summaryWrap").hidden=false;
   $("formMsg").textContent="Your summary is ready below ✓";
-  $("summaryWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+  setTimeout(function(){
+    $("summaryWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+    if(window.TAI) TAI.toast("success","Demo request ready","Your summary is below — copy it and send it to us.");
+  },800);
 });
 $("copySummary").addEventListener("click",function(){ copyText($("dSummary").value,$("formMsg"),"Summary copied ✓ Send it to us and we'll prepare your demo."); });
 
@@ -2325,18 +3523,22 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
   a.addEventListener("click",function(){ closeMenu(); });
 });
 function newChat(){
-  closeMenu(); resetChat();
-  if(location.hash && location.hash!=="#top"){ location.hash="top"; }
-  else { window.scrollTo({top:0,behavior:"smooth"}); }
+  closeMenu();
+  var hadMessages=currentConvo&&currentConvo.messages.some(function(m){return m.who==="user";});
+  if(hadMessages){ currentConvo=null; ensureConvo(); }
+  resetChat(); goHomeForChat();
   if(window.innerWidth>640) $("composerInput").focus();
+  if(window.TAI) TAI.toast("info","New chat started","A fresh conversation with "+cfg.agent+" is ready.");
 }
+var threadNew=$("threadNewChat");
+if(threadNew) threadNew.addEventListener("click",newChat);
 $("newChatSide").addEventListener("click",newChat);
 $("newChatTop").addEventListener("click",newChat);
 
 /* sidebar search filters nav + history */
 $("sideSearch").addEventListener("input",function(){
   var q=this.value.trim().toLowerCase(), shown=0;
-  document.querySelectorAll("#sideNav .side-item, #sideHistory .side-item").forEach(function(el){
+  document.querySelectorAll("#sideNav .side-item, #sideHistory .side-item, #chatHistory .side-item").forEach(function(el){
     var text=(el.dataset.search||el.textContent).toLowerCase();
     var match=!q || text.indexOf(q)>-1;
     el.style.display=match?"":"none"; if(match) shown++;
@@ -2356,7 +3558,7 @@ if("IntersectionObserver" in window){
       }
     });
   },{rootMargin:"-30% 0px -55% 0px"});
-  ["home","platform","studio","integrations","how","calculator","pilot","blog","community","faq","contact"].forEach(function(id){
+  ["home","live-chat","platform","studio","integrations","how","calculator","pilot","blog","community","faq","donate","contact"].forEach(function(id){
     var el=$(id); if(el) navIO.observe(el);
   });
 }
@@ -2420,7 +3622,9 @@ var ICONS={
   help:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg>',
   sun:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>',
   moon:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>',
-  book:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'
+  book:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  heart:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>',
+  user:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>'
 };
 function openSheet(title,items){
   lastFocus=document.activeElement;
@@ -2478,13 +3682,16 @@ document.addEventListener("keydown",function(e){
 
 function exploreItems(){
   return [
-    {icon:"chat", label:"Live agent demo", desc:"Chat with "+cfg.agent+" from "+cfg.biz, action:function(){ goTo("top"); }},
+    {icon:"chat", label:"Live Test Chat", desc:"Chat with "+cfg.agent+" from "+cfg.biz, action:function(){ goTo("live-chat"); }},
     {icon:"sliders", label:"Admin studio", desc:"35 business types — change the words, not the system", action:function(){ goTo("studio"); }},
     {icon:"plug", label:"Integration center", desc:"Website, booking, calendar, CRM, phone, payments", action:function(){ goTo("integrations"); }},
     {icon:"calc", label:"Missed-inquiry calculator", desc:"What slow replies may be costing you", action:function(){ goTo("calculator"); }},
     {icon:"flag", label:"30-day pilot", desc:"Prove it on your real inquiries first", action:function(){ goTo("pilot"); }},
     {icon:"book", label:"Blog", desc:"Playbooks for a front desk that never sleeps", action:function(){ goTo("blog"); }},
     {icon:"chat", label:"Community", desc:"Owners helping owners, in the open", action:function(){ goTo("community"); }},
+    {icon:"heart", label:"Donate", desc:"Support bilingual, open front-desk tools", action:function(){ goTo("donate"); }},
+    {icon:"user", label:(window.TAI&&TAI.user)?"Your account":"Log in", desc:(window.TAI&&TAI.user)?("Signed in as "+TAI.user.name):"For Community and Blog access",
+     action:function(){ if(window.TAI) TAI.openLogin(); }},
     {icon:"mail", label:"Book a demo", desc:"Prepared around your services and wording", action:function(){ goTo("contact"); }}
   ];
 }
@@ -2494,7 +3701,10 @@ $("plusBtn").addEventListener("click",function(){
     {icon:"sliders", label:"Configure a business", desc:"Pick from 35 business types and edit the agent", action:function(){ goTo("studio"); }},
     {icon:"plug", label:"Connect a system", desc:"Booking, calendar, CRM, payments and more", action:function(){ goTo("integrations"); }},
     {icon:"book", label:"How it works", desc:"Configure, connect, test, measure", action:function(){ goTo("how"); }},
-    {icon:"help", label:"Questions", desc:"Websites, Spanish, MCP and more", action:function(){ goTo("faq"); }}
+    {icon:"help", label:"Questions", desc:"Websites, Spanish, MCP and more", action:function(){ goTo("faq"); }},
+    {icon:"heart", label:"Donate", desc:"Support the open front-desk platform", action:function(){ goTo("donate"); }},
+    {icon:"user", label:(window.TAI&&TAI.user)?"Your account":"Log in", desc:"Community and Blog access",
+     action:function(){ if(window.TAI) TAI.openLogin(); }}
   ]);
 });
 function workspaceSheet(){
@@ -2505,6 +3715,10 @@ function workspaceSheet(){
      action:function(){ $("themeToggleTop").click(); }},
     {icon:"flag", label:"30-day pilot", desc:"Start with proof before any long-term plan", action:function(){ goTo("pilot"); }},
     {icon:"help", label:"FAQ", desc:"Answers before you ask", action:function(){ goTo("faq"); }},
+    {icon:"heart", label:"Donate", desc:"Support bilingual, open front-desk tools", action:function(){ goTo("donate"); }},
+    {icon:"user", label:(window.TAI&&TAI.user)?"Your account":"Log in",
+     desc:(window.TAI&&TAI.user)?("Signed in as "+TAI.user.name+" · tap to manage"):"For Community and Blog access",
+     action:function(){ if(window.TAI) TAI.openLogin(); }},
     {icon:"mail", label:"Book a demo", desc:"Tell us about your business", action:function(){ goTo("contact"); }}
   ]);
 }
@@ -2513,29 +3727,69 @@ $("settingsBtn").addEventListener("click",workspaceSheet);
 
 /* ---------- composer ---------- */
 var composerInput=$("composerInput"), sendBtn=$("sendBtn");
-composerInput.addEventListener("input",function(){
-  sendBtn.classList.toggle("ready", composerInput.value.trim().length>0);
+function autoGrow(){
+  composerInput.style.height="auto";
+  composerInput.style.height=Math.min(composerInput.scrollHeight,132)+"px";
+}
+composerInput.addEventListener("input",function(){ autoGrow(); updateSendBtn(); });
+composerInput.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    if(streaming){ stopStreaming(true); return; }
+    if(composerInput.value.trim()) $("composer").requestSubmit
+      ? $("composer").requestSubmit()
+      : $("composer").dispatchEvent(new Event("submit",{cancelable:true}));
+  }
 });
 function replyFor(text){
   var t=text.toLowerCase();
-  if(/español|espanol|spanish/.test(t)) return {a:PROMPTS[3].a()};
-  if(/reschedul|move my|change my/.test(t)) return {a:PROMPTS[2].a(), booked:PROMPTS[2].booked()};
-  if(/cost|price|much|offer|deal/.test(t)) return {a:PROMPTS[1].a()};
-  if(/book|opening|appointment|available|tomorrow|schedule|reserve/.test(t)) return {a:PROMPTS[0].a(), booked:PROMPTS[0].booked()};
-  if(/^(hi|hello|hey)\b/.test(t)) return {a:toneWrap("Hello! I'm "+cfg.agent+" from "+cfg.biz+". I can help you book "+cfg.service.toLowerCase()+", answer questions, or pass a message to the team. What do you need?")};
-  return {a:toneWrap("Thanks — I've noted that for the "+cfg.biz+" team. I can also book "+cfg.service.toLowerCase()+" for you right now, or answer questions about pricing. Which would help most?")};
+  var svc=cfg.service.toLowerCase();
+  if(/español|espanol|spanish|hola|gracias|quiero|reservar|cita/.test(t))
+    return {a:"¡Claro! Puedo ayudarte en español. En "+cfg.biz+" puedo reservar tu cita, contarte la oferta actual ("+cfg.offer.toLowerCase()+") o pasar un mensaje al equipo. ¿Qué necesitas?"};
+  if(/reschedul|move my|change my|reprogram/.test(t))
+    return {a:PROMPTS[2].a(), booked:PROMPTS[2].booked()};
+  if(/cancel/.test(t))
+    return {a:toneWrap("I can help with that. I found your booking and can cancel it — you will get a confirmation text right away, and I can offer the slot to our waitlist. Shall I go ahead?"),
+            booked:"✓ Cancellation ready · confirmation will be texted"};
+  if(/cost|price|pricing|much|offer|deal|discount|special/.test(t))
+    return {a:PROMPTS[1].a()};
+  if(/hour|close|when are you|what time/.test(t))
+    return {a:toneWrap(cfg.biz+" is answered around the clock by me, "+cfg.agent+" — nights and weekends included. For "+svc+", I have openings tomorrow at 10:30 AM and 4:15 PM. Want me to hold one?")};
+  if(/where|location|address|park|directions|located/.test(t))
+    return {a:toneWrap("I can text you directions and parking details for "+cfg.biz+" right now. If you are booking "+svc+", I will include the address in your confirmation so it is easy to find.")};
+  if(/human|person|someone real|manager|complaint|refund|angry|upset/.test(t))
+    return {a:toneWrap("Of course — I am passing this to a human on the "+cfg.biz+" team with a summary and our full conversation, so you will not have to repeat yourself. They will follow up shortly."),
+            booked:"✓ Escalated to a human · summary + transcript attached"};
+  if(/service|what do you do|offerings|menu|treatments/.test(t))
+    return {a:toneWrap("At "+cfg.biz+", the featured service right now is "+svc+", and we are running "+cfg.offer.toLowerCase()+". Tell me what you are hoping to get done and I will match you to the right option and time.")};
+  if(/pay|card|deposit|invoice/.test(t))
+    return {a:toneWrap("No problem — I can send a secure payment link for any deposit, and the balance is handled at your visit. Nothing is charged without your confirmation.")};
+  if(/who are you|your name|are you (a )?(bot|ai|human)/.test(t))
+    return {a:toneWrap("I am "+cfg.agent+", the AI front desk for "+cfg.biz+". I answer, qualify, book, and follow up — and I hand anything sensitive straight to a human. How can I help?")};
+  if(/thank|thanks|great|perfect|awesome/.test(t))
+    return {a:toneWrap("You are very welcome! Anything else I can do — book "+svc+", check pricing, or pass a note to the team?")};
+  if(/^(bye|goodbye|see you)/.test(t))
+    return {a:toneWrap("Goodbye for now — "+cfg.biz+" is here whenever you need us, day or night.")};
+  if(/book|opening|appointment|available|tomorrow|schedule|reserve|slot/.test(t))
+    return {a:PROMPTS[0].a(), booked:PROMPTS[0].booked()};
+  if(/^(hi|hello|hey)\b/.test(t))
+    return {a:toneWrap("Hello! I'm "+cfg.agent+" from "+cfg.biz+". I can help you book "+svc+", answer questions about pricing and hours, or pass a message to the team. What do you need?")};
+  return {a:toneWrap("Thanks — I've noted that for the "+cfg.biz+" team. I can also book "+svc+" for you right now, share pricing ("+cfg.offer.toLowerCase()+"), or connect you with a human. Which would help most?")};
 }
 $("composer").addEventListener("submit",function(e){
   e.preventDefault();
+  if(streaming){ stopStreaming(true); return; }
   var text=composerInput.value.trim();
   if(!text) return;
-  composerInput.value=""; sendBtn.classList.remove("ready");
-  if(["#blog","#community","#faq"].indexOf(location.hash)>-1){ location.hash="top"; }
-  else { window.scrollTo({top:0,behavior:"smooth"}); }
+  composerInput.value=""; autoGrow(); updateSendBtn();
+  goHomeForChat();
   addMsg(text,"user");
-  var r=replyFor(text);
-  agentSay(r.a, r.booked||null);
+  var gen=function(){ return replyFor(text); };
+  lastExchange={q:text,gen:gen};
+  var r=gen();
+  agentSay(r.a, r.booked||null, gen);
 });
+autoGrow(); updateSendBtn();
 
 /* ---------- view label + resize cleanup ---------- */
 function onResize(){
@@ -2577,6 +3831,8 @@ function toggleTheme(){
   document.documentElement.dataset.theme=dark?"dark":"light";
   document.documentElement.style.colorScheme=dark?"dark":"light";
   syncTheme();
+  if(window.TAI) TAI.toast("info",dark?"Night theme on":"Day theme on",
+    dark?"Black, white text, and sky-blue glow across the site.":"Clean white, black text, and sky-blue accents.");
 }
 $("themeToggleTop").addEventListener("click",toggleTheme);
 $("themeToggleSide").addEventListener("click",toggleTheme);
@@ -2650,6 +3906,7 @@ cats.forEach(function(c){
     blogFilter=c;
     bf.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed", x===b?"true":"false")});
     renderBlog();
+    if(window.TAI) TAI.toast("info","Blog filtered",c==="All"?"Showing every story.":"Showing "+c+" stories.");
   });
   bf.appendChild(b);
 });
@@ -2680,6 +3937,12 @@ function renderBlog(){
 }
 var lastFocus=null;
 function openReader(p){
+  if(window.TAI&&!TAI.requireAuth("blog")) return;
+  if(window.TAI) TAI.showLoader("Opening article…",p.title,430);
+  var delay=window.TAI?450:0;
+  setTimeout(function(){ openReaderNow(p); },delay);
+}
+function openReaderNow(p){
   lastFocus=document.activeElement;
   $("readerMeta").textContent=meta(p)+" · "+p.author;
   $("readerTitle").textContent=p.title;
@@ -2760,6 +4023,7 @@ commCats.forEach(function(c){
     commFilter=c;
     cf.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed", x===b?"true":"false")});
     renderThreads();
+    if(window.TAI) TAI.toast("info","Community filtered",c==="All"?"Showing every thread.":"Showing "+c+" threads.");
   });
   cf.appendChild(b);
 });
@@ -2810,6 +4074,7 @@ function renderThreads(){
   });
   document.querySelectorAll("[data-like]").forEach(function(b){
     b.addEventListener("click",function(){
+      if(window.TAI&&!TAI.requireAuth("community")) return;
       var id=+b.dataset.like;
       var t=THREADS.filter(function(x){return x.id===id;})[0];
       liked[id]=!liked[id]; t.likes+=liked[id]?1:-1;
@@ -2817,16 +4082,18 @@ function renderThreads(){
       b.lastChild.textContent=t.likes;
       var heart=b.querySelector("svg");
       if(heart) heart.setAttribute("fill", liked[id]?"currentColor":"none");
+      if(liked[id]&&window.TAI) TAI.toast("success","Thread liked","Thanks for cheering on "+t.name+".");
     });
   });
   document.querySelectorAll("[data-reply]").forEach(function(f){
     f.addEventListener("submit",function(e){
       e.preventDefault();
+      if(window.TAI&&!TAI.requireAuth("community")) return;
       var input=f.querySelector("input"), text=input.value.trim();
       if(!text) return;
       var id=+f.dataset.reply;
       var t=THREADS.filter(function(x){return x.id===id;})[0];
-      var mine={name:"You", role:"Community member", time:"Just now", body:text};
+      var mine={name:(window.TAI&&TAI.user)?TAI.user.name:"You", role:"Community member", time:"Just now", body:text};
       t.replies.push(mine);
       var row=document.createElement("div"); row.className="reply";
       row.innerHTML='<span class="avatar">'+esc(initials(mine.name))+'</span>'+
@@ -2837,20 +4104,30 @@ function renderThreads(){
       var toggle=article?article.querySelector("[data-toggle]"):null;
       if(toggle) toggle.dataset.count=t.replies.length;
       row.scrollIntoView({behavior:"smooth",block:"nearest"});
+      if(window.TAI) TAI.toast("success","Reply posted","Your reply is live in this thread for this visit.");
     });
   });
 }
 $("newThreadBtn").addEventListener("click",function(){
+  if(window.TAI&&!TAI.requireAuth("community")) return;
   var form=$("newThreadForm"), open=form.hidden;
   form.hidden=!open;
   this.setAttribute("aria-expanded", open?"true":"false");
   this.textContent=open?"Close":"Start a thread";
-  if(open) $("ntName").focus();
+  if(open){
+    if(window.TAI&&TAI.user&&!$("ntName").value) $("ntName").value=TAI.user.name;
+    $("ntName").focus();
+  }
 });
 $("newThreadForm").addEventListener("submit",function(e){
   e.preventDefault();
+  if(window.TAI&&!TAI.requireAuth("community")) return;
   var name=$("ntName").value.trim(), title=$("ntTitle").value.trim(), body=$("ntBody").value.trim();
-  if(!name||!title||!body) return;
+  if(!name||!title||!body){
+    if(window.TAI) TAI.toast("warning","Almost there","Add your name, a title, and a few details to post.");
+    return;
+  }
+  if(window.TAI) TAI.showLoader("Posting your thread…","Sharing it with the community",650);
   var id=Date.now();
   THREADS.unshift({id:id, name:name, role:"Community member", cat:$("ntCat").value,
     time:"Just now", likes:0, title:title, body:body, replies:[]});
@@ -2860,7 +4137,10 @@ $("newThreadForm").addEventListener("submit",function(e){
   $("newThreadBtn").textContent="Start a thread";
   $("newThreadBtn").setAttribute("aria-expanded","false");
   renderThreads();
-  $("threadList").scrollIntoView({behavior:"smooth",block:"start"});
+  setTimeout(function(){
+    $("threadList").scrollIntoView({behavior:"smooth",block:"start"});
+    if(window.TAI) TAI.toast("success","Thread posted","Your thread is live at the top of the community.");
+  },690);
 });
 renderThreads();
 })();
@@ -2869,8 +4149,8 @@ renderThreads();
 <script>
 (function(){
 "use strict";
-/* Blog, Community and FAQ are their own pages; everything else is Home. */
-var PAGES={blog:"Blog",community:"Community",faq:"FAQ"};
+/* Blog, Community, FAQ and Donate are their own pages; everything else is Home. */
+var PAGES={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat"};
 var BASE_TITLE=document.title;
 var prevRoute=null;
 function currentHash(){ return location.hash.replace(/^#/,""); }
@@ -2937,5 +4217,841 @@ window.addEventListener("hashchange",function(){ applyRoute(false); });
 applyRoute(false);
 })();
 </script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(t){var d=document.createElement("div"); d.textContent=t==null?"":t; return d.innerHTML;}
+
+/* ================= Global infinite circular blue loader ================= */
+var loader=$("globalLoader"), loaderCount=1, loaderFailsafe=null;
+function showLoader(label,sub,duration){
+  loaderCount++;
+  if(label) $("loaderLabel").textContent=label;
+  if(sub) $("loaderSub").textContent=sub;
+  loader.classList.remove("initial");
+  loader.classList.add("show");
+  document.body.setAttribute("aria-busy","true");
+  clearTimeout(loaderFailsafe);
+  loaderFailsafe=setTimeout(function(){ loaderCount=0; hideLoader(true); },9000);
+  if(duration) setTimeout(function(){ hideLoader(); },duration);
+}
+function hideLoader(force){
+  loaderCount=force?0:Math.max(0,loaderCount-1);
+  if(loaderCount>0) return;
+  clearTimeout(loaderFailsafe);
+  loader.classList.remove("show","initial");
+  document.body.removeAttribute("aria-busy");
+}
+setTimeout(function(){ hideLoader(); },reduced?120:640);
+
+/* ================= Animated toast system ================= */
+var TOAST_ICONS={
+  success:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="check-path" d="m4.5 12.5 5 5 10-11"/></svg>',
+  info:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  warning:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.5M12 17.4h.01"/></svg>',
+  error:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
+};
+function toast(type,title,message,duration){
+  type=TOAST_ICONS[type]?type:"info";
+  duration=duration||4400;
+  var stack=$("toastStack");
+  while(stack.children.length>=4) stack.firstChild.remove();
+  var el=document.createElement("div");
+  el.className="toast "+type; el.setAttribute("role",type==="error"?"alert":"status");
+  el.innerHTML='<span class="toast-ic">'+TOAST_ICONS[type]+'</span>'+
+    '<span class="toast-text"><b>'+esc(title)+'</b>'+(message?'<span>'+esc(message)+'</span>':"")+'</span>'+
+    '<button type="button" class="toast-close" aria-label="Dismiss notification">'+
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'+
+    '<span class="toast-progress"></span>';
+  stack.appendChild(el);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("in"); }); });
+  var bar=el.querySelector(".toast-progress"), anim=null, timer=null, remaining=duration, started=Date.now();
+  if(bar.animate&&!reduced){
+    anim=bar.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],
+      {duration:duration,easing:"linear",fill:"forwards"});
+  }else if(bar){ bar.style.transform="scaleX(0)"; }
+  function dismiss(){
+    clearTimeout(timer);
+    el.classList.remove("in"); el.classList.add("out");
+    setTimeout(function(){ el.remove(); },reduced?0:460);
+  }
+  function arm(){
+    started=Date.now();
+    clearTimeout(timer);
+    timer=setTimeout(dismiss,remaining);
+  }
+  arm();
+  el.addEventListener("mouseenter",function(){
+    clearTimeout(timer);
+    remaining=Math.max(600,remaining-(Date.now()-started));
+    if(anim) anim.pause();
+  });
+  el.addEventListener("mouseleave",function(){ if(anim) anim.play(); arm(); });
+  el.querySelector(".toast-close").addEventListener("click",dismiss);
+  return dismiss;
+}
+function buttonLoading(btn,on){
+  if(!btn) return;
+  if(on){
+    if(btn.dataset.loading) return;
+    btn.dataset.loading="1"; btn.disabled=true; btn.classList.add("is-loading");
+    var sp=document.createElement("span"); sp.className="btn-spinner"; sp.setAttribute("aria-hidden","true");
+    sp.innerHTML='<svg class="ring-loader" viewBox="0 0 68 68"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>';
+    btn.insertBefore(sp,btn.firstChild);
+  }else{
+    delete btn.dataset.loading; btn.disabled=false; btn.classList.remove("is-loading");
+    var old=btn.querySelector(".btn-spinner"); if(old) old.remove();
+  }
+}
+
+/* ================= Animated login (front-end demo only) ================= */
+var user=null, intendedRoute=null, loginMode="login", loginLastFocus=null;
+var ROUTE_LABEL={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat"};
+function initials(name){
+  return (name||"?").split(/\s+/).slice(0,2).map(function(w){return w[0]||"";}).join("").toUpperCase()||"?";
+}
+function authChips(){
+  ["blog","community"].forEach(function(route){
+    var head=document.querySelector("#"+route+" .sec-head");
+    if(!head) return;
+    var chip=head.querySelector(".auth-chip");
+    if(user){
+      if(!chip){ chip=document.createElement("span"); chip.className="auth-chip"; head.appendChild(chip); }
+      chip.innerHTML='<span class="auth-avatar">'+esc(initials(user.name))+'</span>Signed in as '+esc(user.name);
+    }else if(chip){ chip.remove(); }
+  });
+}
+function syncAuthUI(){
+  var topBtn=$("topLoginBtn");
+  if(user){
+    topBtn.innerHTML='<span class="auth-avatar">'+esc(initials(user.name))+'</span>'+
+      '<span class="top-action-label">'+esc(user.name.split(" ")[0])+'</span>';
+    topBtn.setAttribute("aria-label","Your account, signed in as "+user.name);
+    $("sideLoginLabel").textContent=user.name;
+    $("profileName").textContent=user.name;
+    $("profileAvatar").textContent=initials(user.name);
+    $("drawerAccount").textContent=user.name;
+    $("drawerLoginLabel").textContent="Your account";
+    $("drawerLoginSub").textContent="Signed in as "+user.email;
+    if(!$("donorName").value) $("donorName").value=user.name;
+    if(!$("donorEmail").value) $("donorEmail").value=user.email;
+    var nt=$("ntName"); if(nt&&!nt.value) nt.value=user.name;
+  }else{
+    topBtn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>'+
+      '<span class="top-action-label">Log in</span>';
+    topBtn.setAttribute("aria-label","Log in");
+    $("sideLoginLabel").textContent="Log in";
+    $("profileName").textContent="Theories AI";
+    $("profileAvatar").textContent="T";
+    $("drawerAccount").textContent="Not signed in";
+    $("drawerLoginLabel").textContent="Log in";
+    $("drawerLoginSub").textContent="For Community and Blog access";
+  }
+  authChips();
+}
+function setLoginMode(mode){
+  loginMode=mode;
+  var signup=mode==="signup";
+  $("tabLogin").setAttribute("aria-selected",signup?"false":"true");
+  $("tabSignup").setAttribute("aria-selected",signup?"true":"false");
+  $("nameField").hidden=!signup;
+  $("loginTitle").textContent=signup?"Create your account":"Welcome back";
+  $("loginSubmitLabel").textContent=signup?"Create account":"Log in";
+  $("loginPassword").setAttribute("autocomplete",signup?"new-password":"current-password");
+  clearLoginError();
+}
+function clearLoginError(){
+  $("loginError").textContent=""; $("loginError").classList.remove("show");
+  ["loginName","loginEmail","loginPassword"].forEach(function(id){ $(id).classList.remove("invalid"); });
+}
+function loginError(msg,fieldId){
+  var e=$("loginError"); e.textContent=msg; e.classList.add("show");
+  if(fieldId){ $(fieldId).classList.add("invalid"); $(fieldId).focus(); }
+  var card=$("loginCard");
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  toast("error","Check your details",msg);
+}
+function openLogin(route){
+  if(route) intendedRoute=route;
+  loginLastFocus=document.activeElement;
+  var signed=!!user;
+  $("loginFormWrap").hidden=signed;
+  $("signedPanel").hidden=!signed;
+  if(signed){
+    $("signedAvatar").textContent=initials(user.name);
+    $("signedName").textContent=user.name;
+    $("signedEmail").textContent=user.email+" · demo session";
+  }else{
+    $("loginSub").textContent=intendedRoute
+      ? "Log in to open the "+ROUTE_LABEL[intendedRoute]+", then we will take you straight there."
+      : "Log in to join the community, save your place in the blog, and pick up right where you left off.";
+  }
+  var scrim=$("loginScrim");
+  scrim.hidden=false;
+  document.body.style.overflow="hidden";
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    scrim.classList.add("open");
+    if(!signed) (loginMode==="signup"?$("loginName"):$("loginEmail")).focus();
+    else $("loginClose").focus();
+  });});
+}
+function closeLogin(){
+  var scrim=$("loginScrim");
+  scrim.classList.remove("open");
+  $("loginPassword").value="";
+  setTimeout(function(){
+    scrim.hidden=true;
+    if(!$("appDrawer").classList.contains("open")&&
+       !$("sheet").classList.contains("open")&&$("readerScrim").hidden){
+      document.body.style.overflow="";
+    }
+    if(loginLastFocus&&loginLastFocus.focus) loginLastFocus.focus();
+  },reduced?0:340);
+}
+function requireAuth(route,silent){
+  if(user) return true;
+  intendedRoute=route;
+  openLogin(route);
+  if(!silent) toast("info","Log in to continue",
+    "The "+ROUTE_LABEL[route]+" is for signed-in members. This demo login takes a few seconds.");
+  return false;
+}
+function completeLogin(newUser,via){
+  user=newUser; syncAuthUI();
+  var dest=intendedRoute; intendedRoute=null;
+  closeLogin();
+  toast("success","Welcome, "+user.name.split(" ")[0]+"!",
+    via?("Signed in with "+via+" (demo session).")
+       :(dest?("You are signed in — opening the "+ROUTE_LABEL[dest]+" now.")
+             :"You are signed in for this visit. Community and Blog are open."));
+  if(dest){
+    setTimeout(function(){
+      showLoader("Loading "+ROUTE_LABEL[dest]+"…","Taking you where you left off",460);
+      location.hash=dest;
+    },reduced?0:360);
+  }
+}
+function logout(){
+  var name=user?user.name.split(" ")[0]:"";
+  user=null; syncAuthUI(); closeLogin();
+  toast("info","Logged out","See you soon"+(name?", "+name:"")+". Your demo session was cleared.");
+  if(["#blog","#community"].indexOf(location.hash)>-1) location.hash="top";
+}
+$("topLoginBtn").addEventListener("click",function(){ openLogin(); });
+$("sideLoginBtn").addEventListener("click",function(){
+  document.body.classList.remove("menu-open");
+  $("menuBtn").setAttribute("aria-expanded","false");
+  openLogin();
+});
+$("loginClose").addEventListener("click",closeLogin);
+$("loginScrim").addEventListener("click",function(e){ if(e.target===this) closeLogin(); });
+$("tabLogin").addEventListener("click",function(){ setLoginMode("login"); });
+$("tabSignup").addEventListener("click",function(){ setLoginMode("signup"); });
+$("togglePassword").addEventListener("click",function(){
+  var input=$("loginPassword"), show=input.type==="password";
+  input.type=show?"text":"password";
+  this.setAttribute("aria-label",show?"Hide password":"Show password");
+  input.focus();
+});
+$("demoAccountBtn").addEventListener("click",function(){
+  setLoginMode("login");
+  $("loginEmail").value="maria@example.com";
+  $("loginPassword").value="demo1234";
+  clearLoginError();
+  toast("info","Demo account filled","Tap Log in to continue as Maria Gonzalez.");
+  $("loginSubmit").focus();
+});
+$("forgotBtn").addEventListener("click",function(){
+  var email=$("loginEmail").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    loginError("Enter your email first, then tap Forgot password.","loginEmail");
+    return;
+  }
+  toast("info","Reset link sent (demo)","In a live account, a password reset link would go to "+email+".");
+});
+document.querySelectorAll("[data-social]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var provider=btn.dataset.social;
+    buttonLoading(btn,true);
+    showLoader("Connecting to "+provider+"…","Demo sign-in, no real account needed",820);
+    setTimeout(function(){
+      buttonLoading(btn,false);
+      completeLogin({name:provider+" Demo",email:"demo@theories.ai"},provider);
+    },860);
+  });
+});
+$("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  clearLoginError();
+  var name=$("loginName").value.trim(),
+      email=$("loginEmail").value.trim(),
+      password=$("loginPassword").value;
+  if(loginMode==="signup"&&name.length<2){
+    loginError("Please add your name so the community knows who you are.","loginName"); return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    loginError("That email does not look complete — check it and try again.","loginEmail"); return;
+  }
+  if(password.length<6){
+    loginError("Your password needs at least 6 characters for this demo.","loginPassword"); return;
+  }
+  var submit=$("loginSubmit");
+  buttonLoading(submit,true);
+  showLoader(loginMode==="signup"?"Creating your account…":"Signing you in…",
+    "Checking your details securely (demo)",880);
+  setTimeout(function(){
+    buttonLoading(submit,false);
+    var displayName=loginMode==="signup"?name
+      :(email.toLowerCase()==="maria@example.com"?"Maria Gonzalez"
+        :email.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,function(c){return c.toUpperCase();}));
+    completeLogin({name:displayName,email:email});
+  },920);
+});
+$("logoutBtn").addEventListener("click",logout);
+["signedCommunity","signedBlog"].forEach(function(id){
+  $(id).addEventListener("click",closeLogin);
+});
+
+/* ================= Donate page ================= */
+var donateAmount=25, donateFreq="once", donateMethod="Card";
+var IMPACT=[
+  [500,"fund a full community playbook series — setup guides owners can copy in minutes."],
+  [250,"sponsor bilingual wording reviews so Spanish answers sound like hospitality, not translation."],
+  [100,"help build open admin tools that let any business change its agent without a developer."],
+  [50,"support trust and safety work — human approvals, audit logs, and honest handoffs."],
+  [25,"keep after-hours answering within reach for a small business testing its first agent."],
+  [10,"help answer the next midnight inquiry for a business that cannot staff a night desk."],
+  [0,"help every business answer like the big ones — around the clock, in two languages."]
+];
+function money(n){ return "$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:2}); }
+function updateDonate(){
+  var amount=Math.max(0,donateAmount||0);
+  $("donateSubmitLabel").textContent="Donate "+money(amount)+(donateFreq==="monthly"?"/month":"")+" (demo)";
+  var line=IMPACT.filter(function(x){return amount>=x[0];})[0][1];
+  $("impactTitle").textContent="Your "+money(amount)+(donateFreq==="monthly"?" a month":"")+" could help";
+  $("impactText").textContent=line;
+}
+document.querySelectorAll(".amount-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    donateAmount=+btn.dataset.amount;
+    $("customAmount").value="";
+    document.querySelectorAll(".amount-btn").forEach(function(x){
+      x.setAttribute("aria-pressed",x===btn?"true":"false");
+    });
+    updateDonate();
+  });
+});
+$("customAmount").addEventListener("input",function(){
+  donateAmount=parseFloat(this.value)||0;
+  document.querySelectorAll(".amount-btn").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+  this.classList.remove("invalid");
+  updateDonate();
+});
+function setFreq(freq){
+  donateFreq=freq;
+  $("freqOnce").setAttribute("aria-pressed",freq==="once"?"true":"false");
+  $("freqMonthly").setAttribute("aria-pressed",freq==="monthly"?"true":"false");
+  updateDonate();
+  toast("info",freq==="monthly"?"Monthly giving":"One-time gift",
+    freq==="monthly"?"Your demo donation will repeat every month.":"Your demo donation happens once.");
+}
+$("freqOnce").addEventListener("click",function(){ setFreq("once"); });
+$("freqMonthly").addEventListener("click",function(){ setFreq("monthly"); });
+document.querySelectorAll(".pay-method").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    donateMethod=btn.dataset.method;
+    document.querySelectorAll(".pay-method").forEach(function(x){
+      x.setAttribute("aria-pressed",x===btn?"true":"false");
+    });
+    toast("info",donateMethod+" selected","Demo checkout only — no payment details are collected.");
+  });
+});
+function confetti(){
+  if(reduced) return;
+  var card=$("donateCard"), box=document.createElement("div");
+  box.className="confetti"; box.setAttribute("aria-hidden","true");
+  var colors=["#38bdf8","#0ea5e9","#0369a1","#bae6fd","#000000","#ffffff"];
+  for(var i=0;i<40;i++){
+    var piece=document.createElement("i");
+    piece.style.left=(Math.random()*100)+"%";
+    piece.style.background=colors[i%colors.length];
+    piece.style.animationDelay=(Math.random()*0.7)+"s";
+    piece.style.transform="rotate("+(Math.random()*360)+"deg)";
+    box.appendChild(piece);
+  }
+  card.appendChild(box);
+  setTimeout(function(){ box.remove(); },3600);
+}
+$("donateForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("donorName").value.trim(), email=$("donorEmail").value.trim();
+  function fail(msg,field){
+    toast("error","Check your donation",msg);
+    var card=$("donateCard");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    if(field){ field.classList.add("invalid"); field.focus(); }
+  }
+  if(!donateAmount||donateAmount<1){ fail("Choose an amount of at least $1 to continue.",$("customAmount")); return; }
+  if(name.length<2){ fail("Please add your name so we can thank you properly.",$("donorName")); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ fail("That email does not look complete — check it and try again.",$("donorEmail")); return; }
+  var submit=$("donateSubmit");
+  buttonLoading(submit,true);
+  showLoader("Processing your donation…","Demo checkout via "+donateMethod+" — no real payment",1150);
+  setTimeout(function(){
+    buttonLoading(submit,false);
+    $("donateFormWrap").hidden=true;
+    var success=$("donateSuccess");
+    success.classList.remove("show"); void success.offsetWidth;
+    success.classList.add("show");
+    $("successTitle").textContent="Thank you, "+name.split(" ")[0]+"!";
+    $("successText").textContent="Your "+money(donateAmount)+
+      (donateFreq==="monthly"?" monthly":"")+" demo donation via "+donateMethod+
+      " was recorded on this page. No real payment was processed — in a live checkout, a receipt would be on its way to "+email+".";
+    $("successAmount").textContent=money(donateAmount);
+    $("successFreq").textContent=donateFreq==="monthly"?"Monthly":"One-time";
+    $("successRef").textContent="DEMO-"+Math.floor(1000+Math.random()*9000);
+    confetti();
+    success.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+    toast("success","Donation successful (demo)",
+      "Thank you, "+name.split(" ")[0]+" — "+money(donateAmount)+
+      (donateFreq==="monthly"?" a month":"")+" of support recorded. No real payment was processed.",6200);
+  },1200);
+});
+$("donateAgain").addEventListener("click",function(){
+  $("donateSuccess").classList.remove("show");
+  $("donateFormWrap").hidden=false;
+  $("donateCard").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  toast("info","Ready when you are","Choose another amount to run the demo again.");
+});
+updateDonate();
+
+/* ================= Right app drawer ================= */
+var drawerTimer=null;
+function updateDrawer(){
+  $("drawerAgent").textContent=$("pvAgent").textContent;
+  $("drawerAvatar").textContent=$("pvAvatar").textContent;
+  $("drawerBiz").textContent=$("fBiz").value||"—";
+  $("drawerService").textContent=$("fService").value||"—";
+  $("drawerOffer").textContent=$("fOffer").value||"—";
+  var connected=document.querySelectorAll(".integ.on").length;
+  $("drawerSystems").textContent=connected+" connected";
+  syncAuthUI();
+}
+function openDrawer(){
+  updateDrawer();
+  $("drawerLoading").style.display="flex";
+  $("drawerContent").classList.remove("show");
+  $("drawerScrim").classList.add("open");
+  var drawer=$("appDrawer");
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  clearTimeout(drawerTimer);
+  drawerTimer=setTimeout(function(){
+    $("drawerLoading").style.display="none";
+    $("drawerContent").classList.add("show");
+    $("drawerClose").focus();
+  },reduced?60:540);
+}
+function closeDrawer(){
+  clearTimeout(drawerTimer);
+  $("drawerScrim").classList.remove("open");
+  var drawer=$("appDrawer");
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden","true");
+  if($("loginScrim").hidden&&!$("sheet").classList.contains("open")&&$("readerScrim").hidden){
+    document.body.style.overflow="";
+  }
+  var btn=$("drawerBtn"); if(btn) btn.focus();
+}
+$("drawerBtn").addEventListener("click",openDrawer);
+$("drawerClose").addEventListener("click",closeDrawer);
+$("drawerScrim").addEventListener("click",closeDrawer);
+document.querySelectorAll("[data-drawer-go]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var go=btn.dataset.drawerGo;
+    closeDrawer();
+    if((go==="blog"||go==="community")&&!requireAuth(go)) return;
+    if(ROUTE_LABEL[go]) showLoader("Loading "+ROUTE_LABEL[go]+"…","Opening from the app drawer",460);
+    location.hash=go;
+  });
+});
+$("drawerNewChat").addEventListener("click",function(){
+  closeDrawer();
+  $("newChatSide").click();
+});
+$("drawerLogin").addEventListener("click",function(){
+  closeDrawer();
+  setTimeout(openLogin,reduced?0:220);
+});
+
+/* ================= Page transitions + login gate ================= */
+document.addEventListener("click",function(e){
+  var sheetBtn=e.target.closest?e.target.closest("#sheetItems .sheet-item"):null;
+  if(sheetBtn&&!user){
+    var label=sheetBtn.textContent.trim();
+    var gate=label.indexOf("Blog")===0?"blog":(label.indexOf("Community")===0?"community":null);
+    if(gate){
+      e.preventDefault(); e.stopPropagation();
+      $("sheetClose").click();
+      setTimeout(function(){ requireAuth(gate); },reduced?0:260);
+      return;
+    }
+  }
+  var a=e.target.closest?e.target.closest('a[href^="#"]'):null;
+  if(!a) return;
+  var hash=a.getAttribute("href").slice(1);
+  if(!hash) return;
+  if((hash==="blog"||hash==="community")&&!user){
+    e.preventDefault(); e.stopPropagation();
+    document.body.classList.remove("menu-open");
+    $("menuBtn").setAttribute("aria-expanded","false");
+    document.body.style.overflow="";
+    requireAuth(hash);
+    return;
+  }
+  var route=document.body.dataset.route||"home";
+  if(hash==="live-chat"){
+    document.body.classList.remove("menu-open");
+    $("menuBtn").setAttribute("aria-expanded","false");
+    if($("loginScrim").hidden&&!$("appDrawer").classList.contains("open")) document.body.style.overflow="";
+    showLoader("Loading Live Test Chat…","Opening the ChatGPT-style live demo",680);
+    liveToastPending=true;
+    return;
+  }
+  if(ROUTE_LABEL[hash]&&route!==hash){
+    showLoader("Loading "+ROUTE_LABEL[hash]+"…",
+      hash==="donate"?"Every gift helps a business answer faster"
+        :"Opening the "+ROUTE_LABEL[hash]+" for you",470);
+  }else if(ROUTE_LABEL[route]&&!ROUTE_LABEL[hash]){
+    showLoader("Loading home…","Back to the live demo and platform",430);
+  }
+},true);
+
+var liveToastPending=false;
+function arriveLiveChat(){
+  var cfgEl=$("liveConfig");
+  if(cfgEl) cfgEl.textContent=$("pvAgent").textContent+" · "+($("fService").value||"");
+  setTimeout(function(){
+    var input=$("composerInput");
+    if(input) input.focus({preventScroll:true});
+    if(liveToastPending){
+      liveToastPending=false;
+      toast("success","Live Test Chat ready",
+        "Chatting with "+$("pvAgent").textContent+". Your configuration and conversation are preserved.");
+    }
+  },reduced?80:720);
+}
+window.addEventListener("hashchange",function(){
+  if(location.hash==="#live-chat") arriveLiveChat();
+});
+if(location.hash==="#live-chat") arriveLiveChat();
+
+/* direct visit to a gated page */
+if((location.hash==="#blog"||location.hash==="#community")&&!user){
+  var gateRoute=location.hash.slice(1);
+  intendedRoute=gateRoute;
+  location.hash="top";
+  setTimeout(function(){ requireAuth(gateRoute); },reduced?150:760);
+}
+
+/* ================= Icons everywhere ================= */
+var IC={
+  calendar:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  heart:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>',
+  spark:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>',
+  play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5Z"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>',
+  copy:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  send:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z"/></svg>',
+  users:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg>',
+  flag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>',
+  chat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>',
+  plug:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+  arrow:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  book:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  phone:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>',
+  search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  refresh:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',
+  shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>',
+  globe:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>',
+  card:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+  star:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z"/></svg>',
+  sliders:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>',
+  mail:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  building:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-3h4v3"/></svg>',
+  user:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>',
+  tag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H5a1.5 1.5 0 0 0-1.5 1.5v7.6c0 .4.16.78.44 1.06l7.6 7.6a1.5 1.5 0 0 0 2.12 0l7.6-7.6a1.5 1.5 0 0 0 0-2.12l-7.6-7.6A1.5 1.5 0 0 0 12.6 3.5Z"/><path d="M8 8h.01"/></svg>',
+  target:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>'
+};
+function iconForText(text){
+  var t=(text||"").toLowerCase();
+  if(/donate/.test(t)) return "heart";
+  if(/book a demo|book my demo|request a pilot/.test(t)) return "calendar";
+  if(/live demo|try the/.test(t)) return "play";
+  if(/publish/.test(t)) return "check";
+  if(/copy/.test(t)) return "copy";
+  if(/start a thread|new chat/.test(t)) return "plus";
+  if(/post thread|reply|prepare my demo/.test(t)) return "send";
+  if(/join|community/.test(t)) return "users";
+  if(/blog|read/.test(t)) return "book";
+  if(/talk to us/.test(t)) return "chat";
+  if(/disconnect/.test(t)) return "x";
+  if(/connect/.test(t)) return "plug";
+  if(/close/.test(t)) return "x";
+  if(/home|back/.test(t)) return "arrow";
+  return null;
+}
+function iconify(root){
+  (root||document).querySelectorAll(
+    "a.btn,a.btn-ghost,a.btn-link,button.btn,.toggle,.reply-form button,#newThreadBtn,.read-link"
+  ).forEach(function(el){
+    if(el.querySelector("svg")) return;
+    var name=iconForText(el.textContent);
+    if(!name) return;
+    if(el.classList.contains("read-link")){
+      el.insertAdjacentHTML("beforeend",IC.arrow);
+    }else{
+      el.insertAdjacentHTML("afterbegin",IC[name]);
+    }
+  });
+  (root||document).querySelectorAll("[data-toggle]").forEach(function(el){
+    if(!el.querySelector("svg")) el.insertAdjacentHTML("afterbegin",IC.chat);
+  });
+}
+iconify(document);
+/* card + channel + field icons */
+var JOB_ICONS=["phone","search","calendar","refresh","shield"];
+document.querySelectorAll(".job").forEach(function(card,i){
+  if(card.querySelector(".card-ic")) return;
+  var n=card.querySelector(".n");
+  var span=document.createElement("span"); span.className="card-ic";
+  span.innerHTML=IC[JOB_ICONS[i%JOB_ICONS.length]];
+  if(n) n.after(span); else card.prepend(span);
+});
+var STEP_ICONS=["sliders","plug","play","target"];
+document.querySelectorAll(".step").forEach(function(card,i){
+  if(card.querySelector(".card-ic")) return;
+  var n=card.querySelector(".n");
+  var span=document.createElement("span"); span.className="card-ic";
+  span.innerHTML=IC[STEP_ICONS[i%STEP_ICONS.length]];
+  if(n) n.after(span); else card.prepend(span);
+});
+var CAT_ICONS={"Website":"globe","Calendar":"calendar","Booking":"calendar","CRM":"users",
+  "Messaging":"chat","Social":"users","Payments":"card","Reviews":"star","Open":"plug"};
+document.querySelectorAll(".integ").forEach(function(card){
+  if(card.querySelector(".card-ic")) return;
+  var cat=card.querySelector(".cat");
+  var span=document.createElement("span"); span.className="card-ic";
+  span.innerHTML=IC[CAT_ICONS[cat?cat.textContent.trim():""]||"plug"];
+  card.prepend(span);
+});
+document.querySelectorAll(".plan").forEach(function(card,i){
+  if(card.querySelector(".card-ic")) return;
+  var span=document.createElement("span"); span.className="card-ic";
+  span.innerHTML=IC[["flag","spark","globe"][i%3]];
+  card.prepend(span);
+});
+var CHANNEL_ICONS={"Phone":"phone","SMS":"chat","Web chat":"chat","WhatsApp":"chat",
+  "Instagram":"users","Facebook":"users","Email":"mail"};
+document.querySelectorAll(".channels span").forEach(function(span){
+  var name=CHANNEL_ICONS[span.textContent.trim()];
+  if(name&&!span.querySelector("svg")) span.insertAdjacentHTML("afterbegin",IC[name]);
+});
+document.querySelectorAll(".field label").forEach(function(label){
+  if(label.querySelector("svg")) return;
+  var t=label.textContent.toLowerCase(), name=null;
+  if(/email/.test(t)) name="mail";
+  else if(/name/.test(t)) name="user";
+  else if(/business|website/.test(t)) name=/website/.test(t)?"globe":"building";
+  else if(/agent|greeting/.test(t)) name="spark";
+  else if(/service|topic|systems/.test(t)) name="plug";
+  else if(/offer|message/.test(t)) name=/offer/.test(t)?"tag":"chat";
+  else if(/tone/.test(t)) name="sliders";
+  else if(/goal|title|details/.test(t)) name="target";
+  else if(/summary/.test(t)) name="copy";
+  if(name) label.insertAdjacentHTML("afterbegin",IC[name]);
+});
+document.querySelectorAll("details summary").forEach(function(sum){
+  if(sum.querySelector(".faq-chev")) return;
+  sum.insertAdjacentHTML("beforeend",
+    '<svg class="faq-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+});
+/* animated FAQ open/close */
+document.querySelectorAll("details").forEach(function(det){
+  var sum=det.querySelector("summary"), body=det.querySelector("p");
+  if(!sum||!body||reduced) return;
+  sum.addEventListener("click",function(e){
+    e.preventDefault();
+    if(det.open){
+      var h=body.offsetHeight;
+      body.style.height=h+"px"; body.style.overflow="hidden";
+      requestAnimationFrame(function(){
+        body.style.transition="height .38s cubic-bezier(.22,1,.36,1),opacity .3s";
+        body.style.height="0"; body.style.opacity="0";
+      });
+      setTimeout(function(){
+        det.open=false; body.style.cssText="";
+      },400);
+    }else{
+      det.open=true;
+      var target=body.offsetHeight;
+      body.style.height="0"; body.style.overflow="hidden"; body.style.opacity="0";
+      requestAnimationFrame(function(){
+        body.style.transition="height .42s cubic-bezier(.22,1,.36,1),opacity .35s";
+        body.style.height=target+"px"; body.style.opacity="1";
+      });
+      setTimeout(function(){ body.style.cssText=""; },460);
+    }
+  });
+});
+/* dynamic content (blog filters, community re-renders) */
+if("MutationObserver" in window){
+  var mo=new MutationObserver(function(mutations){
+    mutations.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType===1) iconify(node.parentNode||document);
+      });
+    });
+  });
+  ["blogGrid","blogFeatured","threadList"].forEach(function(id){
+    var el=$(id); if(el) mo.observe(el,{childList:true,subtree:true});
+  });
+}
+
+/* ================= Scroll reveal, progress, ripple, tilt ================= */
+document.body.classList.add("motion-ready");
+var revealEls=document.querySelectorAll(".reveal");
+var parentCounts=new Map();
+revealEls.forEach(function(el){
+  var parent=el.parentElement, idx=parentCounts.get(parent)||0;
+  el.style.setProperty("--i",idx%6);
+  parentCounts.set(parent,idx+1);
+});
+if("IntersectionObserver" in window&&!reduced){
+  var rio=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); rio.unobserve(en.target); }
+    });
+  },{threshold:.1,rootMargin:"0px 0px -6% 0px"});
+  revealEls.forEach(function(el){ rio.observe(el); });
+  /* safety: anything already on screen becomes visible */
+  setTimeout(function(){
+    revealEls.forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.height>0&&r.top<window.innerHeight&&r.bottom>0) el.classList.add("in");
+    });
+  },900);
+}else{
+  revealEls.forEach(function(el){ el.classList.add("in"); });
+}
+var ticking=false;
+function onScroll(){
+  var doc=document.documentElement;
+  var max=doc.scrollHeight-window.innerHeight;
+  var pct=max>0?Math.min(1,window.scrollY/max):0;
+  $("scrollProgress").style.width=(pct*100)+"%";
+  var bt=$("backTop"), showBt=window.scrollY>640;
+  if(showBt&&bt.hidden){
+    bt.hidden=false;
+    requestAnimationFrame(function(){ bt.classList.add("show"); });
+  }else if(!showBt&&!bt.hidden){
+    bt.classList.remove("show");
+    setTimeout(function(){ if(window.scrollY<=640) bt.hidden=true; },320);
+  }
+  ticking=false;
+}
+window.addEventListener("scroll",function(){
+  if(!ticking){ ticking=true; requestAnimationFrame(onScroll); }
+},{passive:true});
+onScroll();
+$("backTop").addEventListener("click",function(){
+  window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+});
+document.addEventListener("pointerdown",function(e){
+  if(reduced) return;
+  var el=e.target.closest?e.target.closest(
+    "button,a.btn,a.btn-ghost,.side-item,.sheet-item,.amount-btn,.drawer-row,.post,.blog-featured"):null;
+  if(!el||el.disabled) return;
+  var rect=el.getBoundingClientRect();
+  if(!rect.width) return;
+  if(getComputedStyle(el).overflow==="visible") el.style.overflow="hidden";
+  if(getComputedStyle(el).position==="static") el.style.position="relative";
+  var size=Math.max(rect.width,rect.height)*2.1;
+  var ripple=document.createElement("span");
+  ripple.className="ripple";
+  ripple.style.width=ripple.style.height=size+"px";
+  ripple.style.left=(e.clientX-rect.left-size/2)+"px";
+  ripple.style.top=(e.clientY-rect.top-size/2)+"px";
+  el.appendChild(ripple);
+  setTimeout(function(){ ripple.remove(); },700);
+});
+if(window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine)").matches&&!reduced){
+  var tiltSel=".job,.integ,.step,.plan,.post,.cthread,.card";
+  document.addEventListener("pointermove",function(e){
+    var card=e.target.closest?e.target.closest(tiltSel):null;
+    if(!card) return;
+    var rect=card.getBoundingClientRect();
+    var px=(e.clientX-rect.left)/rect.width, py=(e.clientY-rect.top)/rect.height;
+    card.style.setProperty("--mx",(px*100)+"%");
+    card.style.setProperty("--my",(py*100)+"%");
+    card.style.setProperty("--ry",((px-.5)*5).toFixed(2)+"deg");
+    card.style.setProperty("--rx",((.5-py)*5).toFixed(2)+"deg");
+  },{passive:true});
+  document.addEventListener("pointerout",function(e){
+    var card=e.target.closest?e.target.closest(tiltSel):null;
+    if(card&&!card.contains(e.relatedTarget)){
+      card.style.setProperty("--rx","0deg");
+      card.style.setProperty("--ry","0deg");
+    }
+  },{passive:true});
+}
+
+/* ================= Misc actions + keyboard ================= */
+$("micBtn").addEventListener("click",function(){
+  toast("info","Voice input","Voice is coming to the live demo soon — type your message and "+ 
+    ($("pvAgent").textContent.split(" · ")[0]||"the agent")+" will answer in seconds.");
+  $("composerInput").focus();
+});
+$("settingsBtn").addEventListener("click",function(){
+  toast("info","Settings","Theme, account, donate, and workspace options are in the sheet.");
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    if(!$("loginScrim").hidden) closeLogin();
+    else if($("appDrawer").classList.contains("open")) closeDrawer();
+  }
+  if(e.key==="Tab"){
+    var container=null;
+    if(!$("loginScrim").hidden) container=$("loginCard");
+    else if($("appDrawer").classList.contains("open")) container=$("appDrawer");
+    if(!container) return;
+    var focusables=container.querySelectorAll(
+      'button:not([disabled]),a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+    var visible=Array.prototype.filter.call(focusables,function(el){
+      return el.offsetParent!==null||el===document.activeElement;
+    });
+    if(!visible.length) return;
+    var first=visible[0], last=visible[visible.length-1];
+    if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+syncAuthUI();
+window.TAI={
+  get user(){ return user; },
+  toast:toast, showLoader:showLoader, hideLoader:hideLoader,
+  openLogin:openLogin, closeLogin:closeLogin, requireAuth:requireAuth,
+  logout:logout, openDrawer:openDrawer, closeDrawer:closeDrawer,
+  buttonLoading:buttonLoading
+};
+})();
+</script>
+
 </body>
 </html>
