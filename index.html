@@ -2819,6 +2819,149 @@ button.left-card:hover .chev{transform:translateX(3px)}
   button.left-card:hover,.left-presets button:hover,.left-pills button:hover{transform:none}
 }
 
+/* =====================================================================
+   Hero floating slider card — Donate-page depth, shadow & glow
+   ===================================================================== */
+.hero-slider{margin:46px 0 4px; text-align:left; perspective:1500px;
+  animation:riseIn .9s var(--ease) .34s both}
+body[data-route="live-chat"] .hero-slider{display:none!important}
+.slider-float{animation:sliderFloat 7.5s ease-in-out 1.3s infinite alternate}
+@keyframes sliderFloat{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.slider-card{position:relative; overflow:hidden; overflow:clip; isolation:isolate; border-radius:30px;
+  color:#ffffff; border:1px solid rgba(125,211,252,.42);
+  background:radial-gradient(780px 430px at 88% -30%,rgba(56,189,248,.62),transparent 65%),
+    radial-gradient(540px 330px at -8% 118%,rgba(14,165,233,.42),transparent 65%),
+    linear-gradient(162deg,#0a1c2c,#02070d 60%,#03263f);
+  box-shadow:0 56px 110px -44px rgba(0,0,0,.92),0 34px 68px -30px rgba(14,165,233,.55),
+    0 12px 28px -14px rgba(2,32,54,.55),inset 0 1px 0 rgba(186,230,253,.22),
+    inset 0 -1px 0 rgba(56,189,248,.16);
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
+  transform-style:preserve-3d;
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease)}
+.slider-card::before,.slider-card::after{content:""; position:absolute; z-index:0;
+  border-radius:50%; pointer-events:none}
+.slider-card::before{width:460px; height:460px; right:-170px; top:-250px;
+  border:1px solid rgba(125,211,252,.34);
+  box-shadow:0 0 0 44px rgba(56,189,248,.05),0 0 0 96px rgba(56,189,248,.035),
+    inset 0 0 90px rgba(56,189,248,.16)}
+.slider-card::after{width:300px; height:300px; left:-150px; bottom:-190px;
+  border:1px solid rgba(125,211,252,.22);
+  box-shadow:0 0 0 36px rgba(56,189,248,.045),inset 0 0 70px rgba(14,165,233,.14)}
+.slider-sheen{position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.75;
+  background:radial-gradient(520px 300px at var(--mx,82%) var(--my,-10%),
+    rgba(186,230,253,.20),transparent 62%)}
+@media (hover:hover) and (pointer:fine){
+  .slider-card:hover{--lift:-6px;
+    box-shadow:0 72px 130px -46px rgba(0,0,0,.95),0 44px 84px -30px rgba(14,165,233,.68),
+      0 16px 34px -14px rgba(2,32,54,.6),inset 0 1px 0 rgba(186,230,253,.28),
+      inset 0 -1px 0 rgba(56,189,248,.2)}
+}
+.slider-viewport{position:relative; z-index:2; min-height:330px; touch-action:pan-y;
+  overflow:hidden; overflow:clip}
+.slider-slide{position:absolute; inset:0; display:flex; align-items:center; gap:34px;
+  padding:clamp(34px,5vw,52px) clamp(26px,5.5vw,56px) 26px;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transform:translateX(64px) scale(.982);
+  transition:opacity .62s var(--ease),transform .68s var(--ease),visibility 0s .68s}
+.slider-slide.active{opacity:1; visibility:visible; pointer-events:auto;
+  transform:none; transition:opacity .62s var(--ease),transform .68s var(--ease),visibility 0s}
+.slider-slide.exit-left{opacity:0; transform:translateX(-64px) scale(.982)}
+.slider-slide.exit-right{opacity:0; transform:translateX(64px) scale(.982)}
+.slider-slide.enter-left{transform:translateX(-64px) scale(.982)}
+.slider-copy{flex:1; min-width:0; max-width:43rem}
+.slider-copy>*{opacity:0; transform:translateY(16px);
+  transition:opacity .55s var(--ease),transform .6s var(--ease)}
+.slider-slide.active .slider-copy>*{opacity:1; transform:none}
+.slider-slide.active .slider-copy>*:nth-child(2){transition-delay:.08s}
+.slider-slide.active .slider-copy>*:nth-child(3){transition-delay:.16s}
+.slider-eyebrow{display:inline-flex; align-items:center; gap:8px; padding:7px 14px;
+  border-radius:999px; font-size:.82rem; font-weight:680; letter-spacing:.02em; color:#bae6fd;
+  background:rgba(56,189,248,.14); border:1px solid rgba(125,211,252,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 24px -14px rgba(0,0,0,.8)}
+.slider-eyebrow::before{content:""; width:7px; height:7px; border-radius:50%;
+  background:#38bdf8; box-shadow:0 0 0 4px rgba(56,189,248,.22)}
+.slider-slide h3{font-size:clamp(2rem,4.2vw,3.15rem); font-weight:630; letter-spacing:-.038em;
+  line-height:1.07; margin:18px 0 15px; max-width:19ch; text-wrap:balance}
+.slider-slide p{color:#c2def1; font-size:1.09rem; line-height:1.66; max-width:44rem}
+.slider-orb{flex:none; width:118px; height:118px; border-radius:50%; display:grid;
+  place-items:center; color:#ffffff; position:relative;
+  background:radial-gradient(circle at 35% 30%,rgba(186,230,253,.9),rgba(14,165,233,.58) 46%,rgba(3,105,161,.36));
+  border:1px solid rgba(186,230,253,.58);
+  box-shadow:0 0 74px rgba(56,189,248,.62),0 26px 48px -20px rgba(0,0,0,.85),
+    inset 0 1px 0 rgba(255,255,255,.72)}
+.slider-slide.active .slider-orb{animation:orbFloat 3.6s ease-in-out infinite alternate}
+@keyframes orbFloat{from{transform:translateY(3px) scale(1)}to{transform:translateY(-6px) scale(1.035)}}
+.slider-progress{position:relative; z-index:2; height:4px; margin:2px clamp(26px,5.5vw,56px) 0;
+  border-radius:99px; background:rgba(186,230,253,.18); overflow:hidden}
+.slider-progress i{display:block; height:100%; width:100%; border-radius:inherit;
+  background:linear-gradient(90deg,#7dd3fc,#0ea5e9,#0369a1);
+  box-shadow:0 0 14px rgba(56,189,248,.75);
+  transform:scaleX(0); transform-origin:left center}
+.slider-controls{position:relative; z-index:2; display:flex; align-items:center; gap:14px;
+  flex-wrap:wrap; padding:16px clamp(26px,5.5vw,56px) clamp(24px,4vw,34px)}
+.slider-arrows{display:flex; gap:9px; align-items:center}
+.slider-arrow{width:47px; height:47px; border-radius:50%; display:grid; place-items:center;
+  color:#e0f2fe; background:rgba(255,255,255,.07); border:1px solid rgba(186,230,253,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 28px -16px rgba(0,0,0,.85);
+  transition:background .2s,transform .2s var(--ease),border-color .2s}
+.slider-arrow:hover{background:rgba(56,189,248,.26); border-color:rgba(125,211,252,.75);
+  transform:translateY(-2px)}
+.slider-arrow:active{transform:scale(.94)}
+.slider-count{color:#a9d8f5; font-size:.9rem; font-weight:650; letter-spacing:.04em;
+  font-variant-numeric:tabular-nums; min-width:52px; text-align:center}
+.slider-dots{display:flex; align-items:center; gap:2px; margin-inline:auto}
+.slider-dot{width:21px; height:44px; padding:0; display:grid; place-items:center}
+.slider-dot i{display:block; width:8px; height:8px; border-radius:99px;
+  background:rgba(186,230,253,.34); transition:width .35s var(--ease),background .25s,box-shadow .25s}
+.slider-dot:hover i{background:rgba(186,230,253,.75)}
+.slider-dot[aria-current="true"] i{width:24px;
+  background:linear-gradient(90deg,#7dd3fc,#0284c7);
+  box-shadow:0 0 14px rgba(56,189,248,.8)}
+.slider-cta{display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:50px; padding:12px 24px; border-radius:999px; text-decoration:none;
+  font-weight:680; color:#ffffff; white-space:nowrap;
+  background:linear-gradient(150deg,#38bdf8,#0369a1);
+  border:1px solid rgba(186,230,253,.55);
+  box-shadow:0 18px 36px -14px rgba(2,132,199,.9),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .2s var(--ease),filter .2s,box-shadow .2s}
+.slider-cta:hover{transform:translateY(-2px); filter:brightness(1.08);
+  box-shadow:0 24px 44px -14px rgba(2,132,199,.95),0 0 30px rgba(56,189,248,.4),
+    inset 0 1px 0 rgba(255,255,255,.55)}
+.slider-cta-ghost{display:inline-flex; align-items:center; min-height:50px; padding:12px 8px;
+  color:#bae6fd; font-weight:620; text-decoration:none; white-space:nowrap}
+.slider-cta-ghost:hover{color:#ffffff; text-decoration:underline}
+.slider-card :focus-visible{outline:2px solid #7dd3fc; outline-offset:3px}
+@media (max-width:1024px){
+  .slider-viewport{min-height:352px}
+  .slider-orb{width:96px; height:96px}
+}
+@media (max-width:760px){
+  .slider-cta-ghost{display:none}
+  .slider-dots{order:3; width:100%; justify-content:center; margin-inline:0}
+  .slider-cta{margin-left:auto}
+}
+@media (max-width:640px){
+  .hero-slider{margin-top:38px}
+  .slider-card{border-radius:26px}
+  .slider-viewport{min-height:448px}
+  .slider-slide{align-items:flex-start; padding:30px 22px 20px; gap:0}
+  .slider-eyebrow{max-width:calc(100% - 72px); font-size:.78rem}
+  .slider-slide h3{font-size:1.98rem; margin:16px 0 13px}
+  .slider-slide p{font-size:1.01rem; line-height:1.62}
+  .slider-orb{position:absolute; top:24px; right:20px; width:58px; height:58px}
+  .slider-orb svg{width:27px; height:27px}
+  .slider-progress{margin-inline:22px}
+  .slider-controls{padding:14px 20px 24px; gap:10px}
+  .slider-count{min-width:46px}
+  .slider-cta{min-height:48px; padding:11px 19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-slider,.slider-float,.slider-slide.active .slider-orb{animation:none!important}
+  .slider-card,.slider-slide,.slider-copy>*,.slider-dot i{transition:none!important}
+  .slider-card:hover{transform:none}
+}
+button#logoutBtn:disabled{opacity:.55; cursor:wait}
+
 </style>
 </head>
 <body>
@@ -2972,6 +3115,112 @@ button.left-card:hover .chev{transform:translateX(3px)}
         <a class="btn-link" href="#live-chat">Try the live demo&nbsp;&rsaquo;</a>
       </div>
       <p class="hero-note">30-day pilot on your real inquiries. No website rebuild.</p>
+
+      <!-- Floating animated slider: 10 messages about the business & features -->
+      <div class="hero-slider" id="heroSlider" role="region" aria-roledescription="carousel" aria-label="Theories AI highlights">
+        <div class="slider-float">
+          <div class="slider-card" id="sliderCard">
+            <span class="slider-sheen" aria-hidden="true"></span>
+            <div class="slider-viewport" id="sliderViewport">
+              <article class="slider-slide active" role="group" aria-roledescription="slide" aria-label="1 of 10">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Theories AI · AI front desk</span>
+                  <h3>Your business, answered around the clock.</h3>
+                  <p>Theories AI answers calls, texts, chats, and messages in English and Spanish — then qualifies, books, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel. No rebuilding, ever.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="2 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">English · Spanish · 24/7</span>
+                  <h3>English and Spanish, day and night.</h3>
+                  <p>Every call, text, chat, and message answered in seconds — nights, weekends, and holidays — in the language your customer speaks.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="3 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Qualify</span>
+                  <h3>Every lead, qualified before it reaches you.</h3>
+                  <p>The agent asks the right questions, checks fit and service area, and captures name, contact, and exactly what they need.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.2V19l-3.6 2v-8.8L4 5Z"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="4 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Book</span>
+                  <h3>Booked straight into your calendar.</h3>
+                  <p>Real availability from your calendar or booking system — held, confirmed, and reminded. It never invents an open time.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15.5l2.4 2.4 4.6-4.9"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="5 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Follow up</span>
+                  <h3>Missed calls and estimates, followed up.</h3>
+                  <p>Reminders, no-show recovery, waitlist fills, review requests, and win-back messages — sent on your schedule, every time.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 3.5V8h-4.5"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="6 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Escalate</span>
+                  <h3>A human steps in when it matters.</h3>
+                  <p>Complaints, refunds, and anything sensitive go straight to your team — with a summary and the full transcript attached.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="7 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Admin panel</span>
+                  <h3>Change the words. Not the whole system.</h3>
+                  <p>Edit services, offers, tone, rules, and workflows from the admin panel and publish in minutes. No rebuilding, ever.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="8 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Integrations</span>
+                  <h3>Plugs into the tools you already use.</h3>
+                  <p>Your website, CRM, phone, calendar, booking system, and payments — connected once, then configured for any business.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V4.5A2.5 2.5 0 0 1 11.5 2h1A2.5 2.5 0 0 1 15 4.5V7h4.5A1.5 1.5 0 0 1 21 8.5V15a6 6 0 0 1-6 6h-3V18.5a2.5 2.5 0 0 0-5 0V21H6a6 6 0 0 1-6-6V8.5A1.5 1.5 0 0 1 1.5 7H6"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="9 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Industry packs</span>
+                  <h3>Ready-made packs for 35 business types.</h3>
+                  <p>Dental, yoga, plumbing, hotels, salons, and more — start from proven wording and rules, then make it unmistakably yours.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>
+              </article>
+              <article class="slider-slide" role="group" aria-roledescription="slide" aria-label="10 of 10" aria-hidden="true">
+                <div class="slider-copy">
+                  <span class="slider-eyebrow">Live demo · Guardrails</span>
+                  <h3>Preview it live. Trust what it does.</h3>
+                  <p>Publish from Admin Studio and test the agent instantly — with guardrails, human approvals, analytics, and a full audit trail.</p>
+                </div>
+                <span class="slider-orb" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.5 3 7.7 7 9.3 4-1.6 7-4.8 7-9.3V5.8L12 3Z"/><path d="m9 11.8 2.2 2.2 3.8-4.2"/></svg></span>
+              </article>
+            </div>
+            <div class="slider-progress" aria-hidden="true"><i id="sliderProgress"></i></div>
+            <div class="slider-controls">
+              <span class="slider-arrows">
+                <button class="slider-arrow" id="sliderPrev" type="button" aria-label="Previous message">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+                </button>
+                <span class="slider-count" id="sliderCount" aria-hidden="true">1 / 10</span>
+                <button class="slider-arrow" id="sliderNext" type="button" aria-label="Next message">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+                </button>
+              </span>
+              <span class="slider-dots" id="sliderDots"></span>
+              <a class="slider-cta-ghost" href="#live-chat">Try live demo</a>
+              <a class="slider-cta" href="#contact">Book a demo</a>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="live-head">
         <p class="kicker">Live Test Chat</p>
@@ -5193,11 +5442,15 @@ var TOAST_ICONS={
   warning:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.5M12 17.4h.01"/></svg>',
   error:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
 };
-function toast(type,title,message,duration){
+function toast(type,title,message,duration,onClear){
   type=TOAST_ICONS[type]?type:"info";
   duration=duration||4400;
   var stack=$("toastStack");
-  while(stack.children.length>=4) stack.firstChild.remove();
+  while(stack.children.length>=4){
+    var old=stack.firstChild, oldClear=old._onClear;
+    old.remove();
+    if(oldClear) oldClear();
+  }
   var el=document.createElement("div");
   el.className="toast "+type; el.setAttribute("role",type==="error"?"alert":"status");
   el.innerHTML='<span class="toast-ic">'+TOAST_ICONS[type]+'</span>'+
@@ -5212,11 +5465,24 @@ function toast(type,title,message,duration){
     anim=bar.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],
       {duration:duration,easing:"linear",fill:"forwards"});
   }else if(bar){ bar.style.transform="scaleX(0)"; }
+  var dismissed=false;
   function dismiss(){
+    if(dismissed) return;
+    dismissed=true;
     clearTimeout(timer);
     el.classList.remove("in"); el.classList.add("out");
-    setTimeout(function(){ el.remove(); },reduced?0:460);
+    setTimeout(function(){
+      el.remove();
+      /* onClear fires only once the toast has fully cleared the screen */
+      if(onClear) onClear();
+    },reduced?0:460);
   }
+  el._onClear=function(){
+    if(dismissed) return;
+    dismissed=true;
+    clearTimeout(timer);
+    if(onClear) onClear();
+  };
   function arm(){
     started=Date.now();
     clearTimeout(timer);
@@ -5247,7 +5513,7 @@ function buttonLoading(btn,on){
 }
 
 /* ================= Animated login (front-end demo only) ================= */
-var user=null, intendedRoute=null, loginMode="login", loginLastFocus=null;
+var user=null, intendedRoute=null, loginMode="login", loginLastFocus=null, loggingOut=false;
 var ROUTE_LABEL={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat"};
 function initials(name){
   return (name||"?").split(/\s+/).slice(0,2).map(function(w){return w[0]||"";}).join("").toUpperCase()||"?";
@@ -5314,6 +5580,7 @@ function loginError(msg,fieldId){
   toast("error","Check your details",msg);
 }
 function openLogin(route){
+  if(loggingOut) return;
   if(route) intendedRoute=route;
   loginLastFocus=document.activeElement;
   var signed=!!user;
@@ -5379,11 +5646,56 @@ function completeLogin(newUser,via){
     },reduced?0:360);
   }
 }
+/* Logout sequence, in strict order:
+   1) toast appears first — no loader yet
+   2) wait until that toast fully clears (auto-dismiss, close tap, or hover-pause end)
+   3) only then show the global sky-blue circular loader
+   4) reload/return to Home at the top with the user signed out */
 function logout(){
-  var name=user?user.name.split(" ")[0]:"";
-  user=null; syncAuthUI(); closeLogin();
-  toast("info","Logged out","See you soon"+(name?", "+name:"")+". Your demo session was cleared.");
-  if(["#blog","#community"].indexOf(location.hash)>-1) location.hash="top";
+  if(loggingOut||!user) return;
+  loggingOut=true;
+  var name=user.name.split(" ")[0], fullName=user.name, email=user.email;
+  var btn=$("logoutBtn");
+  btn.disabled=true;
+  btn.setAttribute("aria-disabled","true");
+  btn.setAttribute("aria-busy","true");
+  var loaderShown=false;
+  function afterToastClears(){
+    if(loaderShown) return;
+    loaderShown=true;
+    /* sign out for real now: avatar/login reset, Blog & Community gated again */
+    user=null; intendedRoute=null;
+    syncAuthUI();
+    if($("donorName").value===fullName) $("donorName").value="";
+    if($("donorEmail").value===email) $("donorEmail").value="";
+    var nt=$("ntName"); if(nt&&nt.value===fullName) nt.value="";
+    document.body.classList.remove("menu-open");
+    var menuBtn=$("menuBtn");
+    if(menuBtn) menuBtn.setAttribute("aria-expanded","false");
+    if(typeof closeDrawer==="function") closeDrawer({returnFocus:false});
+    /* loader only after the toast has cleared */
+    showLoader("Signing you out…","Reloading Home — see you soon"+(name?", "+name:""),1000);
+    setTimeout(function(){
+      /* reload Home at the top, signed out */
+      if(location.hash!=="#top"){ location.hash="top"; }
+      var de=document.documentElement, prev=de.style.scrollBehavior;
+      de.style.scrollBehavior="auto";
+      window.scrollTo(0,0); de.scrollTop=0;
+      if(document.body) document.body.scrollTop=0;
+      de.style.scrollBehavior=prev;
+      if(window.requestAnimationFrame) requestAnimationFrame(function(){ window.scrollTo(0,0); });
+      document.body.style.overflow="";
+      btn.disabled=false;
+      btn.removeAttribute("aria-disabled");
+      btn.removeAttribute("aria-busy");
+      loggingOut=false;
+    },reduced?420:880);
+  }
+  /* 1) toast first, while the account panel closes behind it */
+  toast("success","You've been signed out",
+    "See you soon"+(name?", "+name:"")+". Your demo session was cleared — reloading Home in a moment.",
+    3400,afterToastClears);
+  closeLogin();
 }
 $("topLoginBtn").addEventListener("click",function(){ openLogin(); });
 $("sideLoginBtn").addEventListener("click",function(){
@@ -7002,6 +7314,157 @@ function queueTourPosition(){
 }
 window.addEventListener("resize",queueTourPosition);
 document.addEventListener("scroll",queueTourPosition,true);
+})();
+</script>
+
+<script>
+/* ===== Hero floating slider: 10 messages, auto-advance + full controls ===== */
+(function(){
+"use strict";
+var root=document.getElementById("heroSlider");
+if(!root) return;
+var card=document.getElementById("sliderCard"),
+    viewport=document.getElementById("sliderViewport"),
+    slides=Array.prototype.slice.call(root.querySelectorAll(".slider-slide")),
+    dotsWrap=document.getElementById("sliderDots"),
+    count=document.getElementById("sliderCount"),
+    progress=document.getElementById("sliderProgress"),
+    prevBtn=document.getElementById("sliderPrev"),
+    nextBtn=document.getElementById("sliderNext");
+if(!card||!slides.length) return;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var DURATION=5600, index=0, elapsed=0, lastTick=null, raf=null;
+var pauseHover=false, pauseFocus=false, pauseTouch=false, pauseOffscreen=false, touchResume=null;
+
+var dots=slides.map(function(_,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="slider-dot";
+  b.setAttribute("aria-label","Go to message "+(i+1)+" of "+slides.length);
+  b.innerHTML="<i aria-hidden=\"true\"></i>";
+  b.addEventListener("click",function(){ goTo(i,i>index?1:-1); });
+  dotsWrap.appendChild(b);
+  return b;
+});
+
+function render(){
+  slides.forEach(function(s,i){
+    var on=i===index;
+    s.classList.toggle("active",on);
+    if(on){ s.removeAttribute("aria-hidden"); if("inert" in s) s.inert=false; }
+    else{ s.setAttribute("aria-hidden","true"); if("inert" in s) s.inert=true; }
+  });
+  dots.forEach(function(d,i){
+    if(i===index) d.setAttribute("aria-current","true");
+    else d.removeAttribute("aria-current");
+  });
+  count.textContent=(index+1)+" / "+slides.length;
+}
+function goTo(next,dir){
+  next=(next+slides.length)%slides.length;
+  if(next===index){ elapsed=0; return; }
+  var current=slides[index], incoming=slides[next];
+  dir=dir||1;
+  current.classList.remove("active");
+  current.classList.add(dir>0?"exit-left":"exit-right");
+  incoming.classList.remove("exit-left","exit-right");
+  if(dir<0&&!reduced){
+    incoming.classList.add("enter-left");
+    void incoming.offsetWidth;
+    incoming.classList.remove("enter-left");
+  }
+  index=next;
+  elapsed=0;
+  progress.style.transform=reduced?"scaleX(1)":"scaleX(0)";
+  render();
+  setTimeout(function(){ current.classList.remove("exit-left","exit-right"); },reduced?0:700);
+}
+function paused(){
+  return reduced||pauseHover||pauseFocus||pauseTouch||pauseOffscreen||document.hidden||
+    document.body.dataset.route==="live-chat";
+}
+function tick(now){
+  raf=null;
+  if(paused()){ lastTick=null; return; }
+  if(lastTick===null) lastTick=now;
+  var dt=now-lastTick;
+  lastTick=now;
+  elapsed+=dt;
+  if(elapsed>=DURATION){ goTo(index+1,1); }
+  progress.style.transform="scaleX("+Math.min(1,elapsed/DURATION)+")";
+  raf=requestAnimationFrame(tick);
+}
+function resume(){
+  if(reduced||raf!==null||paused()) return;
+  lastTick=null;
+  raf=requestAnimationFrame(tick);
+}
+render();
+if(reduced){ progress.style.transform="scaleX(1)"; }
+else{ resume(); }
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(entries){
+    pauseOffscreen=!entries[0].isIntersecting;
+    resume();
+  },{threshold:.2}).observe(root);
+}
+document.addEventListener("visibilitychange",resume);
+
+prevBtn.addEventListener("click",function(){ goTo(index-1,-1); });
+nextBtn.addEventListener("click",function(){ goTo(index+1,1); });
+root.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"){ e.preventDefault(); goTo(index+1,1); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); goTo(index-1,-1); }
+  else if(e.key==="Home"){ e.preventDefault(); goTo(0,-1); }
+  else if(e.key==="End"){ e.preventDefault(); goTo(slides.length-1,1); }
+});
+
+/* pause on hover / focus / touch */
+card.addEventListener("mouseenter",function(){ pauseHover=true; });
+card.addEventListener("mouseleave",function(){
+  pauseHover=false;
+  resume();
+  card.style.setProperty("--rx","0deg");
+  card.style.setProperty("--ry","0deg");
+});
+root.addEventListener("focusin",function(){ pauseFocus=true; });
+root.addEventListener("focusout",function(e){
+  if(!root.contains(e.relatedTarget)){ pauseFocus=false; resume(); }
+});
+
+/* swipe (horizontal) without hijacking vertical page scroll */
+var startX=null,startY=null;
+viewport.addEventListener("pointerdown",function(e){
+  startX=e.clientX; startY=e.clientY;
+  pauseTouch=true;
+  clearTimeout(touchResume);
+});
+viewport.addEventListener("pointerup",function(e){
+  if(startX!==null){
+    var dx=e.clientX-startX, dy=e.clientY-startY;
+    if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.4){
+      goTo(index+(dx<0?1:-1),dx<0?1:-1);
+    }
+  }
+  startX=startY=null;
+  touchResume=setTimeout(function(){ pauseTouch=false; resume(); },2600);
+});
+viewport.addEventListener("pointercancel",function(){
+  startX=startY=null;
+  touchResume=setTimeout(function(){ pauseTouch=false; resume(); },1200);
+});
+
+/* gentle 3D tilt + sheen following the pointer (fine pointers only) */
+if(!reduced&&window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+  card.addEventListener("pointermove",function(e){
+    var r=card.getBoundingClientRect();
+    if(!r.width||!r.height) return;
+    var px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    card.style.setProperty("--ry",((px-.5)*5).toFixed(2)+"deg");
+    card.style.setProperty("--rx",((.5-py)*4).toFixed(2)+"deg");
+    card.style.setProperty("--mx",(px*100).toFixed(1)+"%");
+    card.style.setProperty("--my",(py*100).toFixed(1)+"%");
+  });
+}
 })();
 </script>
 
