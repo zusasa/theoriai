@@ -1,0 +1,2309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.style.colorScheme=dark?"dark":"light";})();</script>
+<link rel="icon" href="data:,">
+<title>Theories AI — The configurable AI front desk</title>
+<meta name="description" content="Theories AI answers, qualifies, books, and follows up for your business — configured from an admin panel and connected to the systems you already use.">
+<style>
+/* ============ ChatGPT-style design tokens ============ */
+:root{
+  color-scheme:light dark;
+  --bg:#ffffff; --sidebar:#eaf6fe; --surface:#ffffff; --surface2:#e0f2fe;
+  --hover:#e0f2fe; --ink:#000000; --muted:#3d4f63; --faint:#6d8299;
+  --line:#cfe8f8; --user-bubble:#000000;
+  --btn-bg:#000000; --btn-ink:#ffffff; --btn-hover:#0369a1;
+  --ok:#0369a1; --accent:#0284c7;
+  --sky:#0ea5e9; --sky-strong:#0369a1; --sky-soft:#e0f2fe;
+  --glass:rgba(255,255,255,.88); --recess:#f0f9ff;
+  --card-shadow:0 1px 2px rgba(3,105,161,.07),0 14px 34px -14px rgba(2,32,54,.22),inset 0 1px 0 rgba(255,255,255,.85);
+  --lift-shadow:0 2px 4px rgba(3,105,161,.08),0 24px 48px -16px rgba(2,32,54,.30),inset 0 1px 0 rgba(255,255,255,.9);
+  --shadow:0 24px 60px -18px rgba(2,32,54,.35); --composer-shadow:0 18px 44px -12px rgba(2,32,54,.30),0 2px 8px rgba(3,105,161,.10);
+  --sidebar-w:264px; --topbar-h:56px;
+  --safe-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+html[data-theme="dark"]{
+    --bg:#000000; --sidebar:#071827; --surface:#0a1d2e; --surface2:#0e2a42;
+    --hover:#0e2a42; --ink:#ffffff; --muted:#c3ddef; --faint:#8fb8d4;
+    --line:#1c425f; --user-bubble:#0284c7;
+    --btn-bg:#ffffff; --btn-ink:#000000; --btn-hover:#bae6fd;
+    --ok:#7dd3fc; --accent:#38bdf8;
+    --sky:#38bdf8; --sky-strong:#7dd3fc; --sky-soft:#0e2a42;
+    --glass:rgba(4,20,34,.88); --recess:#04121f;
+    --card-shadow:0 1px 2px rgba(0,0,0,.6),0 16px 36px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(186,230,253,.10);
+    --lift-shadow:0 2px 6px rgba(0,0,0,.65),0 26px 52px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(186,230,253,.14);
+    --shadow:0 28px 64px -18px rgba(0,0,0,.85); --composer-shadow:0 20px 48px -12px rgba(0,0,0,.85),0 0 0 1px rgba(56,189,248,.12);
+  }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:calc(var(--topbar-h) + 16px)}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important; animation:none!important} }
+body{margin:0; background:var(--bg); color:var(--ink); line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden}
+h1,h2,h3{line-height:1.15; letter-spacing:-.01em; margin:0; font-weight:600}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:0}
+svg{display:block; flex:none}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ============ App shell: sidebar + main ============ */
+/* Website view (>=1025px): sidebar always visible, like ChatGPT desktop */
+.sidebar{position:fixed; inset:0 auto 0 0; width:var(--sidebar-w); z-index:80;
+  background:var(--sidebar); display:flex; flex-direction:column;
+  padding:10px 12px calc(10px + var(--safe-bottom));
+  transition:transform .28s cubic-bezier(.32,.72,.24,1), visibility 0s}
+body.sidebar-closed .sidebar{transform:translateX(-100%); visibility:hidden; transition:transform .28s cubic-bezier(.32,.72,.24,1), visibility 0s .28s}
+.main{margin-left:var(--sidebar-w); transition:margin .28s cubic-bezier(.32,.72,.24,1); min-height:100dvh}
+body.sidebar-closed .main{margin-left:0}
+.scrim{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:70; opacity:0; pointer-events:none; transition:opacity .25s}
+body.menu-open .scrim{opacity:1; pointer-events:auto}
+
+/* sidebar contents */
+.side-top{display:flex; align-items:center; gap:4px; min-height:44px}
+.brand{display:flex; align-items:center; gap:9px; text-decoration:none; font-weight:600; font-size:1rem; padding:6px 8px; border-radius:10px; min-height:44px}
+.brand:hover{background:var(--hover)}
+.brand .dot{width:26px; height:26px; border-radius:50%; background:var(--btn-bg); color:var(--btn-ink); display:grid; place-items:center; font-size:.82rem; font-weight:700}
+.icon-btn{width:40px; height:40px; border-radius:10px; display:grid; place-items:center; color:var(--muted)}
+.icon-btn:hover{background:var(--hover); color:var(--ink)}
+.side-top .spacer{flex:1}
+.side-search{display:flex; align-items:center; gap:9px; margin:8px 2px 4px; padding:0 10px; min-height:42px; border-radius:12px; color:var(--muted)}
+.side-search:focus-within{background:var(--hover)}
+.side-search input{border:0; background:transparent; outline:none; width:100%; min-width:0; font-size:.95rem}
+.side-search input::placeholder{color:var(--faint)}
+.side-scroll{flex:1; overflow-y:auto; overscroll-behavior:contain; margin:4px -4px 0; padding:0 4px; scrollbar-width:thin}
+.side-label{font-size:.78rem; font-weight:600; color:var(--faint); padding:16px 10px 6px}
+.side-item{display:flex; align-items:center; gap:11px; width:100%; text-align:left; text-decoration:none;
+  padding:9px 10px; min-height:44px; border-radius:10px; font-size:.95rem; color:var(--ink)}
+.side-item:hover{background:var(--hover)}
+.side-item svg{color:var(--muted)}
+.side-item.active{background:var(--hover); font-weight:600}
+.side-item .grow{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.side-empty{color:var(--muted); font-size:.9rem; padding:8px 10px}
+.side-foot{border-top:1px solid var(--line); padding-top:8px; margin-top:8px}
+.profile{display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:8px 10px; min-height:52px; border-radius:12px}
+.profile:hover{background:var(--hover)}
+.profile .avatar{width:34px; height:34px; font-size:.9rem}
+.profile b{display:block; font-size:.93rem; line-height:1.25}
+.profile small{color:var(--muted); font-size:.8rem; display:block; line-height:1.3}
+.avatar{border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; flex:none}
+
+/* ============ Top bar (like ChatGPT header) ============ */
+.topbar{position:sticky; top:0; z-index:60; height:var(--topbar-h);
+  display:flex; align-items:center; gap:6px; padding:0 14px;
+  background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(12px)}
+#menuBtn{display:none}
+body.sidebar-closed #menuBtn{display:grid}
+.model-btn{display:flex; align-items:center; gap:5px; min-height:44px; padding:8px 12px; border-radius:12px; font-size:1.05rem; font-weight:600}
+.model-btn:hover{background:var(--hover)}
+.model-btn svg{color:var(--faint)}
+.topbar .spacer{flex:1}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
+  padding:10px 18px; border-radius:999px; font-weight:600; font-size:.95rem; text-decoration:none;
+  transition:background .15s; border:1px solid transparent}
+.btn-primary{background:var(--btn-bg); color:var(--btn-ink)}
+.btn-primary:hover{background:var(--btn-hover)}
+.btn-outline{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn-outline:hover{background:var(--hover)}
+#newChatTop{display:none}
+
+/* ============ Content column ============ */
+.wrap{max-width:920px; margin:0 auto; padding:0 24px}
+section{padding:64px 0 8px}
+.sec-head{max-width:42rem; margin-bottom:32px}
+.sec-head h2{font-size:clamp(1.7rem,3.4vw,2.3rem); margin:10px 0 10px}
+.sec-head p{color:var(--muted); font-size:1.03rem}
+.kicker{font-size:.85rem; font-weight:600; color:var(--muted)}
+
+/* hero = ChatGPT empty-state greeting + live thread */
+.hero{padding:56px 0 8px; text-align:center}
+.hero h1{font-size:clamp(1.9rem,4.6vw,2.9rem); font-weight:600; max-width:22ch; margin:0 auto}
+.hero .lede{color:var(--muted); font-size:1.08rem; max-width:38rem; margin:16px auto 0}
+.hero-ctas{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:26px 0 8px}
+.thread{max-width:768px; margin:34px auto 0; text-align:left}
+.thread-head{display:flex; align-items:center; gap:11px; padding:4px 2px 14px}
+.thread-head .avatar{width:36px; height:36px}
+.thread-head b{display:block; line-height:1.25; font-size:.97rem}
+.thread-head small{color:var(--muted)}
+.online{margin-left:auto; font-size:.8rem; color:var(--ok); display:flex; gap:6px; align-items:center; font-weight:600}
+.online::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--ok)}
+.chat{display:flex; flex-direction:column; gap:18px; padding:6px 2px 4px; max-height:460px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin}
+.msg{font-size:1rem; line-height:1.6; animation:pop .25s ease; overflow-wrap:anywhere}
+@keyframes pop{from{opacity:0; transform:translateY(5px)} to{opacity:1}}
+.msg.agent{align-self:flex-start; max-width:100%}
+.msg.user{align-self:flex-end; max-width:78%; background:var(--user-bubble); padding:10px 16px; border-radius:22px}
+.msg .booked{display:block; margin-top:10px; background:color-mix(in srgb, var(--ok) 12%, transparent);
+  border:1px solid color-mix(in srgb, var(--ok) 45%, transparent); color:var(--ok);
+  border-radius:12px; padding:9px 12px; font-size:.9rem; font-weight:600}
+.typing{display:inline-flex; gap:5px; padding:8px 2px}
+.typing i{width:7px; height:7px; border-radius:50%; background:var(--faint); animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.quick{display:flex; gap:8px; flex-wrap:wrap; padding:16px 2px 0}
+.quick button{min-height:44px; padding:9px 16px; border-radius:999px; border:1px solid var(--line); font-weight:500; font-size:.92rem; background:var(--bg)}
+.quick button:hover{background:var(--hover)}
+.channels{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:26px}
+.channels span{font-size:.82rem; font-weight:500; color:var(--muted); border:1px solid var(--line); padding:7px 13px; border-radius:999px}
+.hero-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-width:768px; margin:30px auto 0; text-align:left}
+.hero-stats div{border:1px solid var(--line); border-radius:16px; padding:16px}
+.hero-stats b{font-size:1.35rem; display:block; font-weight:600}
+.hero-stats span{font-size:.83rem; color:var(--muted)}
+
+/* suggestion-style cards (jobs) */
+.jobs{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.job{border:1px solid var(--line); border-radius:18px; padding:20px; background:var(--bg)}
+.job .n{font-size:.82rem; font-weight:600; color:var(--faint)}
+.job h3{font-size:1.12rem; margin:8px 0 7px}
+.job p{color:var(--muted); font-size:.93rem}
+
+/* studio / admin */
+.studio-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+.panel{background:var(--sidebar); border:1px solid var(--line); border-radius:20px; padding:22px}
+.panel h3{font-size:1.12rem; margin-bottom:4px}
+.panel .sub{color:var(--muted); font-size:.92rem; margin-bottom:18px}
+.field{margin-bottom:15px}
+.field label{display:block; font-weight:600; font-size:.88rem; margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%; min-height:48px; padding:11px 14px; border-radius:14px;
+  border:1px solid var(--line); background:var(--bg); color:var(--ink); outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--faint)}
+.field textarea{min-height:76px; resize:vertical}
+.presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; max-height:196px; overflow-y:auto; padding:2px; scrollbar-width:thin}
+.presets button{min-height:44px; padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:var(--bg); font-weight:500; font-size:.9rem}
+.presets button:hover{background:var(--hover)}
+.presets button[aria-pressed="true"]{background:var(--btn-bg); color:var(--btn-ink); border-color:var(--btn-bg)}
+.presets button[hidden]{display:none}
+#presetCount{color:var(--muted); font-weight:500}
+.preset-empty{color:var(--muted); font-size:.9rem; margin:-6px 0 18px}
+.swatches{display:flex; gap:10px}
+.swatches button{width:44px; height:44px; border-radius:50%; border:3px solid transparent; padding:0}
+.swatches button[aria-pressed="true"]{border-color:var(--ink)}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.preview-note{font-size:.87rem; color:var(--muted); margin-top:14px}
+.feedback{font-weight:600; color:var(--ok); min-height:1.5em; margin-top:12px; font-size:.93rem}
+
+/* integrations */
+.integ-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.integ{border:1px solid var(--line); border-radius:18px; padding:19px; display:flex; flex-direction:column; gap:6px; background:var(--bg)}
+.integ .cat{font-size:.78rem; font-weight:600; color:var(--faint)}
+.integ h3{font-size:1.05rem}
+.integ p{color:var(--muted); font-size:.92rem; flex:1}
+.integ-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px}
+.status{font-size:.84rem; font-weight:600; color:var(--muted); display:flex; gap:7px; align-items:center}
+.status::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--faint)}
+.integ.on .status{color:var(--ok)} .integ.on .status::before{background:var(--ok)}
+.toggle{min-height:44px; padding:9px 18px; border-radius:999px; border:1px solid var(--line); font-weight:600; background:var(--bg)}
+.toggle:hover{background:var(--hover)}
+.integ.on .toggle{background:var(--btn-bg); color:var(--btn-ink); border-color:var(--btn-bg)}
+.embed{margin-top:16px; background:#000000; color:#ffffff; border-radius:18px; padding:22px;
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:center}
+.embed code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.85rem; word-break:break-all; color:#7dd3fc; display:block; margin-top:8px}
+.embed b{font-size:1.05rem}
+.embed .btn-primary{background:#ffffff; color:#000000}
+
+/* how / architecture */
+.flow{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+.step{border:1px solid var(--line); border-radius:18px; padding:20px}
+.step .n{font-size:1.7rem; font-weight:600; color:var(--faint)}
+.step h3{margin:8px 0 7px; font-size:1.1rem}
+.step p{color:var(--muted); font-size:.93rem}
+.arch{margin-top:16px; border:1px solid var(--line); border-radius:18px; padding:24px}
+.arch-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; text-align:center}
+.node{border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-weight:600; font-size:.92rem; background:var(--surface2)}
+.node.hot{background:var(--btn-bg); color:var(--btn-ink); border-color:var(--btn-bg)}
+.node small{display:block; font-weight:500; color:var(--muted); font-size:.78rem}
+.node.hot small{color:inherit; opacity:.75}
+.arrow{color:var(--faint); font-weight:700}
+.arch>p{color:var(--muted); text-align:center; max-width:44rem; margin:18px auto 0; font-size:.95rem}
+.tools{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:16px}
+.tools code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.8rem; background:var(--surface2); padding:7px 11px; border-radius:8px}
+
+/* calculator + guardrails */
+.split{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+.card{border:1px solid var(--line); border-radius:20px; padding:24px; background:var(--bg)}
+.card h3{font-size:1.25rem; margin-bottom:6px}
+.card .sub{color:var(--muted); font-size:.93rem; margin-bottom:20px}
+.slider{margin-bottom:18px}
+.slider label{display:flex; justify-content:space-between; gap:12px; font-weight:600; font-size:.92rem; margin-bottom:6px}
+.slider output{color:var(--muted); font-variant-numeric:tabular-nums}
+.slider input[type=range]{width:100%; min-height:44px; accent-color:var(--ink)}
+.result{background:var(--sidebar); border:1px solid var(--line); border-radius:16px; padding:20px; text-align:center}
+.result b{font-size:2.3rem; display:block; font-weight:600}
+.result span{color:var(--muted); font-size:.88rem}
+.guard{list-style:none; margin:0; padding:0; display:grid; gap:12px}
+.guard li{display:flex; gap:14px; border:1px solid var(--line); border-radius:16px; padding:17px; background:var(--bg)}
+.panel .guard li{background:var(--bg)}
+.guard .ic{flex:none; width:40px; height:40px; border-radius:50%; background:var(--surface2); display:grid; place-items:center; color:var(--ink)}
+.guard b{display:block} .guard p{color:var(--muted); font-size:.92rem}
+
+/* pilot plans */
+.plans{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.plan{border:1px solid var(--line); border-radius:20px; padding:24px; display:flex; flex-direction:column; background:var(--bg)}
+.plan.featured{border-color:var(--ink); box-shadow:var(--shadow)}
+.plan .tag{font-size:.82rem; font-weight:600; color:var(--muted)}
+.plan h3{font-size:1.45rem; margin:9px 0 6px}
+.plan>p{color:var(--muted); font-size:.94rem}
+.plan ul{list-style:none; padding:0; margin:18px 0 24px; display:grid; gap:10px; flex:1}
+.plan li{padding-left:27px; position:relative; font-size:.95rem}
+.plan li::before{content:"✓"; position:absolute; left:2px; color:var(--ok); font-weight:700}
+
+/* faq */
+details{border:1px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden; background:var(--bg)}
+summary{cursor:pointer; font-weight:600; padding:17px 19px; min-height:44px; list-style:none; display:flex; justify-content:space-between; gap:14px; align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+"; font-size:1.35rem; font-weight:400; color:var(--muted); flex:none}
+details[open] summary::after{content:"–"}
+details p{padding:0 19px 17px; color:var(--muted)}
+footer{margin-top:72px; border-top:1px solid var(--line); color:var(--muted);
+  padding:30px 0 calc(150px + var(--safe-bottom))}
+.foot{display:flex; gap:16px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+.foot nav a{text-decoration:none; font-weight:500; padding:10px 8px; min-height:44px; display:inline-flex; align-items:center}
+.foot nav a:hover{color:var(--ink)}
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .55s ease, transform .55s ease}
+.reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){ .reveal{opacity:1; transform:none} }
+
+/* ============ Composer (ChatGPT message box, pinned bottom) ============ */
+.composer-wrap{position:fixed; bottom:0; right:0; left:var(--sidebar-w); z-index:55;
+  padding:10px 20px calc(12px + var(--safe-bottom));
+  background:linear-gradient(transparent, var(--bg) 32%); transition:left .28s cubic-bezier(.32,.72,.24,1)}
+body.sidebar-closed .composer-wrap{left:0}
+.composer{max-width:768px; margin:0 auto; display:flex; align-items:center; gap:6px;
+  background:var(--bg); border:1px solid var(--line); border-radius:28px;
+  padding:6px 6px 6px 8px; box-shadow:var(--composer-shadow)}
+.composer:focus-within{border-color:var(--faint)}
+.composer input{flex:1; min-width:0; border:0; background:transparent; outline:none; font-size:1rem; min-height:44px; padding:0 6px}
+.composer input::placeholder{color:var(--faint)}
+.plus-btn{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--muted); flex:none}
+.plus-btn:hover{background:var(--hover); color:var(--ink)}
+.send-btn{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:var(--surface2); color:var(--faint); transition:background .15s, color .15s}
+.send-btn.ready{background:var(--btn-bg); color:var(--btn-ink)}
+.composer-note{max-width:768px; margin:8px auto 0; text-align:center; font-size:.78rem; color:var(--faint)}
+
+/* ============ Bottom sheet ============ */
+.sheet-scrim{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:90; opacity:0; pointer-events:none; transition:opacity .25s}
+.sheet-scrim.open{opacity:1; pointer-events:auto}
+.sheet{position:fixed; left:50%; bottom:0; z-index:95; width:min(480px,100%);
+  background:var(--bg); border:1px solid var(--line); border-bottom:0;
+  border-radius:24px 24px 0 0; box-shadow:var(--shadow);
+  padding:8px 14px calc(16px + var(--safe-bottom));
+  transform:translate(-50%,105%); transition:transform .32s cubic-bezier(.32,.72,.24,1);
+  max-height:86dvh; overflow-y:auto; overscroll-behavior:contain}
+.sheet.open{transform:translate(-50%,0)}
+.sheet.dragging{transition:none}
+.grab{width:44px; height:5px; border-radius:99px; background:var(--line); margin:6px auto 8px; cursor:grab; touch-action:none}
+.sheet-head{display:flex; align-items:center; gap:8px; padding:2px 6px 10px}
+.sheet-head h2{font-size:1.08rem; flex:1}
+.sheet-item{display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+  padding:12px 10px; min-height:56px; border-radius:14px}
+.sheet-item:hover{background:var(--hover)}
+.sheet-item .ic{width:40px; height:40px; border-radius:50%; background:var(--surface2); display:grid; place-items:center; flex:none}
+.sheet-item b{display:block; font-size:.97rem; line-height:1.3}
+.sheet-item small{color:var(--muted); font-size:.85rem; display:block; line-height:1.35}
+.sheet-foot{color:var(--faint); font-size:.82rem; text-align:center; padding:12px 6px 2px}
+
+/* ============ Pad view (641–1024px): side menu overlays ============ */
+@media (max-width:1024px){
+  .main{margin-left:0}
+  .sidebar{transform:translateX(-105%); box-shadow:var(--shadow); width:min(300px,86vw); visibility:hidden;
+    transition:transform .28s cubic-bezier(.32,.72,.24,1), visibility 0s .28s}
+  body.menu-open .sidebar{transform:translateX(0); visibility:visible; transition:transform .28s cubic-bezier(.32,.72,.24,1), visibility 0s}
+  body.sidebar-closed .sidebar{transform:translateX(-105%)}
+  #menuBtn{display:grid}
+  .composer-wrap{left:0}
+  .jobs{grid-template-columns:repeat(2,1fr)}
+  .integ-grid{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .plans{grid-template-columns:1fr}
+  .hero{padding-top:44px}
+}
+@media (min-width:641px) and (max-width:1024px){
+  .plans{grid-template-columns:repeat(3,1fr)}
+  .plan{padding:20px}
+}
+/* ============ Mobile view (<=640px): ChatGPT mobile layout ============ */
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  section{padding:48px 0 4px}
+  .topbar{padding:0 8px}
+  .topbar .btn{display:none}
+  #newChatTop{display:grid}
+  .model-btn{font-size:1.02rem; padding:8px 8px}
+  .hero{padding-top:30px}
+  .hero h1{font-size:1.85rem}
+  .msg.user{max-width:86%}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .jobs,.integ-grid,.flow,.studio-grid,.split{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .embed{grid-template-columns:1fr}
+  .composer-wrap{padding:8px 12px calc(10px + var(--safe-bottom))}
+  .composer-note{display:none}
+  .sheet{width:100%; border-left:0; border-right:0}
+  footer{padding-bottom:calc(120px + var(--safe-bottom))}
+}
+
+/* ============ Theme: white · black · sky blue, with depth ============ */
+/* layered page backdrop: white field, soft sky wash, black anchor points */
+body{background:
+  radial-gradient(1050px 520px at 88% -8%, rgba(56,189,248,.20), transparent 62%),
+  radial-gradient(820px 460px at -12% 22%, rgba(125,211,252,.14), transparent 60%),
+  linear-gradient(180deg,#ffffff 0%,#f2f9ff 46%,#ffffff 100%);
+  background-attachment:fixed}
+html[data-theme="dark"] body{background:
+    radial-gradient(1050px 520px at 88% -8%, rgba(14,165,233,.22), transparent 62%),
+    radial-gradient(820px 460px at -12% 22%, rgba(2,132,199,.16), transparent 60%),
+    linear-gradient(180deg,#000000 0%,#03101c 48%,#000000 100%);
+    background-attachment:fixed}
+.scrim{background:rgba(0,12,24,.55); backdrop-filter:blur(3px)}
+.sheet-scrim{background:rgba(0,12,24,.55); backdrop-filter:blur(3px)}
+
+/* ---- Side menu, designed like Muse's: floating black panel, sky accents ---- */
+.sidebar{inset:12px auto 12px 12px; border-radius:26px; color:#ffffff;
+  background:
+    radial-gradient(420px 240px at 18% -6%, rgba(56,189,248,.30), transparent 65%),
+    linear-gradient(168deg,#141414 0%,#000000 46%,#03182b 100%);
+  border:1px solid rgba(125,211,252,.30);
+  box-shadow:0 30px 70px -18px rgba(0,0,0,.55),0 8px 24px rgba(2,32,54,.30),
+    inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(56,189,248,.14);
+  padding:16px 14px calc(14px + var(--safe-bottom))}
+body.sidebar-closed .sidebar{transform:translateX(calc(-100% - 28px))}
+.main{margin-left:calc(var(--sidebar-w) + 24px)}
+.composer-wrap{left:calc(var(--sidebar-w) + 24px)}
+body.sidebar-closed .main{margin-left:0}
+body.sidebar-closed .composer-wrap{left:0}
+.sidebar .brand{color:#ffffff; font-size:1.04rem}
+.sidebar .brand:hover{background:rgba(56,189,248,.14)}
+.brand .dot{background:linear-gradient(145deg,#7dd3fc,#0284c7 70%); color:#ffffff;
+  box-shadow:0 6px 16px -4px rgba(14,165,233,.65),inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(186,230,253,.45)}
+.sidebar .icon-btn{color:#bae6fd}
+.sidebar .icon-btn:hover{background:rgba(56,189,248,.16); color:#ffffff}
+.new-chat{display:flex; align-items:center; gap:10px; width:100%; min-height:50px;
+  margin:14px 0 12px; padding:12px 16px; border-radius:16px; text-align:left;
+  background:linear-gradient(145deg,#38bdf8,#0284c7 58%,#0369a1); color:#ffffff;
+  font-weight:650; font-size:.98rem;
+  box-shadow:0 14px 28px -10px rgba(2,132,199,.70),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease}
+.new-chat:hover{transform:translateY(-1px); filter:brightness(1.06);
+  box-shadow:0 18px 34px -10px rgba(2,132,199,.78),inset 0 1px 0 rgba(255,255,255,.5)}
+.new-chat:active{transform:translateY(0)}
+.side-search{background:rgba(255,255,255,.07); border:1px solid rgba(186,230,253,.20);
+  border-radius:14px; color:#bae6fd; margin:0 0 6px; min-height:46px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+.side-search:focus-within{background:rgba(56,189,248,.12); border-color:rgba(125,211,252,.65);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 0 0 4px rgba(56,189,248,.18)}
+.side-search input{color:#ffffff}
+.side-search input::placeholder{color:#8fb8d4}
+.side-label{color:#7dd3fc; text-transform:uppercase; letter-spacing:.09em; font-size:.7rem; padding:18px 10px 7px}
+.side-item{color:#e8f5fe; border-radius:13px; transition:background .15s ease, transform .15s ease, box-shadow .15s ease}
+.side-item svg{color:#7dd3fc}
+.side-item:hover{background:rgba(56,189,248,.14); color:#ffffff; transform:translateX(2px)}
+.side-item:hover svg{color:#bae6fd}
+.side-item.active{background:linear-gradient(92deg,rgba(14,165,233,.38),rgba(14,165,233,.13));
+  color:#ffffff; font-weight:650;
+  box-shadow:inset 0 0 0 1px rgba(125,211,252,.42),0 10px 22px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14)}
+.side-item.active svg{color:#ffffff}
+.side-empty{color:#a9cfe6}
+.side-scroll{scrollbar-color:rgba(56,189,248,.45) transparent}
+.side-foot{border-top:1px solid rgba(186,230,253,.18)}
+.profile{background:rgba(255,255,255,.06); border:1px solid rgba(186,230,253,.18); border-radius:16px;
+  color:#ffffff; box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 24px -14px rgba(0,0,0,.8);
+  transition:background .15s ease, transform .15s ease}
+.profile:hover{background:rgba(56,189,248,.15); transform:translateY(-1px)}
+.profile small{color:#a9d8f5}
+.profile .avatar,.avatar{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#ffffff;
+  box-shadow:0 6px 16px -5px rgba(2,132,199,.70),inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* ---- top bar: frosted glass over the page ---- */
+.topbar{background:color-mix(in srgb, var(--bg) 76%, transparent);
+  backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+  border-bottom:1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  box-shadow:0 10px 30px -22px rgba(2,32,54,.45)}
+.model-btn:hover{background:var(--sky-soft)}
+.btn{transition:transform .16s ease, box-shadow .16s ease, background .16s ease}
+.btn-primary{background:linear-gradient(160deg,#262626,#000000 60%); color:#ffffff;
+  box-shadow:0 14px 28px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn-primary:hover{background:linear-gradient(145deg,#0ea5e9,#0369a1); color:#ffffff; transform:translateY(-1px);
+  box-shadow:0 18px 34px -12px rgba(2,132,199,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-outline{background:var(--glass); border-color:var(--line); box-shadow:var(--card-shadow)}
+.btn-outline:hover{background:var(--sky-soft); transform:translateY(-1px)}
+html[data-theme="dark"] .btn-primary{background:linear-gradient(160deg,#ffffff,#d9f1fe); color:#000000;
+    box-shadow:0 14px 30px -12px rgba(56,189,248,.45),inset 0 1px 0 #ffffff}
+html[data-theme="dark"] .btn-primary:hover{background:linear-gradient(145deg,#7dd3fc,#0284c7); color:#ffffff}
+
+/* ---- hero + live thread as an elevated glass card ---- */
+.hero h1{color:var(--ink)}
+.hero h1::after{content:""; display:block; width:76px; height:5px; border-radius:99px;
+  margin:20px auto 0; background:linear-gradient(90deg,#000000,#0ea5e9,#bae6fd);
+  box-shadow:0 6px 16px -6px rgba(14,165,233,.8)}
+html[data-theme="dark"] .hero h1::after{background:linear-gradient(90deg,#ffffff,#38bdf8,#0369a1)}
+.kicker{display:inline-flex; align-items:center; padding:6px 13px; border-radius:999px;
+  background:var(--sky-soft); color:var(--sky-strong); border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px -10px rgba(3,105,161,.5)}
+.thread{background:var(--glass); border:1px solid var(--line); border-radius:28px; padding:22px;
+  backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 34px 74px -24px rgba(2,32,54,.38),0 4px 14px rgba(3,105,161,.10),inset 0 1px 0 rgba(255,255,255,.85)}
+html[data-theme="dark"] .thread{box-shadow:0 36px 80px -24px rgba(0,0,0,.9),0 0 0 1px rgba(56,189,248,.08),inset 0 1px 0 rgba(186,230,253,.12)}
+html[data-theme="dark"] .kicker{box-shadow:inset 0 1px 0 rgba(186,230,253,.12)}
+.chat{background:linear-gradient(180deg,var(--recess),var(--surface)); border:1px solid var(--line);
+  border-radius:20px; padding:18px; box-shadow:inset 0 3px 14px rgba(3,105,161,.10)}
+.msg.agent{background:var(--surface); border:1px solid var(--line); max-width:88%;
+  padding:12px 16px; border-radius:20px 20px 20px 7px; box-shadow:var(--card-shadow)}
+.msg.user{background:linear-gradient(150deg,#1c1c1c,#000000 65%); color:#ffffff;
+  border-radius:20px 20px 7px 20px;
+  box-shadow:0 14px 28px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.20)}
+html[data-theme="dark"] .msg.user{background:linear-gradient(150deg,#38bdf8,#0369a1); box-shadow:0 14px 30px -12px rgba(2,132,199,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.msg .booked{background:var(--sky-soft); border-color:var(--sky); color:var(--sky-strong)}
+.online{color:var(--sky-strong)}
+.online::before{background:var(--sky); box-shadow:0 0 0 4px rgba(56,189,248,.20)}
+.typing i{background:var(--sky)}
+.quick button{background:var(--surface); border-color:var(--line); box-shadow:var(--card-shadow);
+  transition:transform .15s ease, background .15s ease, border-color .15s ease}
+.quick button:hover{background:var(--sky-soft); border-color:var(--sky); transform:translateY(-1px)}
+.channels span{background:var(--glass); border-color:var(--line); color:var(--muted); box-shadow:var(--card-shadow)}
+.hero-stats div{background:linear-gradient(180deg,var(--surface),var(--recess));
+  border-color:var(--line); box-shadow:var(--card-shadow)}
+.hero-stats b{color:var(--sky-strong)}
+
+/* ---- cards everywhere get real elevation ---- */
+.job,.integ,.step,.card,.plan,details,.guard li,.arch{
+  background:linear-gradient(180deg,var(--surface),var(--recess));
+  border-color:var(--line); box-shadow:var(--card-shadow)}
+.job,.integ,.step,.plan{transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+.job:hover,.integ:hover,.step:hover,.plan:hover{transform:translateY(-3px);
+  border-color:var(--sky); box-shadow:var(--lift-shadow)}
+.job .n,.step .n{color:var(--sky)}
+.panel{background:linear-gradient(180deg,var(--sidebar),var(--recess)); border-color:var(--line);
+  box-shadow:inset 0 3px 16px rgba(3,105,161,.12),0 18px 40px -22px rgba(2,32,54,.35)}
+.panel .guard li{background:linear-gradient(180deg,var(--surface),var(--recess))}
+.field input,.field select,.field textarea{background:var(--surface); border-color:var(--line);
+  box-shadow:inset 0 2px 7px rgba(3,105,161,.09); transition:border-color .15s ease, box-shadow .15s ease}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sky);
+  box-shadow:inset 0 2px 7px rgba(3,105,161,.07),0 0 0 4px rgba(56,189,248,.20)}
+.presets button{background:var(--surface); border-color:var(--line); box-shadow:0 4px 12px -6px rgba(2,32,54,.25);
+  transition:transform .14s ease, background .14s ease}
+.presets button:hover{background:var(--sky-soft); transform:translateY(-1px)}
+.presets button[aria-pressed="true"]{background:linear-gradient(150deg,#1c1c1c,#000000); color:#ffffff; border-color:#000000;
+  box-shadow:0 12px 24px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.swatches button{box-shadow:0 8px 18px -7px rgba(2,32,54,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.swatches button[aria-pressed="true"]{border-color:var(--ink); box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--sky),0 10px 20px -8px rgba(2,32,54,.5)}
+.feedback{color:var(--sky-strong)}
+.integ .cat{color:var(--sky-strong)}
+.integ.on{border-color:var(--sky)}
+.integ.on .status{color:var(--sky-strong)}
+.integ.on .status::before{background:var(--sky); box-shadow:0 0 0 4px rgba(56,189,248,.20)}
+.toggle{background:var(--surface); border-color:var(--line); box-shadow:0 4px 12px -6px rgba(2,32,54,.25)}
+.toggle:hover{background:var(--sky-soft)}
+.integ.on .toggle{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#ffffff; border-color:transparent;
+  box-shadow:0 12px 24px -10px rgba(2,132,199,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+.embed{background:radial-gradient(520px 220px at 12% -20%,rgba(56,189,248,.35),transparent 65%),
+  linear-gradient(155deg,#141414,#000000 55%,#04263f); color:#ffffff;
+  border:1px solid rgba(125,211,252,.35);
+  box-shadow:0 30px 64px -22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+.embed code{color:#7dd3fc}
+.embed .btn-primary{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#ffffff}
+.node{background:var(--surface); border-color:var(--line); box-shadow:var(--card-shadow)}
+.node.hot{background:linear-gradient(150deg,#1c1c1c,#000000); color:#ffffff; border-color:#000000;
+  box-shadow:0 16px 32px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.arrow{color:var(--sky)}
+.tools code{background:var(--sky-soft); color:var(--sky-strong); border:1px solid var(--line)}
+.slider input[type=range]{accent-color:var(--sky)}
+.slider output{color:var(--sky-strong); font-weight:650}
+.result{background:radial-gradient(380px 180px at 50% -30%,rgba(56,189,248,.40),transparent 65%),
+  linear-gradient(160deg,#161616,#000000 60%,#04263f); border:1px solid rgba(125,211,252,.35);
+  box-shadow:0 26px 52px -20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+.result b{color:#38bdf8}
+.result span{color:#bae6fd}
+.guard .ic{background:var(--sky-soft); color:var(--sky-strong); border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 18px -10px rgba(3,105,161,.55)}
+.plan .tag{color:var(--sky-strong)}
+.plan.featured{border-color:var(--sky);
+  box-shadow:0 30px 64px -22px rgba(2,132,199,.45),0 4px 14px rgba(3,105,161,.12),inset 0 1px 0 rgba(255,255,255,.85)}
+.plan li::before{color:var(--sky)}
+summary::after{color:var(--sky-strong)}
+footer{border-top-color:var(--line)}
+
+/* ---- composer + bottom sheet: frosted, floating ---- */
+.composer-wrap{background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 82%,transparent) 34%)}
+.composer{background:var(--glass); border-color:var(--line);
+  backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:var(--composer-shadow),inset 0 1px 0 rgba(255,255,255,.85)}
+.composer:focus-within{border-color:var(--sky);
+  box-shadow:var(--composer-shadow),0 0 0 4px rgba(56,189,248,.18)}
+.plus-btn:hover{background:var(--sky-soft); color:var(--sky-strong)}
+.send-btn{background:var(--sky-soft); color:var(--faint)}
+.send-btn.ready{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#ffffff;
+  box-shadow:0 10px 22px -8px rgba(2,132,199,.70),inset 0 1px 0 rgba(255,255,255,.45)}
+.sheet{background:var(--glass); border-color:var(--line);
+  backdrop-filter:blur(20px) saturate(1.5); -webkit-backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:0 -24px 64px -18px rgba(2,32,54,.45),inset 0 1px 0 rgba(255,255,255,.85)}
+.grab{background:var(--sky)}
+.sheet-item:hover{background:var(--sky-soft)}
+.sheet-item .ic{background:var(--sky-soft); color:var(--sky-strong); border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+
+/* ---- pad & mobile: the floating menu becomes a floating drawer ---- */
+@media (max-width:1024px){
+  .main{margin-left:0}
+  .composer-wrap{left:0}
+  .sidebar{inset:10px auto 10px 10px; width:min(312px,88vw);
+    transform:translateX(calc(-100% - 24px))}
+  body.menu-open .sidebar{transform:translateX(0)}
+  body.sidebar-closed .sidebar{transform:translateX(calc(-100% - 24px))}
+}
+@media (max-width:640px){
+  .thread{padding:16px; border-radius:24px}
+  .chat{padding:14px}
+  .msg.agent{max-width:92%}
+  .sheet{border-radius:26px 26px 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .new-chat,.side-item,.profile,.job,.integ,.step,.plan,.btn,.quick button,.presets button{transition:none}
+  .new-chat:hover,.side-item:hover,.profile:hover,.job:hover,.integ:hover,.step:hover,
+  .plan:hover,.btn:hover,.quick button:hover,.presets button:hover{transform:none}
+}
+
+/* ============ Mobile side menu, designed like Muse's mobile drawer ============ */
+/* Muse pattern: full-height sheet from the left edge (content peeks on the
+   right), search at the top, a primary New chat row, quiet grouped rows with
+   sentence-case labels, and profile + settings anchored at the bottom.
+   Scoped to mobile only — pad and website views keep the floating panel. */
+.muse-menu-sub,.side-settings,.drawer-handle,.close-x{display:none}
+body.menu-dragging .sidebar,body.menu-dragging .scrim{transition:none}
+@media (max-width:640px){
+  .scrim{background:rgba(0,12,24,.40); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px)}
+  .sidebar{inset:0 auto 0 0; width:min(86vw,340px); border-radius:0 30px 30px 0;
+    color:var(--ink);
+    background:linear-gradient(180deg,#ffffff 0%,#f4faff 58%,#eaf6fe 100%);
+    border:0; border-right:1px solid var(--line);
+    box-shadow:28px 0 64px -18px rgba(2,32,54,.38),inset -1px 0 0 rgba(255,255,255,.8);
+    padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + var(--safe-bottom));
+    transform:translateX(-105%);
+    transition:transform .36s cubic-bezier(.22,1,.36,1), visibility 0s .36s}
+  body.menu-open .sidebar{transform:translateX(0);
+    transition:transform .36s cubic-bezier(.22,1,.36,1), visibility 0s}
+  body.sidebar-closed .sidebar{transform:translateX(-105%)}
+  .drawer-handle{display:block; position:absolute; right:7px; top:50%; width:4px; height:56px;
+    border-radius:99px; background:color-mix(in srgb, var(--sky) 45%, transparent);
+    transform:translateY(-50%); pointer-events:none}
+  /* header: brand left, round close button right */
+  .side-top{order:0; min-height:52px}
+  .sidebar .brand{color:var(--ink); font-size:1.16rem; padding:6px 4px; gap:11px}
+  .sidebar .brand:hover{background:transparent}
+  .brand .dot{width:38px; height:38px; font-size:.98rem}
+  .sidebar .icon-btn{width:42px; height:42px; border-radius:50%; color:var(--muted);
+    background:var(--sky-soft); border:1px solid var(--line)}
+  .sidebar .icon-btn:hover{background:var(--sky-soft); color:var(--ink)}
+  .panel-icon{display:none}
+  .close-x{display:block}
+  .muse-menu-sub{display:block; order:1; color:var(--muted); font-size:.88rem; padding:2px 6px 14px}
+  /* search first, like Muse, then New chat */
+  .side-search{order:2; min-height:50px; margin:0 0 10px; padding:0 16px; gap:10px;
+    background:var(--recess); border:1px solid var(--line); border-radius:16px; color:var(--sky-strong);
+    box-shadow:inset 0 2px 8px rgba(3,105,161,.08)}
+  .side-search:focus-within{background:var(--surface); border-color:var(--sky);
+    box-shadow:inset 0 2px 8px rgba(3,105,161,.06),0 0 0 4px rgba(56,189,248,.18)}
+  .side-search input{color:var(--ink); font-size:1rem}
+  .side-search input::placeholder{color:var(--faint)}
+  .new-chat{order:3; min-height:56px; margin:0 0 6px; padding:13px 18px; border-radius:18px;
+    background:linear-gradient(160deg,#262626,#000000 62%); color:#ffffff; font-size:1rem;
+    box-shadow:0 16px 30px -14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+  .new-chat:hover{transform:none; filter:none;
+    box-shadow:0 16px 30px -14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+  .new-chat:active{transform:scale(.985)}
+  /* grouped rows: quiet labels, tall touch targets, sky icon tiles */
+  .side-scroll{order:4; margin:2px -6px 0; padding:0 6px; scrollbar-width:none}
+  .side-scroll::-webkit-scrollbar{display:none}
+  .side-label{color:var(--faint); text-transform:none; letter-spacing:0;
+    font-size:.85rem; font-weight:600; padding:22px 8px 8px}
+  .side-item{min-height:56px; padding:8px 10px; gap:13px; border-radius:16px;
+    color:var(--ink); font-size:1rem}
+  .side-item svg{width:36px; height:36px; padding:8px; box-sizing:border-box;
+    border-radius:12px; background:var(--sky-soft); border:1px solid var(--line); color:var(--sky-strong)}
+  .side-item:hover{background:var(--sky-soft); color:var(--ink); transform:none}
+  .side-item:hover svg{color:var(--sky-strong)}
+  .side-item:active{background:var(--surface2)}
+  .side-item.active{background:var(--sky-soft); color:var(--ink); font-weight:650;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--sky) 55%, transparent)}
+  .side-item.active svg{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#ffffff; border-color:transparent;
+    box-shadow:0 8px 18px -8px rgba(2,132,199,.70),inset 0 1px 0 rgba(255,255,255,.45)}
+  .side-empty{color:var(--muted); padding:10px 8px}
+  /* footer: profile row + settings button, pinned above the safe area */
+  .side-foot{order:5; display:flex; gap:10px; align-items:stretch;
+    border-top:1px solid var(--line); padding-top:12px; margin-top:10px}
+  .profile{flex:1; min-width:0; width:auto; min-height:60px; padding:9px 12px; border-radius:18px;
+    background:var(--recess); border:1px solid var(--line); color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+  .profile:hover{background:var(--sky-soft); transform:none}
+  .profile .avatar{width:40px; height:40px; font-size:1rem}
+  .profile b{font-size:.97rem}
+  .profile small{color:var(--muted)}
+  .profile>svg{color:var(--faint)}
+  .side-settings{display:grid; place-items:center; width:60px; min-height:60px; flex:none;
+    border-radius:18px; background:var(--recess); border:1px solid var(--line); color:var(--sky-strong);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+  .side-settings:active{background:var(--sky-soft)}
+}
+@media (max-width:640px){
+html[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#0a1d2e 0%,#000000 55%,#03182b 100%);
+    border-right-color:rgba(125,211,252,.28);
+    box-shadow:28px 0 64px -18px rgba(0,0,0,.9),inset -1px 0 0 rgba(186,230,253,.10)}
+html[data-theme="dark"] .sidebar .icon-btn{background:rgba(56,189,248,.12); border-color:rgba(125,211,252,.25); color:#bae6fd}
+html[data-theme="dark"] .sidebar .icon-btn:hover{background:rgba(56,189,248,.18); color:#ffffff}
+html[data-theme="dark"] .side-search{background:rgba(255,255,255,.06); border-color:rgba(186,230,253,.20); color:#7dd3fc;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+html[data-theme="dark"] .side-search:focus-within{background:rgba(56,189,248,.12); border-color:rgba(125,211,252,.65)}
+html[data-theme="dark"] .side-search input{color:#ffffff}
+html[data-theme="dark"] .side-search input::placeholder{color:#8fb8d4}
+html[data-theme="dark"] .new-chat{background:linear-gradient(160deg,#ffffff,#d9f1fe); color:#000000;
+    box-shadow:0 16px 32px -14px rgba(56,189,248,.45),inset 0 1px 0 #ffffff}
+html[data-theme="dark"] .new-chat:hover{box-shadow:0 16px 32px -14px rgba(56,189,248,.45),inset 0 1px 0 #ffffff}
+html[data-theme="dark"] .side-item svg{background:rgba(56,189,248,.12); border-color:rgba(125,211,252,.22); color:#7dd3fc}
+html[data-theme="dark"] .side-item:hover{background:rgba(56,189,248,.14)}
+html[data-theme="dark"] .side-item:hover svg{color:#bae6fd}
+html[data-theme="dark"] .side-item:active{background:rgba(56,189,248,.20)}
+html[data-theme="dark"] .side-item.active{background:rgba(14,165,233,.20);
+    box-shadow:inset 0 0 0 1px rgba(125,211,252,.45)}
+html[data-theme="dark"] .profile, html[data-theme="dark"] .side-settings{background:rgba(255,255,255,.06); border-color:rgba(186,230,253,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+html[data-theme="dark"] .profile:hover{background:rgba(56,189,248,.15)}
+html[data-theme="dark"] .profile small{color:#a9d8f5}
+html[data-theme="dark"] .side-settings{color:#7dd3fc}
+html[data-theme="dark"] .side-settings:active{background:rgba(56,189,248,.15)}
+html[data-theme="dark"] .side-foot{border-top-color:rgba(186,230,253,.18)}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){
+  .sidebar{transition:none}
+  .new-chat:active{transform:none}
+}
+
+
+/* ============ Apple-clean refinement: white · black · sky blue ============ */
+:root{--tile:#f5f9fc; --tile2:#eaf4fb}
+html[data-theme="dark"]{--tile:#0a1d2e; --tile2:#0e2a42}
+body{background:linear-gradient(180deg,#ffffff 0%,#fbfdfe 40%,#ffffff 100%); background-attachment:fixed}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#000000 0%,#020d16 45%,#000000 100%); background-attachment:fixed}
+.wrap{max-width:980px}
+section{padding:104px 0 8px}
+.sec-head{max-width:46rem; margin:0 auto 44px; text-align:center}
+.split .sec-head{text-align:left; margin-inline:0}
+.sec-head h2{font-size:clamp(2.15rem,4.6vw,3.2rem); font-weight:700; letter-spacing:-.032em; line-height:1.08; margin:10px 0 14px}
+.sec-head p{font-size:1.13rem; line-height:1.55}
+.kicker{display:inline; padding:0; background:none; border:0; box-shadow:none;
+  color:var(--sky-strong); font-size:1rem; font-weight:600}
+.topbar{box-shadow:none; border-bottom:1px solid color-mix(in srgb, var(--line) 55%, transparent)}
+.btn{min-height:52px; padding:13px 28px; font-size:1.02rem; font-weight:600}
+.btn-primary{background:#0284c7; color:#ffffff; box-shadow:0 10px 24px -12px rgba(2,132,199,.65)}
+.btn-primary:hover{background:#0369a1; transform:none; box-shadow:0 12px 26px -12px rgba(2,132,199,.7)}
+html[data-theme="dark"] .btn-primary{background:#0ea5e9; color:#ffffff}
+html[data-theme="dark"] .btn-primary:hover{background:#38bdf8; color:#000000}
+.btn-outline{background:transparent; box-shadow:none; border-color:var(--sky); color:var(--sky-strong)}
+.btn-outline:hover{background:var(--sky-soft); transform:none}
+.btn-link{display:inline-flex; align-items:center; gap:3px; min-height:52px; padding:13px 10px;
+  color:var(--sky-strong); font-size:1.05rem; font-weight:500; text-decoration:none}
+.btn-link:hover{text-decoration:underline}
+.topbar .btn{min-height:40px; padding:8px 18px; font-size:.92rem}
+
+/* hero: big, quiet, centered */
+.hero{padding:92px 0 8px}
+.hero h1{font-size:clamp(2.7rem,6.4vw,4.35rem); font-weight:700; letter-spacing:-.038em; line-height:1.05; max-width:17ch}
+.hero h1::after{display:none}
+.hero .lede{font-size:1.28rem; line-height:1.5; max-width:40rem; margin-top:22px}
+.hero-ctas{align-items:center; margin:34px 0 6px}
+.hero-note{color:var(--faint); font-size:.92rem; margin-top:4px}
+.thread{border-radius:32px; padding:24px; margin-top:52px; border-color:color-mix(in srgb, var(--line) 70%, transparent);
+  box-shadow:0 30px 70px -34px rgba(2,32,54,.35),0 2px 10px rgba(3,105,161,.06)}
+.chat{border:0; background:var(--tile); box-shadow:none; border-radius:24px}
+.msg.agent{border:0; box-shadow:0 1px 4px rgba(2,32,54,.06)}
+.msg.user{background:#000000; box-shadow:none}
+html[data-theme="dark"] .msg.user{background:#0284c7}
+.quick button{border-color:transparent; background:var(--tile); box-shadow:none}
+.quick button:hover{background:var(--tile2); border-color:transparent; transform:none}
+.channels{margin-top:34px; gap:4px 18px}
+.channels span{border:0; background:none; box-shadow:none; padding:4px 2px; font-size:.95rem}
+.hero-stats{margin-top:44px; gap:20px}
+.hero-stats div{border:0; background:none; box-shadow:none; border-top:1px solid var(--line); border-radius:0; padding:18px 2px 0}
+.hero-stats b{color:var(--ink); font-size:1.9rem; font-weight:700; letter-spacing:-.02em}
+.hero-stats span{font-size:.9rem}
+
+/* tiles instead of bordered cards */
+.job,.integ,.step,.card,.plan,details,.guard li,.arch{
+  background:var(--tile); border-color:transparent; box-shadow:none; border-radius:26px}
+.job,.integ,.step{padding:28px}
+.job:hover,.integ:hover,.step:hover,.plan:hover{transform:translateY(-2px); border-color:transparent;
+  background:var(--tile2); box-shadow:0 18px 36px -24px rgba(2,32,54,.35)}
+.job h3,.step h3{font-size:1.28rem; letter-spacing:-.015em}
+.job p,.step p,.integ p{font-size:.98rem}
+.step .n{color:var(--faint); font-weight:700}
+.panel{background:var(--tile); border-color:transparent; border-radius:28px; padding:28px; box-shadow:none}
+.panel .guard li{background:var(--surface)}
+.guard .ic{border:0; box-shadow:none}
+.field input,.field select,.field textarea{border-color:transparent; box-shadow:none; border-radius:14px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sky); box-shadow:0 0 0 4px rgba(56,189,248,.18)}
+.presets button{border-color:transparent; box-shadow:none; background:var(--surface)}
+.presets button:hover{background:var(--sky-soft); transform:none}
+.node{background:var(--surface); border-color:transparent; box-shadow:0 1px 5px rgba(2,32,54,.07)}
+.tools code{border:0}
+.plan{padding:30px}
+.plan.featured{background:#000000; color:#ffffff; border-color:transparent;
+  box-shadow:0 34px 64px -30px rgba(0,0,0,.65)}
+.plan.featured>p,.plan.featured li{color:#c3ddef}
+.plan.featured .tag{color:#38bdf8}
+details{margin-bottom:12px}
+summary{padding:20px 22px}
+details p{padding:0 22px 20px}
+.embed{border-radius:28px; padding:28px}
+.result{border-radius:22px}
+.composer{box-shadow:0 16px 40px -18px rgba(2,32,54,.35)}
+.sidebar{background:linear-gradient(180deg,#101418 0%,#000000 55%,#02141f 100%)}
+.side-label{text-transform:none; letter-spacing:0; font-size:.84rem; color:#8fb8d4}
+.new-chat{background:#0284c7; box-shadow:0 12px 24px -12px rgba(2,132,199,.8)}
+.new-chat:hover{filter:none; background:#0369a1; transform:none}
+
+/* ============ Blog ============ */
+.chips{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:-14px 0 34px}
+.chips button{min-height:44px; padding:9px 18px; border-radius:999px; background:var(--tile);
+  font-weight:550; font-size:.94rem; color:var(--muted)}
+.chips button:hover{background:var(--tile2); color:var(--ink)}
+.chips button[aria-pressed="true"]{background:#000000; color:#ffffff}
+html[data-theme="dark"] .chips button[aria-pressed="true"]{background:#ffffff; color:#000000}
+.blog-featured{display:grid; grid-template-columns:1.15fr 1fr; border-radius:32px; overflow:hidden;
+  background:#000000; color:#ffffff; margin-bottom:16px; text-align:left; width:100%; padding:0;
+  box-shadow:0 36px 72px -36px rgba(0,0,0,.7)}
+.blog-featured .cover{min-height:320px; display:flex; align-items:flex-end; padding:34px;
+  background:radial-gradient(560px 320px at 18% 0%,rgba(56,189,248,.55),transparent 65%),
+  linear-gradient(150deg,#0369a1,#000000 72%)}
+.blog-featured .cover b{font-size:clamp(3rem,7vw,5.2rem); font-weight:700; letter-spacing:-.04em; line-height:1; color:#ffffff}
+.blog-featured .body{padding:40px; display:flex; flex-direction:column; justify-content:center; gap:12px}
+.blog-meta{font-size:.88rem; font-weight:600; color:var(--sky-strong)}
+.blog-featured .blog-meta{color:#38bdf8}
+.blog-featured h3{font-size:clamp(1.7rem,3.4vw,2.4rem); font-weight:700; letter-spacing:-.028em; line-height:1.12}
+.blog-featured p{color:#c3ddef; font-size:1.05rem}
+.read-link{color:var(--sky-strong); font-weight:600; font-size:.98rem}
+.blog-featured .read-link{color:#7dd3fc}
+.blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.post{display:flex; flex-direction:column; text-align:left; padding:0; border-radius:28px; overflow:hidden;
+  background:var(--tile); width:100%; transition:transform .18s ease, background .18s ease}
+.post:hover{transform:translateY(-3px); background:var(--tile2)}
+.post .cover{height:150px; display:flex; align-items:flex-end; padding:20px 24px}
+.post .cover b{font-size:2.1rem; font-weight:700; letter-spacing:-.035em; color:#ffffff; line-height:1}
+.cover.c1{background:linear-gradient(145deg,#38bdf8,#0369a1)}
+.cover.c2{background:linear-gradient(145deg,#0ea5e9,#000000)}
+.cover.c3{background:linear-gradient(145deg,#7dd3fc,#0284c7)}
+.cover.c4{background:linear-gradient(145deg,#262626,#0369a1)}
+.cover.c5{background:linear-gradient(145deg,#0369a1,#7dd3fc)}
+.cover.c6{background:linear-gradient(145deg,#000000,#075985)}
+.post .body{padding:24px; display:flex; flex-direction:column; gap:9px; flex:1}
+.post h3{font-size:1.28rem; font-weight:700; letter-spacing:-.02em; line-height:1.22}
+.post p{color:var(--muted); font-size:.96rem; flex:1}
+.blog-empty{color:var(--muted); text-align:center; padding:28px 0 8px}
+
+/* article reader */
+.reader-scrim{position:fixed; inset:0; z-index:110; background:rgba(0,12,24,.5);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  display:grid; place-items:center; padding:18px}
+.reader-scrim[hidden]{display:none}
+.reader{background:var(--bg); color:var(--ink); width:min(720px,100%); max-height:88dvh; overflow-y:auto;
+  border-radius:30px; padding:clamp(28px,5vw,52px); position:relative;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.6); overscroll-behavior:contain}
+.reader h2{font-size:clamp(1.9rem,4.6vw,2.7rem); font-weight:700; letter-spacing:-.032em; line-height:1.1; margin:12px 0 14px}
+.reader .standfirst{color:var(--muted); font-size:1.15rem; margin-bottom:26px}
+.reader .article p{font-size:1.06rem; line-height:1.72; margin-bottom:18px}
+.reader .article blockquote{margin:26px 0; padding:4px 0 4px 20px; border-left:3px solid var(--sky);
+  font-size:1.22rem; font-weight:600; letter-spacing:-.015em; line-height:1.4}
+.reader-close{position:sticky; top:0; float:right; width:42px; height:42px; border-radius:50%;
+  background:var(--tile); color:var(--muted); display:grid; place-items:center; margin:-8px -8px 8px 16px}
+.reader-close:hover{background:var(--tile2); color:var(--ink)}
+.reader-cta{margin-top:32px; padding-top:26px; border-top:1px solid var(--line);
+  display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:space-between}
+.reader-cta b{font-size:1.08rem}
+
+/* ============ Community threads ============ */
+.community-grid{display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:16px; align-items:start}
+.comm-tools{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px}
+.comm-search{flex:1; min-width:min(220px,100%); display:flex; align-items:center; gap:9px;
+  background:var(--tile); border-radius:999px; padding:0 18px; min-height:50px; color:var(--sky-strong)}
+.comm-search input{border:0; background:transparent; outline:none; width:100%; min-width:0; font-size:1rem; color:var(--ink)}
+.comm-search input::placeholder{color:var(--faint)}
+.comm-chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px}
+.comm-chips button{min-height:42px; padding:8px 16px; border-radius:999px; background:var(--tile);
+  font-weight:550; font-size:.92rem; color:var(--muted)}
+.comm-chips button[aria-pressed="true"]{background:#0284c7; color:#ffffff}
+.thread-list{display:grid; gap:14px}
+.cthread{background:var(--tile); border-radius:26px; padding:24px}
+.cthread-head{display:flex; gap:13px; align-items:center}
+.cthread-head .avatar{width:44px; height:44px; font-size:1rem}
+.cthread-head b{display:block; line-height:1.25}
+.cthread-head small{color:var(--muted); font-size:.86rem}
+.team-badge{display:inline-block; vertical-align:1px; margin-left:7px; padding:2px 9px; border-radius:999px;
+  background:#0284c7; color:#ffffff; font-size:.72rem; font-weight:700}
+.cat-chip{margin-left:auto; flex:none; padding:5px 12px; border-radius:999px; background:var(--surface);
+  color:var(--sky-strong); font-size:.8rem; font-weight:650}
+.cthread h3{font-size:1.3rem; font-weight:700; letter-spacing:-.02em; margin:16px 0 8px; line-height:1.25}
+.cthread>p{color:var(--muted); font-size:.99rem}
+.cthread-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:18px}
+.cthread-actions button{display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:8px 16px;
+  border-radius:999px; background:var(--surface); font-weight:600; font-size:.92rem; color:var(--muted)}
+.cthread-actions button:hover{color:var(--sky-strong)}
+.cthread-actions button[aria-pressed="true"]{background:#0284c7; color:#ffffff}
+.replies{margin-top:20px; padding-top:6px; border-top:1px solid var(--line); display:grid; gap:4px}
+.reply{display:flex; gap:12px; padding:13px 0}
+.reply .avatar{width:36px; height:36px; font-size:.85rem}
+.reply b{font-size:.94rem}
+.reply small{color:var(--faint); font-size:.82rem; margin-left:6px}
+.reply p{color:var(--muted); font-size:.96rem; margin-top:2px}
+.reply-form{display:flex; gap:9px; margin-top:14px}
+.reply-form input{flex:1; min-width:0; min-height:50px; padding:11px 18px; border:0; border-radius:999px;
+  background:var(--surface); color:var(--ink); outline:none}
+.reply-form input:focus{box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+.reply-form button{flex:none; min-height:50px; padding:11px 22px; border-radius:999px;
+  background:#000000; color:#ffffff; font-weight:600}
+html[data-theme="dark"] .reply-form button{background:#ffffff; color:#000000}
+.comm-note{color:var(--faint); font-size:.84rem; margin-top:12px}
+.comm-aside{background:#000000; color:#ffffff; border-radius:28px; padding:30px;
+  background-image:radial-gradient(380px 220px at 85% -10%,rgba(56,189,248,.45),transparent 65%);
+  box-shadow:0 34px 64px -32px rgba(0,0,0,.7)}
+.comm-aside h3{font-size:1.55rem; font-weight:700; letter-spacing:-.025em; line-height:1.15; margin-bottom:12px}
+.comm-aside p{color:#c3ddef; font-size:.98rem; margin-bottom:18px}
+.comm-aside ul{list-style:none; margin:0 0 24px; padding:0; display:grid; gap:11px; color:#e8f5fe; font-size:.95rem}
+.comm-aside li{padding-left:26px; position:relative}
+.comm-aside li::before{content:"✓"; position:absolute; left:2px; color:#38bdf8; font-weight:700}
+.comm-aside .btn{width:100%}
+.new-thread{background:var(--tile); border-radius:26px; padding:26px; margin-bottom:16px}
+.new-thread h3{font-size:1.3rem; font-weight:700; letter-spacing:-.02em; margin-bottom:16px}
+.new-thread .field input,.new-thread .field textarea,.new-thread .field select{background:var(--surface)}
+.comm-empty{color:var(--muted); text-align:center; padding:34px 16px; background:var(--tile); border-radius:26px}
+
+/* ============ Big closing call to action ============ */
+.cta-band{border-radius:36px; text-align:center; color:#ffffff; overflow:hidden;
+  padding:clamp(56px,9vw,96px) clamp(24px,6vw,72px);
+  background:radial-gradient(720px 380px at 50% -18%,rgba(56,189,248,.55),transparent 65%),
+  linear-gradient(165deg,#111111,#000000 58%,#03263f);
+  box-shadow:0 44px 90px -40px rgba(0,0,0,.75)}
+.cta-band .kicker{color:#38bdf8}
+.cta-band h2{font-size:clamp(2.4rem,6vw,4rem); font-weight:700; letter-spacing:-.038em; line-height:1.06;
+  max-width:16ch; margin:14px auto 18px}
+.cta-band p{color:#c3ddef; font-size:1.18rem; max-width:36rem; margin:0 auto}
+.cta-actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:38px}
+.cta-band .btn-primary{background:#0ea5e9; padding:16px 34px; min-height:58px; font-size:1.08rem}
+.cta-band .btn-primary:hover{background:#38bdf8; color:#000000}
+.cta-band .btn-ghost{display:inline-flex; align-items:center; min-height:58px; padding:16px 30px;
+  border-radius:999px; border:1px solid rgba(186,230,253,.5); color:#ffffff; font-weight:600;
+  font-size:1.05rem; text-decoration:none}
+.cta-band .btn-ghost:hover{background:rgba(56,189,248,.16)}
+.cta-note{color:#8fb8d4; font-size:.92rem; margin-top:22px}
+
+@media (max-width:1024px){
+  .blog-grid{grid-template-columns:repeat(2,1fr)}
+  .community-grid{grid-template-columns:1fr}
+  .comm-aside{order:2}
+}
+@media (max-width:640px){
+  section{padding:68px 0 4px}
+  .hero{padding-top:52px}
+  .hero .lede{font-size:1.13rem}
+  .thread{padding:16px; border-radius:26px; margin-top:40px}
+  .blog-featured{grid-template-columns:1fr; border-radius:28px}
+  .blog-featured .cover{min-height:190px; padding:26px}
+  .blog-featured .body{padding:28px}
+  .blog-grid{grid-template-columns:1fr}
+  .cthread{padding:20px}
+  .cat-chip{display:none}
+  .reply-form button{padding:11px 18px}
+  .cta-band{border-radius:28px}
+  .cta-actions .btn,.cta-actions .btn-ghost{width:100%; justify-content:center}
+  .reader{border-radius:26px}
+}
+@media (prefers-reduced-motion:reduce){.post{transition:none}.post:hover{transform:none}}
+
+
+/* ============ Day / night theme: side menu matches the page ============ */
+/* Day: clean white menu, black text, sky-blue accents */
+.sidebar{color:var(--ink); border-color:var(--line)}
+.sidebar .brand{color:var(--ink)}
+.sidebar .brand:hover{background:var(--sky-soft)}
+.sidebar .icon-btn{color:var(--muted)}
+.sidebar .icon-btn:hover{background:var(--sky-soft); color:var(--ink)}
+.side-search{background:var(--recess); border:1px solid var(--line); color:var(--sky-strong);
+  box-shadow:inset 0 2px 8px rgba(3,105,161,.08)}
+.side-search:focus-within{background:var(--surface); border-color:var(--sky);
+  box-shadow:inset 0 2px 8px rgba(3,105,161,.06),0 0 0 4px rgba(56,189,248,.18)}
+.side-search input{color:var(--ink)}
+.side-search input::placeholder{color:var(--faint)}
+.side-label{color:var(--faint)}
+.side-item{color:var(--ink)}
+.side-item svg{color:var(--sky-strong)}
+.side-item:hover{background:var(--sky-soft); color:var(--ink)}
+.side-item:hover svg{color:var(--sky-strong)}
+.side-item.active{background:var(--sky-soft); color:var(--ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--sky) 55%, transparent)}
+.side-item.active svg{color:var(--sky-strong)}
+.side-empty{color:var(--muted)}
+.side-foot{border-top-color:var(--line)}
+.profile{background:var(--recess); border:1px solid var(--line); color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.profile:hover{background:var(--sky-soft)}
+.profile small{color:var(--muted)}
+@media (min-width:641px){
+  .sidebar{background:linear-gradient(180deg,#ffffff 0%,#f4faff 58%,#eaf6fe 100%);
+    box-shadow:0 30px 70px -30px rgba(2,32,54,.35),0 8px 24px rgba(2,32,54,.10),
+      inset 0 1px 0 rgba(255,255,255,.9)}
+}
+/* Night: black menu, white text, sky-blue accents */
+html[data-theme="dark"] .sidebar{color:#ffffff; border-color:rgba(125,211,252,.30)}
+html[data-theme="dark"] .sidebar .brand{color:#ffffff}
+html[data-theme="dark"] .sidebar .brand:hover{background:rgba(56,189,248,.14)}
+html[data-theme="dark"] .sidebar .icon-btn{color:#bae6fd}
+html[data-theme="dark"] .sidebar .icon-btn:hover{background:rgba(56,189,248,.16); color:#ffffff}
+html[data-theme="dark"] .side-search{background:rgba(255,255,255,.07); border-color:rgba(186,230,253,.20);
+  color:#bae6fd; box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+html[data-theme="dark"] .side-search:focus-within{background:rgba(56,189,248,.12); border-color:rgba(125,211,252,.65);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.4),0 0 0 4px rgba(56,189,248,.18)}
+html[data-theme="dark"] .side-search input{color:#ffffff}
+html[data-theme="dark"] .side-search input::placeholder{color:#8fb8d4}
+html[data-theme="dark"] .side-label{color:#8fb8d4}
+html[data-theme="dark"] .side-item{color:#e8f5fe}
+html[data-theme="dark"] .side-item svg{color:#7dd3fc}
+html[data-theme="dark"] .side-item:hover{background:rgba(56,189,248,.14); color:#ffffff}
+html[data-theme="dark"] .side-item:hover svg{color:#bae6fd}
+html[data-theme="dark"] .side-item.active{background:linear-gradient(92deg,rgba(14,165,233,.38),rgba(14,165,233,.13));
+  color:#ffffff; box-shadow:inset 0 0 0 1px rgba(125,211,252,.42)}
+html[data-theme="dark"] .side-item.active svg{color:#ffffff}
+html[data-theme="dark"] .side-empty{color:#a9cfe6}
+html[data-theme="dark"] .side-foot{border-top-color:rgba(186,230,253,.18)}
+html[data-theme="dark"] .profile{background:rgba(255,255,255,.06); border-color:rgba(186,230,253,.18);
+  color:#ffffff; box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+html[data-theme="dark"] .profile:hover{background:rgba(56,189,248,.15)}
+html[data-theme="dark"] .profile small{color:#a9d8f5}
+@media (min-width:641px){
+  html[data-theme="dark"] .sidebar{
+    background:radial-gradient(420px 240px at 18% -6%, rgba(56,189,248,.30), transparent 65%),
+      linear-gradient(168deg,#141414 0%,#000000 46%,#03182b 100%);
+    box-shadow:0 30px 70px -18px rgba(0,0,0,.55),0 8px 24px rgba(2,32,54,.30),
+      inset 0 1px 0 rgba(255,255,255,.16)}
+}
+/* day/night toggle controls */
+.theme-btn{width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  color:var(--sky-strong); background:var(--sky-soft); border:1px solid var(--line); flex:none}
+.theme-btn:hover{background:var(--tile2)}
+html[data-theme="dark"] .theme-btn{background:rgba(56,189,248,.14); border-color:rgba(125,211,252,.30); color:#7dd3fc}
+.icon-sun{display:none}
+html[data-theme="dark"] .icon-sun{display:block}
+html[data-theme="dark"] .icon-moon{display:none}
+.theme-row{display:flex; align-items:center; gap:11px; width:100%; text-align:left;
+  min-height:52px; padding:9px 12px; margin-top:10px; border-radius:16px;
+  background:var(--recess); border:1px solid var(--line); color:var(--ink); font-weight:600; font-size:.95rem}
+.theme-row:hover{background:var(--sky-soft)}
+.theme-row .grow{flex:1}
+.theme-row svg{color:var(--sky-strong)}
+html[data-theme="dark"] .theme-row{background:rgba(255,255,255,.06);
+  border-color:rgba(186,230,253,.18); color:#ffffff}
+html[data-theme="dark"] .theme-row:hover{background:rgba(56,189,248,.15)}
+html[data-theme="dark"] .theme-row svg{color:#7dd3fc}
+.switch{flex:none; width:50px; height:30px; border-radius:999px; position:relative;
+  background:var(--sky-soft); border:1px solid var(--line); transition:background .2s ease}
+.switch::after{content:""; position:absolute; top:2px; left:2px; width:24px; height:24px;
+  border-radius:50%; background:#ffffff; box-shadow:0 2px 8px rgba(2,32,54,.35);
+  transition:transform .2s ease}
+html[data-theme="dark"] .switch{background:#0284c7; border-color:transparent}
+html[data-theme="dark"] .switch::after{transform:translateX(20px)}
+@media (max-width:640px){ .theme-row{min-height:56px; border-radius:18px; margin-top:12px} }
+@media (prefers-reduced-motion:reduce){ .switch,.switch::after{transition:none} }
+html{scroll-padding-bottom:140px}
+.cthread,.reply-form,.new-thread,.post,.blog-featured{scroll-margin-bottom:140px}
+
+</style>
+</head>
+<body>
+
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<!-- ===== Side menu (persistent on website view, slide-in drawer on pad & mobile) ===== -->
+<aside class="sidebar" id="sidebar" aria-label="Side menu">
+  <div class="side-top">
+    <a class="brand" href="#top" data-nav><span class="dot">T</span>Theories&nbsp;AI</a>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="closeSide" type="button" aria-label="Close side menu">
+      <svg class="panel-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/></svg>
+      <svg class="close-x" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <p class="muse-menu-sub">Answer · Qualify · Book · Follow up</p>
+
+  <button class="new-chat" id="newChatSide" type="button">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>New chat</span>
+  </button>
+
+  <label class="side-search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="sideSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search menu">
+  </label>
+
+  <nav class="side-scroll" id="sideScroll" aria-label="Sections">
+    <p class="side-label">Explore</p>
+    <div id="sideNav">
+      <a class="side-item" href="#platform" data-nav data-section="platform"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg><span class="grow">What the agent does</span></a>
+      <a class="side-item" href="#studio" data-nav data-section="studio"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="grow">Admin studio · live demo</span></a>
+      <a class="side-item" href="#integrations" data-nav data-section="integrations"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg><span class="grow">Integration center</span></a>
+      <a class="side-item" href="#how" data-nav data-section="how"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="grow">How it works</span></a>
+      <a class="side-item" href="#calculator" data-nav data-section="calculator"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg><span class="grow">Missed-inquiry calculator</span></a>
+      <a class="side-item" href="#pilot" data-nav data-section="pilot"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span class="grow">30-day pilot</span></a>
+      <a class="side-item" href="#blog" data-nav data-section="blog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="grow">Blog</span></a>
+      <a class="side-item" href="#community" data-nav data-section="community"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg><span class="grow">Community</span></a>
+      <a class="side-item" href="#faq" data-nav data-section="faq"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg><span class="grow">FAQ</span></a>
+      <a class="side-item" href="#contact" data-nav data-section="contact"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="grow">Book a demo</span></a>
+    </div>
+
+    <p class="side-label">Try asking</p>
+    <div id="sideHistory"></div>
+    <p class="side-empty" id="sideEmpty" hidden>Nothing matches that search.</p>
+  </nav>
+
+  <button class="theme-row" id="themeToggleSide" type="button" aria-pressed="false" aria-label="Switch to night theme">
+    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>
+    <span class="grow">Night theme</span>
+    <span class="switch" aria-hidden="true"></span>
+  </button>
+
+  <div class="side-foot">
+    <button class="profile" id="profileBtn" type="button" aria-haspopup="dialog">
+      <span class="avatar">T</span>
+      <span style="flex:1; min-width:0"><b>Theories AI</b><small id="viewLabel">Website view</small></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <button class="side-settings" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+    </button>
+  </div>
+  <span class="drawer-handle" aria-hidden="true"></span>
+</aside>
+
+<div class="main" id="top">
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Open side menu" aria-expanded="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button class="model-btn" id="modelBtn" type="button" aria-haspopup="dialog">
+      Theories AI
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <span class="spacer"></span>
+    <button class="theme-btn" id="themeToggleTop" type="button" aria-pressed="false" aria-label="Switch to night theme">
+      <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg><svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>
+    </button>
+    <a class="btn btn-primary" href="#contact">Book a demo</a>
+    <button class="icon-btn" id="newChatTop" type="button" aria-label="New chat">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <!-- ===== Hero / live chat ===== -->
+  <div class="hero">
+    <div class="wrap">
+      <h1>Your business, answered around the clock.</h1>
+      <p class="lede">Theories AI answers calls, texts, chats, and messages in English and Spanish — then qualifies, books, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel. No rebuilding, ever.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#contact">Book a demo</a>
+        <a class="btn-link" href="#studio">Try the live demo&nbsp;&rsaquo;</a>
+      </div>
+      <p class="hero-note">30-day pilot on your real inquiries. No website rebuild.</p>
+
+      <div class="thread" aria-label="Live agent preview">
+        <div class="thread-head">
+          <span class="avatar" id="pvAvatar">A</span>
+          <span><b id="pvAgent">Ava · Bright Dental Studio</b><small>AI front desk</small></span>
+          <span class="online">Online</span>
+        </div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="quick" id="quick"></div>
+      </div>
+
+      <div class="channels" aria-label="Channels">
+        <span>Phone</span><span>SMS</span><span>Web chat</span><span>WhatsApp</span><span>Instagram</span><span>Facebook</span><span>Email</span>
+      </div>
+      <div class="hero-stats">
+        <div><b>24/7</b><span>answering, nights &amp; weekends included</span></div>
+        <div><b>EN / ES</b><span>replies in the customer's language</span></div>
+        <div><b>1 line</b><span>of embed code for your website</span></div>
+        <div><b>0</b><span>rebuilds when your offers change</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Platform / jobs ===== -->
+  <section id="platform">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">What the agent does</p>
+        <h2>Five jobs. One agent. Zero missed inquiries.</h2>
+        <p>Most businesses don't lose customers to competitors — they lose them to slow replies, unanswered after-hours messages, and follow-ups nobody sent. Theories AI closes those gaps automatically.</p>
+      </div>
+      <div class="jobs">
+        <article class="job reveal"><span class="n">01</span><h3>Answer</h3><p>Every call, text, chat, and DM picked up in seconds — nights, weekends, and while your team is busy.</p></article>
+        <article class="job reveal"><span class="n">02</span><h3>Qualify</h3><p>Asks the right questions, checks service area and fit, and captures name, contact, and what they need.</p></article>
+        <article class="job reveal"><span class="n">03</span><h3>Book</h3><p>Reads real availability from your calendar or booking system, holds a slot, and confirms — never invents open times.</p></article>
+        <article class="job reveal"><span class="n">04</span><h3>Follow up</h3><p>Reminders, no-show recovery, waitlist fills, review requests, and win-back messages on your schedule.</p></article>
+        <article class="job reveal"><span class="n">05</span><h3>Escalate</h3><p>Complaints, refunds, and anything sensitive go straight to a human with a summary and full transcript.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Admin studio ===== -->
+  <section id="studio">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Admin studio · live demo</p>
+        <h2>Change the words. Not the whole system.</h2>
+        <p>Build the platform once, then shape it for any business from the admin panel. Try it — pick a business type, edit the fields, and watch the agent preview at the top of the page update instantly.</p>
+      </div>
+      <div class="studio-grid">
+        <div class="panel reveal">
+          <h3>Business configuration</h3>
+          <p class="sub">Everything a customer hears is editable here. Draft, test, publish, roll back.</p>
+          <div class="field">
+            <label for="presetSearch">Business type <span id="presetCount"></span></label>
+            <input id="presetSearch" type="search" placeholder="Search business types — try “yoga”, “hotel”, or “email”" autocomplete="off">
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Business presets"></div>
+          <p class="preset-empty" id="presetEmpty" hidden>No business type matches that search yet. Try “hotel”, “community”, “email”, or clear the search to see them all.</p>
+          <div class="two">
+            <div class="field"><label for="fBiz">Business name</label><input id="fBiz" type="text" autocomplete="off"></div>
+            <div class="field"><label for="fAgent">Agent name</label><input id="fAgent" type="text" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="fGreet">Greeting</label><textarea id="fGreet"></textarea></div>
+          <div class="two">
+            <div class="field"><label for="fService">Featured service</label><input id="fService" type="text" autocomplete="off"></div>
+            <div class="field"><label for="fOffer">Current offer</label><input id="fOffer" type="text" autocomplete="off"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="fTone">Tone</label>
+              <select id="fTone"><option value="warm">Warm &amp; friendly</option><option value="pro">Professional</option><option value="brief">Short &amp; direct</option></select>
+            </div>
+            <div class="field"><label>Brand color</label>
+              <div class="swatches" id="swatches" role="group" aria-label="Brand color"></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="publishBtn" type="button">Publish changes</button>
+          <p class="feedback" id="publishMsg" role="status"></p>
+        </div>
+        <div class="panel reveal">
+          <h3>What the admin controls</h3>
+          <p class="sub">The engine stays the same. Only the configuration changes.</p>
+          <ul class="guard">
+            <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>Words &amp; scripts</b><p>Greetings, FAQs, policies, and follow-ups — English and Spanish side by side.</p></span></li>
+            <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span><b>Services &amp; offers</b><p>Services, durations, pricing rules, deposits, and booking questions.</p></span></li>
+            <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg></span><span><b>Rules &amp; escalation</b><p>Service areas, qualification rules, who gets alerted, and what needs human approval.</p></span></li>
+            <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span><span><b>Workflows</b><p>Trigger → condition → delay → action. Example: missed call → text back within a minute.</p></span></li>
+            <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></span><span><b>Reusable packs</b><p>Clone a proven setup for a new location or business, tweak the words, publish.</p></span></li>
+          </ul>
+          <p class="preview-note">Your edits are live in the chat preview at the top of this page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Integrations ===== -->
+  <section id="integrations">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Integration center</p>
+        <h2>Plugs into the systems you already use.</h2>
+        <p>Connect once, map the fields, run a test booking, publish. The agent reads real availability and writes real bookings — and every connector built for one client becomes reusable for the next. Tap to preview connecting.</p>
+      </div>
+      <div class="integ-grid" id="integGrid"></div>
+      <div class="embed reveal">
+        <div>
+          <b>Your website embed</b>
+          <span id="embedCount" style="color:#bae6fd; font-size:.9rem"> · 0 systems connected</span>
+          <code id="embedCode"></code>
+        </div>
+        <button class="btn btn-primary" id="copyEmbed" type="button">Copy embed code</button>
+      </div>
+      <p class="feedback" id="embedMsg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ===== How it works ===== -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">How it works</p>
+        <h2>Live in days, not months.</h2>
+      </div>
+      <div class="flow reveal">
+        <div class="step"><span class="n">1</span><h3>Configure</h3><p>We clone a proven pack and set your name, services, offers, hours, and rules in the admin panel.</p></div>
+        <div class="step"><span class="n">2</span><h3>Connect</h3><p>Website widget, phone number, calendar, booking system, CRM, and payments — tested end to end.</p></div>
+        <div class="step"><span class="n">3</span><h3>Test &amp; publish</h3><p>You try the agent yourself, approve the words, and go live — after-hours first if you prefer.</p></div>
+        <div class="step"><span class="n">4</span><h3>Measure</h3><p>Every inquiry, booking, and follow-up in one inbox with transcripts and conversion reporting.</p></div>
+      </div>
+      <div class="arch reveal">
+        <div class="arch-row" aria-label="Architecture diagram">
+          <span class="node">Customers<small>call · text · chat · DM</small></span><span class="arrow">→</span>
+          <span class="node hot">Theories AI agent<small>your words, your rules</small></span><span class="arrow">→</span>
+          <span class="node">Permission gateway<small>approvals · limits · audit log</small></span><span class="arrow">→</span>
+          <span class="node">Your systems<small>booking · CRM · calendar · payments</small></span>
+        </div>
+        <div class="tools" aria-label="Example agent tools">
+          <code>check_availability</code><code>create_booking</code><code>reschedule_booking</code><code>create_lead</code><code>send_text</code><code>request_review</code><code>escalate_to_human</code>
+        </div>
+        <p>Under the hood, the agent acts through approved tools — MCP-compatible from day one — so new systems plug in through a standard interface. Every action is permission-checked and logged, and any tool can be switched off per client.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Calculator + guardrails ===== -->
+  <section id="calculator">
+    <div class="wrap split">
+      <div class="card reveal">
+        <h3>What are missed inquiries costing you?</h3>
+        <p class="sub">Drag the sliders with your own numbers. This is an estimate, not a promise — the pilot measures the real thing.</p>
+        <div class="slider">
+          <label for="cInq">Inquiries per week <output id="oInq"></output></label>
+          <input type="range" id="cInq" min="5" max="300" step="5" value="60">
+        </div>
+        <div class="slider">
+          <label for="cMiss">Missed or answered too late <output id="oMiss"></output></label>
+          <input type="range" id="cMiss" min="0" max="80" step="1" value="30">
+        </div>
+        <div class="slider">
+          <label for="cVal">Average value of a booked customer <output id="oVal"></output></label>
+          <input type="range" id="cVal" min="25" max="5000" step="25" value="250">
+        </div>
+        <div class="slider">
+          <label for="cConv">Share who would book if answered fast <output id="oConv"></output></label>
+          <input type="range" id="cConv" min="5" max="90" step="1" value="40">
+        </div>
+        <div class="result">
+          <b id="cResult">$0</b>
+          <span id="cResultSub">estimated revenue at risk per month</span>
+        </div>
+      </div>
+      <div>
+        <div class="sec-head reveal" style="margin-bottom:20px">
+          <p class="kicker">Guardrails</p>
+          <h2 style="font-size:clamp(1.55rem,3vw,2rem)">Open to configure. Closed to abuse.</h2>
+        </div>
+        <ul class="guard">
+          <li class="reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span><b>Human approval where it counts</b><p>Refunds, unusual promises, and sensitive cases wait for your OK. The agent never improvises prices or policies.</p></span></li>
+          <li class="reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><span><b>Safety rules can't be edited away</b><p>Recording disclosure, texting opt-outs, AI honesty, and emergency escalation are platform-level — always on.</p></span></li>
+          <li class="reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><span><b>Audit log &amp; kill switch</b><p>See who changed what, review every transcript, and disable an agent, workflow, or integration instantly.</p></span></li>
+          <li class="reveal"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></svg></span><span><b>Credentials stay vaulted</b><p>OAuth first, encrypted keys, least-privilege access. Nobody pastes passwords into a chat.</p></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pilot ===== -->
+  <section id="pilot">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Start with proof</p>
+        <h2>A 30-day pilot before any long-term plan.</h2>
+        <p>We agree on success metrics up front — response time, bookings captured, follow-ups sent — then measure against your real inquiries. Pricing is set after a short scoping call, based on locations and systems.</p>
+      </div>
+      <div class="plans">
+        <article class="plan reveal">
+          <span class="tag">Pilot · 30 days</span><h3>Prove it</h3>
+          <p>One location, live on your real channels.</p>
+          <ul><li>Website widget + SMS + after-hours answering</li><li>Calendar booking with confirmations</li><li>Missed-inquiry text-back</li><li>Weekly results report</li></ul>
+          <a class="btn btn-outline" href="#contact">Request a pilot</a>
+        </article>
+        <article class="plan featured reveal">
+          <span class="tag">Growth · monthly</span><h3>Run it</h3>
+          <p>The full front desk for a growing business.</p>
+          <ul><li>Phone, chat, WhatsApp &amp; social in one inbox</li><li>Booking system + CRM + payments connected</li><li>Follow-up, waitlist &amp; win-back workflows</li><li>Review requests and analytics</li></ul>
+          <a class="btn btn-primary" href="#contact">Book a demo</a>
+        </article>
+        <article class="plan reveal">
+          <span class="tag">Multi-location</span><h3>Scale it</h3>
+          <p>Clone the setup across locations or brands.</p>
+          <ul><li>Reusable packs per location</li><li>Roles, permissions &amp; audit logs</li><li>API, webhooks &amp; MCP tool access</li><li>Priority support</li></ul>
+          <a class="btn btn-outline" href="#contact">Talk to us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Blog ===== -->
+  <section id="blog">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">The Theories AI blog</p>
+        <h2>Ideas for a front desk that never sleeps.</h2>
+        <p>Playbooks, product notes, and honest thinking on AI agents — written for the people who answer the phone, not the people who build the models.</p>
+      </div>
+      <div class="chips reveal" id="blogFilters" role="group" aria-label="Filter blog posts"></div>
+      <div id="blogFeatured"></div>
+      <div class="blog-grid" id="blogGrid"></div>
+      <p class="blog-empty" id="blogEmpty" hidden>No posts in this category yet.</p>
+    </div>
+  </section>
+
+  <!-- ===== Community ===== -->
+  <section id="community">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Community</p>
+        <h2>Owners helping owners, in the open.</h2>
+        <p>Ask how others set up their agent, share a workflow that worked, or get a straight answer from the Theories AI team. The sample conversations below show how it works — open a thread, reply, or start your own.</p>
+      </div>
+      <div class="community-grid">
+        <div>
+          <div class="comm-tools reveal">
+            <label class="comm-search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="threadSearch" type="search" placeholder="Search threads" autocomplete="off" aria-label="Search community threads">
+            </label>
+            <button class="btn btn-primary" id="newThreadBtn" type="button" aria-expanded="false">Start a thread</button>
+          </div>
+          <form class="new-thread" id="newThreadForm" hidden>
+            <h3>Start a thread</h3>
+            <div class="two">
+              <div class="field"><label for="ntName">Your name</label><input id="ntName" required autocomplete="name" placeholder="e.g. Maria"></div>
+              <div class="field"><label for="ntCat">Topic</label>
+                <select id="ntCat"><option>Getting started</option><option>Integrations</option><option>Workflows</option><option>Spanish &amp; languages</option><option>Trust &amp; safety</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="ntTitle">Title</label><input id="ntTitle" required placeholder="What do you want to ask or share?"></div>
+            <div class="field"><label for="ntBody">Details</label><textarea id="ntBody" required placeholder="Give a little context — your business type, what you tried, what happened."></textarea></div>
+            <button class="btn btn-primary" type="submit">Post thread</button>
+            <p class="comm-note">Threads and replies you post here stay on this page for this visit.</p>
+          </form>
+          <div class="comm-chips" id="commFilters" role="group" aria-label="Filter community threads"></div>
+          <div class="thread-list" id="threadList"></div>
+          <p class="comm-empty" id="commEmpty" hidden>No threads match that search. Try another word, or start the thread yourself.</p>
+        </div>
+        <aside class="comm-aside reveal">
+          <h3>The front-desk club.</h3>
+          <p>A community for owners and operators who refuse to miss another inquiry. Bring your setup, your numbers, and your hardest customer questions.</p>
+          <ul>
+            <li>Setup ideas from every business type</li>
+            <li>Answers from the Theories AI team</li>
+            <li>Workflows you can copy in minutes</li>
+            <li>Feature requests, heard in public</li>
+          </ul>
+          <a class="btn btn-primary" href="#contact">Join with a demo</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ + contact ===== -->
+  <section id="faq">
+    <div class="wrap split">
+      <div>
+        <div class="sec-head reveal" style="margin-bottom:22px">
+          <p class="kicker">Questions</p>
+          <h2 style="font-size:clamp(1.6rem,3.2vw,2.2rem)">Before you ask</h2>
+        </div>
+        <details><summary>Do I have to replace my website or booking system?</summary><p>No. The agent embeds into your existing site with one line of code and connects to your calendar, booking system, and CRM. If you can't edit your site, we provide a hosted booking page and QR code instead.</p></details>
+        <details><summary>What happens when the agent doesn't know something?</summary><p>It says so honestly, captures the question, and routes it to your team with the full conversation. Unknown questions land in a review queue so you can approve an answer once and the agent uses it from then on.</p></details>
+        <details><summary>Can it really book appointments?</summary><p>Yes — it reads live availability, holds a slot while the customer confirms, writes the booking, and sends confirmations and reminders. It never invents open times, and double-booking checks run on every reservation.</p></details>
+        <details><summary>How do I change prices, offers, or wording?</summary><p>From the admin panel, in minutes. Edit, test the agent in preview, publish a new version — and roll back if you don't like it. That's the whole point of the platform: no rebuilds.</p></details>
+        <details><summary>Does it work in Spanish?</summary><p>Yes. The agent detects the customer's language and replies in kind, with English and Spanish wording managed side by side in the admin panel.</p></details>
+        <details><summary>What is MCP, and do I need it?</summary><p>MCP (Model Context Protocol) is a standard plug between AI agents and outside tools. You don't need to think about it — it means new systems connect faster and, later, other authorized agents can plug into Theories AI tools.</p></details>
+      </div>
+      <div class="card reveal" id="contact">
+        <h3>Book a demo</h3>
+        <p class="sub">Tell us about your business and we'll prepare a demo using your services and wording. This form prepares a summary you can copy and send — nothing is submitted from this page.</p>
+        <form id="demoForm">
+          <div class="two">
+            <div class="field"><label for="dName">Your name</label><input id="dName" required autocomplete="name"></div>
+            <div class="field"><label for="dBiz">Your business</label><input id="dBiz" required autocomplete="organization"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="dEmail">Email</label><input id="dEmail" type="email" required autocomplete="email"></div>
+            <div class="field"><label for="dSite">Website (optional)</label><input id="dSite" type="url" placeholder="https://"></div>
+          </div>
+          <div class="field"><label for="dSystems">Systems you use today</label>
+            <select id="dSystems">
+              <option>Google Calendar / Outlook</option><option>Calendly / Acuity / Square</option>
+              <option>HubSpot / Salesforce / other CRM</option><option>Something else</option><option>Nothing yet</option>
+            </select>
+          </div>
+          <div class="field"><label for="dGoal">What should the agent handle first?</label>
+            <textarea id="dGoal" placeholder="e.g. Answer after-hours messages and book appointments"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Prepare my demo request</button>
+          <p class="feedback" id="formMsg" role="status"></p>
+          <div class="field" id="summaryWrap" hidden>
+            <label for="dSummary">Your request summary — copy and send it to us</label>
+            <textarea id="dSummary" readonly style="min-height:150px"></textarea>
+            <button class="btn btn-outline" id="copySummary" type="button" style="margin-top:10px">Copy summary</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+  <!-- ===== Call to action ===== -->
+  <section id="get-started">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <p class="kicker">Theories AI</p>
+        <h2>Never miss another customer.</h2>
+        <p>See your own business answered, booked, and followed up — in English and Spanish, around the clock. Start with a 30-day pilot on your real inquiries, and keep it only if the numbers say so.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="#contact">Book my demo</a>
+          <a class="btn-ghost" href="#studio">Try the live demo</a>
+        </div>
+        <p class="cta-note">Live in days · Works with your website, booking system, and CRM · Cancel the pilot anytime</p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="#top" style="color:var(--ink)"><span class="dot">T</span>Theories&nbsp;AI</a>
+      <nav aria-label="Footer">
+        <a href="#platform">Platform</a><a href="#studio">Live demo</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#pilot">Pilot</a><a href="#contact">Book a demo</a>
+      </nav>
+      <span>Answer · Qualify · Book · Follow up · Escalate</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== Blog article reader ===== -->
+<div class="reader-scrim" id="readerScrim" hidden>
+  <article class="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <button class="reader-close" id="readerClose" type="button" aria-label="Close article">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <p class="blog-meta" id="readerMeta"></p>
+    <h2 id="readerTitle"></h2>
+    <p class="standfirst" id="readerStandfirst"></p>
+    <div class="article" id="readerBody"></div>
+    <div class="reader-cta">
+      <b>Want this answering for your business?</b>
+      <a class="btn btn-primary" href="#contact" id="readerDemo">Book a demo</a>
+    </div>
+  </article>
+</div>
+
+<!-- ===== Composer ===== -->
+<div class="composer-wrap">
+  <form class="composer" id="composer">
+    <button class="plus-btn" id="plusBtn" type="button" aria-label="More options" aria-haspopup="dialog">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <input id="composerInput" type="text" placeholder="Message Theories AI" autocomplete="off" aria-label="Message Theories AI">
+    <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+    </button>
+  </form>
+  <p class="composer-note">Live demo — messages stay on this page. Try “Do you have openings tomorrow?”</p>
+</div>
+
+<!-- ===== Bottom sheet ===== -->
+<div class="sheet-scrim" id="sheetScrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="grab" id="sheetGrab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle">Theories AI</h2>
+    <button class="icon-btn" id="sheetClose" type="button" aria-label="Close">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div id="sheetItems"></div>
+  <p class="sheet-foot" id="sheetFoot"></p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function goTo(id){ var el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+
+/* ---------- business presets (35) ---------- */
+/* [label, business, agent, greeting, service, offer, color, search keywords] */
+var RAW=[
+["Dental studio","Bright Dental Studio","Ava","Hi, thanks for reaching out to Bright Dental Studio! I can help you book a visit or answer questions. What do you need?","New-patient exam & cleaning","$99 new-patient special this month","#0284c7","dentist teeth clinic"],
+["Salon & spa","Lumière Salon & Spa","Mia","Hello and welcome to Lumière! Looking to book a service, or can I help you choose one?","Cut, color & style","20% off your first visit","#0369a1","hair beauty barber nails massage"],
+["Law office","Harbor Legal Group","Jordan","Thank you for contacting Harbor Legal Group. I can schedule a consultation or take a message for the team.","30-minute consultation","Free initial consultation","#075985","attorney lawyer legal"],
+["Restaurant","Casa Verde","Sofia","¡Hola! Welcome to Casa Verde. Would you like to reserve a table or ask about tonight's menu?","Dinner reservation","Weekday tasting menu, Tue–Thu","#0c4a6e","food dining reservations cafe bar"],
+["Yoga studio","Solstice Yoga Studio","June","Namaste, and welcome to Solstice Yoga Studio! I can help you pick a class, book an intro pack, or answer questions about membership.","Intro class pack","Two weeks unlimited for new students","#075985","yoga studios fitness wellness classes meditation pilates"],
+["Personal email","My Personal Inbox","Alex","Hi, I'm Alex, your personal email assistant. I can sort your inbox, draft replies in your voice, and flag anything urgent. What should I handle first?","Inbox triage & draft replies","A clear inbox summary every morning","#0284c7","personal email inbox assistant messages replies calendar"],
+["Travel agent","Wanderwell Travel","Maya","Hello, welcome to Wanderwell Travel! Tell me where you're dreaming of going and I'll help plan the trip and book a consultation.","Trip planning consultation","Free itinerary consultation","#0284c7","travel agents trips vacations flights hotels tours"],
+["Nursing home","Willow Creek Care Home","Grace","Thank you for contacting Willow Creek Care Home. I can arrange a tour, answer questions for families, or connect you with our care team.","Family tour & consultation","Guided tours every weekday","#075985","nursing home senior care assisted living elder care families tours"],
+["Community","Riverside Community Association","Sam","Hi neighbor, welcome to the Riverside Community Association! I can help with events, membership, volunteering, or a question for the board.","Community event RSVP","Free first community event for new members","#0369a1","community neighborhood association events residents volunteers local"],
+["Large business","Northgate Enterprises","Taylor","Thank you for contacting Northgate Enterprises. I can route you to sales, support, or the right department, and book a meeting with our team.","Enterprise consultation","Dedicated account team for new clients","#000000","large business enterprise corporation company departments sales support"],
+["Small business","Maple & Main Co.","Riley","Hi, thanks for reaching out to Maple & Main Co.! I can answer questions, take an order, or book a time to talk with the owner.","In-store appointment","10% off your first order","#0c4a6e","small business local shop owner independent"],
+["Large hotel","Grand Meridian Hotel","Elena","Welcome to the Grand Meridian Hotel. I can help with reservations, events, and concierge requests. How may I assist you?","Room reservation","Stay three nights, fourth night free","#000000","hotels large hotel resort rooms concierge conferences events"],
+["Boutique hotel","The Larkspur Boutique Hotel","Clara","Hello, and welcome to The Larkspur. I can check room availability, arrange little extras for your stay, or answer questions about the neighborhood.","Boutique room reservation","Complimentary breakfast with direct bookings","#0369a1","hotels boutique hotel inn rooms stays"],
+["Dispensary","Green Door Dispensary","Kai","Welcome to Green Door Dispensary. I can help with product questions and pickup orders. Please note, customers must be 21 or older with valid ID.","Pickup order","20% off first pickup order for new customers","#075985","dispensaries cannabis dispensary products pickup orders"],
+["Websites & apps","Launchpad Web & Apps","Nova","Hi, welcome to Launchpad Web & Apps! I can talk through your website or app idea, share pricing, and book a call with our team.","Website & app consultation","Free website and app audit","#0284c7","websites apps website app software digital design development"],
+["Real estate agency","Keystone Realty Group","Morgan","Hi, thanks for contacting Keystone Realty Group! Are you buying, selling, or looking to book a viewing?","Home viewing","Free home valuation","#0284c7","real estate homes buying selling agents listings"],
+["Property management","Harborview Property Management","Jamie","Hello, Harborview Property Management here. I can help with rentals, maintenance requests, or questions about your lease.","Rental viewing","Same-week maintenance response","#075985","property management rentals tenants landlords maintenance leasing"],
+["Home services","Summit Home Services","Chris","Thanks for calling Summit Home Services. Tell me what needs fixing and I'll get you booked with the right technician.","Home service visit","Free estimate on your first visit","#0c4a6e","home services repairs contractors handyman estimates"],
+["Auto repair shop","Precision Auto Care","Dana","Hi, Precision Auto Care here. I can book a service, check on your car, or help you describe what's going on with it.","Auto service appointment","Free multi-point inspection with any service","#000000","auto repair mechanic car service garage"],
+["Veterinary clinic","Paws & Claws Veterinary Clinic","Robin","Hello, welcome to Paws & Claws! I can book a visit for your pet or pass an urgent question straight to our team.","Pet wellness exam","First wellness exam half price","#075985","veterinary vet pets animals clinic"],
+["Medical clinic","Northside Medical Clinic","Priya","Thank you for contacting Northside Medical Clinic. I can book an appointment or direct your question to the care team.","Clinic appointment","Same-week appointments for new patients","#0284c7","medical clinic doctor health appointments patients"],
+["Fitness gym","Forge Fitness Club","Marcus","Hey, welcome to Forge Fitness Club! Want a tour, a trial workout, or help picking the right membership?","Trial workout & tour","First week free for new members","#0c4a6e","fitness gym workout training membership classes"],
+["Childcare & preschool","Little Acorns Preschool","Hannah","Hello, and welcome to Little Acorns Preschool! I can arrange a tour, share enrollment details, or answer questions from parents.","Preschool tour","Enrollment fee waived this month","#0369a1","childcare preschool daycare kids nursery enrollment"],
+["Tutoring center","Bright Minds Tutoring","Leo","Hi, welcome to Bright Minds Tutoring! Tell me the subject and grade level, and I'll match you with the right tutor.","Free assessment session","First tutoring session free","#0284c7","tutoring education lessons school students learning"],
+["Financial advisor","Sterling Financial Planning","Avery","Thank you for contacting Sterling Financial Planning. I can schedule a consultation or take a message for your advisor.","Financial planning consultation","Free introductory consultation","#000000","financial advisor money investing retirement planning wealth"],
+["Insurance agency","Beacon Insurance Agency","Paige","Hi, Beacon Insurance Agency here. I can start a quote, explain your coverage, or connect you with an agent.","Insurance quote","Free coverage review","#0284c7","insurance agency quotes policies coverage claims"],
+["Accounting firm","Ledger & Co. Accounting","Noah","Hello, Ledger & Co. Accounting. I can book a consultation, check on documents, or route your question to the right accountant.","Accounting consultation","Free first consultation for new clients","#075985","accounting bookkeeping taxes cpa finance payroll"],
+["E-commerce store","Northwind Online Store","Zoe","Hi, welcome to Northwind! I can help you find a product, track an order, or sort out a return.","Order support","Free shipping on orders over $50","#0369a1","ecommerce e-commerce online store shopping orders shipping returns"],
+["Retail store","Juniper Retail Co.","Emma","Hello, welcome to Juniper! Looking for something specific, or can I help you check what's in stock?","Personal shopping appointment","15% off your first purchase","#0c4a6e","retail store shop boutique clothing gifts"],
+["Wedding & events venue","The Glasshouse Events","Isabella","Congratulations, and welcome to The Glasshouse Events! I can check your date, arrange a tour, or talk through packages.","Venue tour","Complimentary tasting for booked couples","#0369a1","wedding events venue parties celebrations bookings"],
+["Nonprofit organization","Hope Alliance Foundation","David","Thank you for reaching out to the Hope Alliance Foundation. I can help with donations, volunteering, or questions about our programs.","Volunteer orientation","Monthly donor briefing for supporters","#075985","nonprofit charity donations volunteers foundation causes"],
+["Municipal services","City Services Desk","Jordan","Hello, you've reached the City Services Desk. I can help with permits, service requests, and questions about city programs.","Service request","Online requests answered within one business day","#000000","municipal government city services permits residents public"],
+["Cleaning service","Sparkle Home Cleaning","Lily","Hi, Sparkle Home Cleaning here! I can give you a quote and book your first clean in just a few questions.","Home cleaning","25% off your first deep clean","#0284c7","cleaning service house cleaning maid home"],
+["Moving company","Atlas Moving Co.","Omar","Thanks for contacting Atlas Moving Co. Tell me where you're moving from and to, and I'll start your quote.","Moving quote","Free packing supplies with local moves","#0c4a6e","moving company movers relocation packing storage"],
+["Photography studio","Golden Hour Photography","Freya","Hello, welcome to Golden Hour Photography! I can help you book a session or choose the right package.","Portrait session","Mini sessions available this season","#0369a1","photography studio photographer portraits sessions photos"]
+];
+var PRESETS=RAW.map(function(r){return{label:r[0],biz:r[1],agent:r[2],greet:r[3],service:r[4],offer:r[5],color:r[6],k:r[7]}});
+var cfg=Object.assign({},PRESETS[0]);
+var chat=$("chat");
+
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"your-business"}
+function addMsg(text,who,booked){
+  var d=document.createElement("div"); d.className="msg "+who; d.textContent=text;
+  if(booked){var b=document.createElement("span"); b.className="booked"; b.textContent=booked; d.appendChild(b);}
+  chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d;
+}
+function agentSay(text,booked){
+  var t=document.createElement("div"); t.className="msg agent typing"; t.innerHTML="<i></i><i></i><i></i>";
+  chat.appendChild(t); chat.scrollTop=chat.scrollHeight;
+  setTimeout(function(){ t.remove(); addMsg(text,"agent",booked); },650);
+}
+function toneWrap(core){
+  var tone=$("fTone").value;
+  if(tone==="brief") return core.split(". ")[0]+".";
+  return core;
+}
+function resetChat(){ chat.innerHTML=""; addMsg(cfg.greet,"agent"); }
+function syncPreview(){
+  $("pvAgent").textContent=cfg.agent+" · "+cfg.biz;
+  $("pvAvatar").textContent=(cfg.agent[0]||"A").toUpperCase();
+  document.documentElement.style.setProperty("--accent",cfg.color);
+  updateEmbed();
+}
+function readForm(){
+  cfg.biz=$("fBiz").value.trim()||cfg.biz;
+  cfg.agent=$("fAgent").value.trim()||cfg.agent;
+  cfg.greet=$("fGreet").value.trim()||cfg.greet;
+  cfg.service=$("fService").value.trim()||cfg.service;
+  cfg.offer=$("fOffer").value.trim()||cfg.offer;
+  syncPreview();
+}
+function fillForm(p){
+  $("fBiz").value=p.biz; $("fAgent").value=p.agent; $("fGreet").value=p.greet;
+  $("fService").value=p.service; $("fOffer").value=p.offer;
+}
+
+/* ---------- quick prompts + sidebar history ---------- */
+var PROMPTS=[
+ {q:"Do you have openings tomorrow?", a:function(){return toneWrap("Yes — I have openings tomorrow morning and late afternoon for "+cfg.service.toLowerCase()+". Would 10:30 AM or 4:15 PM work better? I can hold one for you right now.");}, booked:function(){return "✓ Slot held · "+cfg.service+" · tomorrow 10:30 AM — confirmation text sent";}},
+ {q:"What does it cost?", a:function(){return toneWrap("Right now we're running "+cfg.offer.toLowerCase()+". I can also send the full price list — want me to text it to you?");}},
+ {q:"I need to reschedule", a:function(){return toneWrap("No problem at all. I found your appointment and can move it — same time next week, or would another day suit you better?");}, booked:function(){return "✓ Rescheduled · reminder set for the day before";}},
+ {q:"¿Hablas español?", a:function(){return "¡Claro! Puedo ayudarte en español. ¿Quieres reservar una cita o tienes alguna pregunta sobre "+cfg.biz+"?";}}
+];
+function askPrompt(p){
+  window.scrollTo({top:0,behavior:"smooth"});
+  addMsg(p.q,"user"); agentSay(p.a(), p.booked?p.booked():null);
+}
+var quick=$("quick"), historyBox=$("sideHistory");
+PROMPTS.forEach(function(p){
+  var b=document.createElement("button"); b.type="button"; b.textContent=p.q;
+  b.addEventListener("click",function(){ askPrompt(p); });
+  quick.appendChild(b);
+  var h=document.createElement("button"); h.type="button"; h.className="side-item";
+  h.dataset.search=p.q.toLowerCase();
+  h.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
+  var s=document.createElement("span"); s.className="grow"; s.textContent=p.q; h.appendChild(s);
+  h.addEventListener("click",function(){ closeMenu(); askPrompt(p); });
+  historyBox.appendChild(h);
+});
+
+/* ---------- presets UI ---------- */
+var presetBox=$("presets");
+PRESETS.forEach(function(p,i){
+  var b=document.createElement("button"); b.type="button"; b.textContent=p.label;
+  b.dataset.search=(p.label+" "+p.biz+" "+p.service+" "+(p.k||"")).toLowerCase();
+  b.setAttribute("aria-pressed", i===0?"true":"false");
+  b.addEventListener("click",function(){
+    presetBox.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    cfg=Object.assign({},p); fillForm(p); markSwatch(p.color); syncPreview(); resetChat();
+  });
+  presetBox.appendChild(b);
+});
+function filterPresets(){
+  var q=$("presetSearch").value.trim().toLowerCase(), shown=0;
+  presetBox.querySelectorAll("button").forEach(function(b){
+    var match=!q || q.split(/\s+/).every(function(w){ return b.dataset.search.indexOf(w)>-1; });
+    b.hidden=!match; if(match) shown++;
+  });
+  $("presetCount").textContent=q ? "· showing "+shown+" of "+PRESETS.length : "· "+PRESETS.length+" types";
+  $("presetEmpty").hidden=shown>0;
+}
+$("presetSearch").addEventListener("input",filterPresets);
+filterPresets();
+
+/* swatches */
+var COLORS=["#38bdf8","#0284c7","#0369a1","#075985","#000000"];
+var swBox=$("swatches");
+function markSwatch(c){ swBox.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed", x.dataset.c===c?"true":"false")}); }
+COLORS.forEach(function(c){
+  var b=document.createElement("button"); b.type="button"; b.dataset.c=c; b.style.background=c;
+  b.setAttribute("aria-label","Brand color "+c); b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",function(){ cfg.color=c; markSwatch(c); syncPreview(); });
+  swBox.appendChild(b);
+});
+["fBiz","fAgent","fService","fOffer","fGreet"].forEach(function(id){ $(id).addEventListener("input",readForm); });
+$("fTone").addEventListener("change",function(){ agentSay(toneWrap("Got it — I'll use this tone from now on. Anything else I can help with?")); });
+$("publishBtn").addEventListener("click",function(){
+  readForm(); resetChat();
+  $("publishMsg").textContent="Published ✓ "+cfg.agent+" is live for "+cfg.biz+" with your new wording. (Demo — nothing was sent anywhere.)";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------- integrations ---------- */
+var INTEG=[
+ {cat:"Website", name:"Website widget", desc:"One-line embed for WordPress, Shopify, Wix, Squarespace, Webflow — branded chat, voice, or booking-first.", on:true},
+ {cat:"Calendar", name:"Google Calendar & Outlook", desc:"Reads real availability, prevents double-booking, syncs reschedules and cancellations.", on:true},
+ {cat:"Booking", name:"Calendly · Acuity · Square", desc:"Books into the system you already run, including deposits and waitlists.", on:false},
+ {cat:"CRM", name:"HubSpot · Salesforce · Zoho", desc:"Every lead, conversation, and booking written to your CRM with full history.", on:false},
+ {cat:"Messaging", name:"Phone, SMS & WhatsApp", desc:"Dedicated number or call forwarding, missed-call text-back, consent and opt-out handled.", on:true},
+ {cat:"Social", name:"Instagram & Facebook", desc:"DMs and comments answered in the same inbox as calls and chats.", on:false},
+ {cat:"Payments", name:"Stripe & Square", desc:"Deposits, payment links, and failed-payment follow-up without chasing anyone.", on:false},
+ {cat:"Reviews", name:"Google reviews", desc:"Happy customers get a review request at the right moment, automatically.", on:false},
+ {cat:"Open", name:"API · Webhooks · Zapier · MCP", desc:"For anything without a native connector — plus MCP tools other agents can call.", on:false}
+];
+var grid=$("integGrid");
+INTEG.forEach(function(it){
+  var card=document.createElement("article"); card.className="integ"+(it.on?" on":"");
+  card.innerHTML='<span class="cat"></span><h3></h3><p></p><div class="integ-foot"><span class="status"></span><button type="button" class="toggle"></button></div>';
+  card.querySelector(".cat").textContent=it.cat;
+  card.querySelector("h3").textContent=it.name;
+  card.querySelector("p").textContent=it.desc;
+  var st=card.querySelector(".status"), btn=card.querySelector(".toggle");
+  function paint(){ st.textContent=it.on?"Connected":"Not connected"; btn.textContent=it.on?"Disconnect":"Connect"; card.classList.toggle("on",it.on); }
+  btn.addEventListener("click",function(){ it.on=!it.on; paint(); updateEmbed(); });
+  paint(); grid.appendChild(card);
+});
+function updateEmbed(){
+  var n=INTEG.filter(function(i){return i.on}).length;
+  $("embedCount").textContent=" · "+n+" system"+(n===1?"":"s")+" connected";
+  $("embedCode").textContent='<script src="https://cdn.theories.ai/widget.js" data-business="'+slug(cfg.biz)+'" data-color="'+cfg.color+'" async><\/script>';
+}
+function copyText(text,msgEl,ok){
+  function done(){ msgEl.textContent=ok; }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy"); done();}catch(e){ msgEl.textContent="Copy failed — select the text manually."; }
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,fallback); }
+  else fallback();
+}
+$("copyEmbed").addEventListener("click",function(){ copyText($("embedCode").textContent,$("embedMsg"),"Embed code copied ✓ Paste it before </body> on your site."); });
+
+/* ---------- calculator ---------- */
+function money(v){ return "$"+Math.round(v).toLocaleString("en-US"); }
+function calc(){
+  var inq=+$("cInq").value, miss=+$("cMiss").value, val=+$("cVal").value, conv=+$("cConv").value;
+  $("oInq").textContent=inq+"/wk"; $("oMiss").textContent=miss+"%";
+  $("oVal").textContent=money(val); $("oConv").textContent=conv+"%";
+  var monthly=inq*4.33*(miss/100)*(conv/100)*val;
+  $("cResult").textContent=money(monthly);
+  $("cResultSub").textContent="estimated revenue at risk per month · about "+money(monthly*12)+" a year";
+}
+["cInq","cMiss","cVal","cConv"].forEach(function(id){ $(id).addEventListener("input",calc); });
+calc();
+
+/* ---------- demo form ---------- */
+$("demoForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var lines=[
+    "Theories AI — demo request","",
+    "Name: "+$("dName").value.trim(),
+    "Business: "+$("dBiz").value.trim(),
+    "Email: "+$("dEmail").value.trim(),
+    "Website: "+($("dSite").value.trim()||"—"),
+    "Current systems: "+$("dSystems").value,
+    "First job for the agent: "+($("dGoal").value.trim()||"—"),
+    "","Interested in: 30-day pilot"
+  ];
+  $("dSummary").value=lines.join("\n");
+  $("summaryWrap").hidden=false;
+  $("formMsg").textContent="Your summary is ready below ✓";
+  $("summaryWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+$("copySummary").addEventListener("click",function(){ copyText($("dSummary").value,$("formMsg"),"Summary copied ✓ Send it to us and we'll prepare your demo."); });
+
+/* ---------- app shell: side menu, views ---------- */
+var body=document.body;
+function isDesktop(){ return window.innerWidth>1024; }
+function viewName(){ var w=window.innerWidth; return w<=640 ? "Mobile view" : (w<=1024 ? "Pad view" : "Website view"); }
+function lockScroll(on){ body.style.overflow=on ? "hidden" : ""; }
+function syncSidebar(){
+  var hidden=isDesktop() ? body.classList.contains("sidebar-closed") : !body.classList.contains("menu-open");
+  var sb=$("sidebar");
+  if("inert" in sb) sb.inert=hidden;
+  sb.setAttribute("aria-hidden", hidden ? "true" : "false");
+}
+function openMenu(){ body.classList.add("menu-open"); $("menuBtn").setAttribute("aria-expanded","true"); lockScroll(true); syncSidebar(); }
+function closeMenu(){ body.classList.remove("menu-open"); $("menuBtn").setAttribute("aria-expanded","false"); if(!$("sheet").classList.contains("open")) lockScroll(false); syncSidebar(); }
+$("menuBtn").addEventListener("click",function(){
+  if(isDesktop()){ body.classList.remove("sidebar-closed"); syncSidebar(); }
+  else if(body.classList.contains("menu-open")){ closeMenu(); }
+  else{ openMenu(); }
+});
+$("closeSide").addEventListener("click",function(){
+  if(isDesktop()){ body.classList.add("sidebar-closed"); syncSidebar(); } else { closeMenu(); }
+});
+$("scrim").addEventListener("click",closeMenu);
+document.querySelectorAll("[data-nav]").forEach(function(a){
+  a.addEventListener("click",function(){ closeMenu(); });
+});
+function newChat(){
+  closeMenu(); resetChat();
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(window.innerWidth>640) $("composerInput").focus();
+}
+$("newChatSide").addEventListener("click",newChat);
+$("newChatTop").addEventListener("click",newChat);
+
+/* sidebar search filters nav + history */
+$("sideSearch").addEventListener("input",function(){
+  var q=this.value.trim().toLowerCase(), shown=0;
+  document.querySelectorAll("#sideNav .side-item, #sideHistory .side-item").forEach(function(el){
+    var text=(el.dataset.search||el.textContent).toLowerCase();
+    var match=!q || text.indexOf(q)>-1;
+    el.style.display=match?"":"none"; if(match) shown++;
+  });
+  document.querySelectorAll(".side-label").forEach(function(l){ l.style.display=q?"none":""; });
+  $("sideEmpty").hidden=shown>0;
+});
+
+/* active section in side menu */
+if("IntersectionObserver" in window){
+  var navIO=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(en.isIntersecting){
+        document.querySelectorAll("#sideNav .side-item").forEach(function(a){
+          a.classList.toggle("active", a.dataset.section===en.target.id);
+        });
+      }
+    });
+  },{rootMargin:"-30% 0px -55% 0px"});
+  ["platform","studio","integrations","how","calculator","pilot","blog","community","faq","contact"].forEach(function(id){
+    var el=$(id); if(el) navIO.observe(el);
+  });
+}
+
+/* Muse-style drawer gesture: drag from the left edge to pull the menu in,
+   drag it left to push it away — it follows your finger, then snaps. */
+(function(){
+  var sb=$("sidebar"), scrim=$("scrim"), drag=null, suppressUntil=0;
+  document.addEventListener("click",function(e){
+    if(Date.now()<suppressUntil){ e.preventDefault(); e.stopPropagation(); }
+  },true);
+  document.addEventListener("touchstart",function(e){
+    if(isDesktop() || $("sheet").classList.contains("open")){ drag=null; return; }
+    var t=e.changedTouches[0], open=body.classList.contains("menu-open");
+    if(!open && t.clientX>28){ drag=null; return; }
+    drag={x:t.clientX, y:t.clientY, t:Date.now(), open:open, active:false,
+          w:sb.offsetWidth||300, dx:0};
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!drag) return;
+    var t=e.changedTouches[0], dx=t.clientX-drag.x, dy=t.clientY-drag.y;
+    if(!drag.active){
+      var toward=drag.open ? dx<-14 : dx>14;
+      if(!toward || Math.abs(dx)<Math.abs(dy)*1.25) return;
+      drag.active=true;
+      body.classList.add("menu-dragging");
+      if(!drag.open){ body.classList.add("menu-open"); lockScroll(true); syncSidebar(); }
+    }
+    e.preventDefault();
+    drag.dx=dx;
+    var start=drag.open?0:-drag.w;
+    var tx=Math.max(-drag.w, Math.min(0, start+dx));
+    sb.style.transform="translateX("+tx+"px)";
+    scrim.style.opacity=String(1+tx/drag.w);
+  },{passive:false});
+  function endDrag(){
+    if(!drag) return;
+    var d=drag; drag=null;
+    if(!d.active) return;
+    body.classList.remove("menu-dragging");
+    sb.style.transform=""; scrim.style.opacity="";
+    if(Math.abs(d.dx)>20) suppressUntil=Date.now()+350;
+    var flick=Date.now()-d.t<280 && Math.abs(d.dx)>50;
+    var progress=d.open ? 1+d.dx/d.w : d.dx/d.w;
+    var stayOpen=flick ? d.dx>0 : progress>0.45;
+    if(stayOpen) openMenu(); else closeMenu();
+  }
+  document.addEventListener("touchend",endDrag,{passive:true});
+  document.addEventListener("touchcancel",endDrag,{passive:true});
+})();
+
+/* ---------- bottom sheet ---------- */
+var sheet=$("sheet"), sheetScrim=$("sheetScrim"), lastFocus=null;
+var ICONS={
+  chat:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>',
+  sliders:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>',
+  plug:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg>',
+  calc:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>',
+  flag:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>',
+  mail:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  help:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg>',
+  sun:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg>',
+  moon:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>',
+  book:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'
+};
+function openSheet(title,items){
+  lastFocus=document.activeElement;
+  $("sheetTitle").textContent=title;
+  var box=$("sheetItems"); box.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button"); b.type="button"; b.className="sheet-item";
+    b.innerHTML='<span class="ic">'+(ICONS[it.icon]||ICONS.chat)+'</span>';
+    var tx=document.createElement("span");
+    var bb=document.createElement("b"); bb.textContent=it.label; tx.appendChild(bb);
+    if(it.desc){ var sm=document.createElement("small"); sm.textContent=it.desc; tx.appendChild(sm); }
+    b.appendChild(tx);
+    b.addEventListener("click",function(){ closeSheet(); closeMenu(); it.action(); });
+    box.appendChild(b);
+  });
+  $("sheetFoot").textContent=viewName()+(window.innerWidth<=640 ? " · swipe down to close" : "");
+  sheet.hidden=false;
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    sheet.classList.add("open"); sheetScrim.classList.add("open"); lockScroll(true);
+    $("sheetClose").focus();
+  });});
+}
+function closeSheet(){
+  sheet.classList.remove("open"); sheetScrim.classList.remove("open");
+  sheet.style.transform="";
+  if(!body.classList.contains("menu-open")) lockScroll(false);
+  setTimeout(function(){ if(!sheet.classList.contains("open")) sheet.hidden=true; },340);
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$("sheetClose").addEventListener("click",closeSheet);
+sheetScrim.addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){ if(sheet.classList.contains("open")) closeSheet(); else closeMenu(); }
+});
+/* drag the sheet down by its handle to dismiss */
+(function(){
+  var startY=null, dy=0;
+  function down(e){ startY=e.clientY; dy=0; sheet.classList.add("dragging"); }
+  function move(e){
+    if(startY===null) return;
+    dy=Math.max(0,e.clientY-startY);
+    sheet.style.transform="translate(-50%,"+dy+"px)";
+  }
+  function up(){
+    if(startY===null) return;
+    sheet.classList.remove("dragging"); startY=null;
+    if(dy>90) closeSheet(); else sheet.style.transform="";
+  }
+  var grab=$("sheetGrab");
+  grab.addEventListener("pointerdown",down);
+  document.addEventListener("pointermove",move);
+  document.addEventListener("pointerup",up);
+  document.addEventListener("pointercancel",up);
+})();
+
+function exploreItems(){
+  return [
+    {icon:"chat", label:"Live agent demo", desc:"Chat with "+cfg.agent+" from "+cfg.biz, action:function(){ window.scrollTo({top:0,behavior:"smooth"}); }},
+    {icon:"sliders", label:"Admin studio", desc:"35 business types — change the words, not the system", action:function(){ goTo("studio"); }},
+    {icon:"plug", label:"Integration center", desc:"Website, booking, calendar, CRM, phone, payments", action:function(){ goTo("integrations"); }},
+    {icon:"calc", label:"Missed-inquiry calculator", desc:"What slow replies may be costing you", action:function(){ goTo("calculator"); }},
+    {icon:"flag", label:"30-day pilot", desc:"Prove it on your real inquiries first", action:function(){ goTo("pilot"); }},
+    {icon:"book", label:"Blog", desc:"Playbooks for a front desk that never sleeps", action:function(){ goTo("blog"); }},
+    {icon:"chat", label:"Community", desc:"Owners helping owners, in the open", action:function(){ goTo("community"); }},
+    {icon:"mail", label:"Book a demo", desc:"Prepared around your services and wording", action:function(){ goTo("contact"); }}
+  ];
+}
+$("modelBtn").addEventListener("click",function(){ openSheet("Theories AI",exploreItems()); });
+$("plusBtn").addEventListener("click",function(){
+  openSheet("Add to this chat",[
+    {icon:"sliders", label:"Configure a business", desc:"Pick from 35 business types and edit the agent", action:function(){ goTo("studio"); }},
+    {icon:"plug", label:"Connect a system", desc:"Booking, calendar, CRM, payments and more", action:function(){ goTo("integrations"); }},
+    {icon:"book", label:"How it works", desc:"Configure, connect, test, measure", action:function(){ goTo("how"); }},
+    {icon:"help", label:"Questions", desc:"Websites, Spanish, MCP and more", action:function(){ goTo("faq"); }}
+  ]);
+});
+function workspaceSheet(){
+  var dark=document.documentElement.dataset.theme==="dark";
+  openSheet("Theories AI workspace",[
+    {icon:dark?"sun":"moon", label:dark?"Switch to day theme":"Switch to night theme",
+     desc:dark?"Clean white, black text, sky-blue accents":"Black, white text, sky-blue accents",
+     action:function(){ $("themeToggleTop").click(); }},
+    {icon:"flag", label:"30-day pilot", desc:"Start with proof before any long-term plan", action:function(){ goTo("pilot"); }},
+    {icon:"help", label:"FAQ", desc:"Answers before you ask", action:function(){ goTo("faq"); }},
+    {icon:"mail", label:"Book a demo", desc:"Tell us about your business", action:function(){ goTo("contact"); }}
+  ]);
+}
+$("profileBtn").addEventListener("click",workspaceSheet);
+$("settingsBtn").addEventListener("click",workspaceSheet);
+
+/* ---------- composer ---------- */
+var composerInput=$("composerInput"), sendBtn=$("sendBtn");
+composerInput.addEventListener("input",function(){
+  sendBtn.classList.toggle("ready", composerInput.value.trim().length>0);
+});
+function replyFor(text){
+  var t=text.toLowerCase();
+  if(/español|espanol|spanish/.test(t)) return {a:PROMPTS[3].a()};
+  if(/reschedul|move my|change my/.test(t)) return {a:PROMPTS[2].a(), booked:PROMPTS[2].booked()};
+  if(/cost|price|much|offer|deal/.test(t)) return {a:PROMPTS[1].a()};
+  if(/book|opening|appointment|available|tomorrow|schedule|reserve/.test(t)) return {a:PROMPTS[0].a(), booked:PROMPTS[0].booked()};
+  if(/^(hi|hello|hey)\b/.test(t)) return {a:toneWrap("Hello! I'm "+cfg.agent+" from "+cfg.biz+". I can help you book "+cfg.service.toLowerCase()+", answer questions, or pass a message to the team. What do you need?")};
+  return {a:toneWrap("Thanks — I've noted that for the "+cfg.biz+" team. I can also book "+cfg.service.toLowerCase()+" for you right now, or answer questions about pricing. Which would help most?")};
+}
+$("composer").addEventListener("submit",function(e){
+  e.preventDefault();
+  var text=composerInput.value.trim();
+  if(!text) return;
+  composerInput.value=""; sendBtn.classList.remove("ready");
+  window.scrollTo({top:0,behavior:"smooth"});
+  addMsg(text,"user");
+  var r=replyFor(text);
+  agentSay(r.a, r.booked||null);
+});
+
+/* ---------- view label + resize cleanup ---------- */
+function onResize(){
+  $("viewLabel").textContent=viewName(); syncSidebar();
+  if(isDesktop() && body.classList.contains("menu-open")) closeMenu();
+}
+window.addEventListener("resize",onResize);
+onResize();
+
+/* ---------- reveal ---------- */
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target);} }); },{threshold:.1});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+}else{
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+}
+
+/* init */
+fillForm(cfg); markSwatch(cfg.color); syncPreview(); resetChat();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(t){var d=document.createElement("div"); d.textContent=t; return d.innerHTML;}
+
+/* ================= Day / night theme ================= */
+function syncTheme(){
+  var dark=document.documentElement.dataset.theme==="dark";
+  ["themeToggleTop","themeToggleSide"].forEach(function(id){
+    var b=$(id); if(!b) return;
+    b.setAttribute("aria-pressed", dark?"true":"false");
+    b.setAttribute("aria-label", dark?"Switch to day theme":"Switch to night theme");
+  });
+}
+function toggleTheme(){
+  var dark=document.documentElement.dataset.theme!=="dark";
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  document.documentElement.style.colorScheme=dark?"dark":"light";
+  syncTheme();
+}
+$("themeToggleTop").addEventListener("click",toggleTheme);
+$("themeToggleSide").addEventListener("click",toggleTheme);
+syncTheme();
+
+/* ================= Blog ================= */
+var POSTS=[
+ {cat:"Playbooks", cover:"24/7", date:"Dec 18, 2026", mins:5, author:"Theories AI team",
+  title:"The after-hours inquiry is the one you were meant to win",
+  excerpt:"Most missed inquiries do not happen at noon. They happen at 9:40 p.m., on Sunday, and while your team is with another customer. Here is what answering those moments is actually worth.",
+  body:[
+   "Ask any owner when business slips away and they will point to the busy hours. The transcripts tell a different story. Inquiries arrive while the team is serving someone else, after closing, and on the weekend — exactly when nobody is there to answer. The customer does not wait until Monday. They message the next business on the list, and whoever replies first usually wins.",
+   "That is why the fastest reply beats the best reply. A warm, accurate answer in ten seconds — with real availability and a held slot — outperforms a perfect email sent the next morning. Speed is not a nice-to-have at the front desk. It is the product.",
+   {quote:"Whoever answers first usually wins. Speed is not a nice-to-have — it is the product."},
+   "The practical move is to start where the leak is biggest: after-hours and missed-call coverage. Let the agent answer nights and weekends first, review every transcript over coffee, and expand to full-time answering once you trust the wording. You keep control of every word from the admin panel, and the pilot measures recovered inquiries against your real numbers.",
+   "Your customers are already messaging at midnight. The only question is who answers."
+  ]},
+ {cat:"Product", cover:"1 line", date:"Dec 11, 2026", mins:4, author:"Theories AI team",
+  title:"Change the words, not the whole system",
+  excerpt:"New offer? New hours? New service? If updating your AI means calling a developer, the platform is built wrong. Configuration should take minutes, not a rebuild.",
+  body:[
+   "Every business changes constantly: a seasonal offer, new hours, a service that gets renamed, a policy that gets tightened. If each change means editing code, redeploying, and retesting, the agent quietly goes stale — and stale answers are how trust dies.",
+   "Theories AI is built the other way around. The engine stays fixed; everything a customer hears lives in the admin panel. Greetings, services, offers, rules, and workflows are configuration, not code. Edit, test in preview, publish a new version, and roll back in one tap if you do not like it.",
+   {quote:"The engine stays fixed. Everything a customer hears is configuration."},
+   "That is also what makes the platform open. Clone a proven setup for a new location, adjust the words, connect the same systems, and publish. One platform, many businesses — without rebuilding anything, ever."
+  ]},
+ {cat:"Integrations", cover:"MCP", date:"Dec 4, 2026", mins:6, author:"Theories AI team",
+  title:"MCP, explained like a front desk",
+  excerpt:"The Model Context Protocol is a standard plug between AI agents and your tools. You never have to think about it — but it is why new systems connect in days.",
+  body:[
+   "Think of your booking system, calendar, CRM, and payment provider as appliances, and your AI agent as the person who needs to use them. For years, every connection was custom wiring. MCP — the Model Context Protocol — is the standard outlet: one plug shape that tools and agents both understand.",
+   "In practice, the agent does not wander around your systems. It calls approved tools with clear names: check_availability, create_booking, create_lead, escalate_to_human. Each tool has permissions, approval rules, and an audit log. You can switch any tool off per client, instantly.",
+   {quote:"The agent never wanders your systems. It calls approved tools, and every call is logged."},
+   "For owners, the payoff is simple: integrations stop being projects. A connector built for one business becomes reusable for the next, and later, other authorized agents can plug into Theories AI tools the same way. Open by design, closed to abuse."
+  ]},
+ {cat:"Playbooks", cover:"EN · ES", date:"Nov 26, 2026", mins:4, author:"Theories AI team",
+  title:"Answer in the language they wrote in",
+  excerpt:"A customer who messages in Spanish and gets an English reply hears one thing: this business is not for me. Bilingual answering is not a feature. It is hospitality.",
+  body:[
+   "Language is the first signal of belonging. When someone writes in Spanish and the reply comes back in English — or worse, in stiff machine translation — the conversation is already cooling. They may still book, but they will not feel at home, and feeling at home is what brings people back.",
+   "Theories AI detects the customer's language and replies in kind, across calls, texts, chats, and DMs. Behind the scenes, English and Spanish wording live side by side in the admin panel, so your offers, policies, and tone stay consistent in both — approved by you, not improvised by a model.",
+   {quote:"Bilingual answering is not a feature. It is hospitality."},
+   "If a meaningful share of your neighborhood speaks Spanish at home, bilingual answering is not an upgrade. It is the front door."
+  ]},
+ {cat:"Trust & safety", cover:"Human", date:"Nov 19, 2026", mins:5, author:"Theories AI team",
+  title:"Where the agent stops and the human starts",
+  excerpt:"Refunds, complaints, emergencies, and anything sensitive belong to a person. A good agent knows its limits — and hands off with a summary, not a shrug.",
+  body:[
+   "The fastest way to lose trust in AI is an agent that improvises: inventing a price, promising a refund, or arguing with an unhappy customer. None of that is a model problem. It is a boundaries problem, and boundaries can be designed.",
+   "In Theories AI, the lines are explicit. The agent never invents availability, prices, or policies. Refunds and unusual promises wait for human approval. Complaints and emergencies escalate immediately, with a summary and the full transcript, so your team walks in already knowing the story.",
+   {quote:"A good agent knows its limits — and hands off with a summary, not a shrug."},
+   "Safety rules like recording disclosure, texting opt-outs, and AI honesty sit at the platform level, where no admin edit can switch them off. Open to configure, closed to abuse — that is the whole design."
+  ]},
+ {cat:"Product", cover:"30 days", date:"Nov 12, 2026", mins:3, author:"Theories AI team",
+  title:"Why we start with a 30-day pilot, not a contract",
+  excerpt:"You should not have to believe our pitch. Run the agent on your real inquiries for 30 days, measure what it recovers, and decide with your own numbers.",
+  body:[
+   "AI demos are easy to make impressive and hard to trust. So we skip the leap of faith. A pilot puts the agent on your real channels — website, SMS, after-hours answering — with success metrics agreed before launch: response time, bookings captured, follow-ups sent.",
+   "Every week you get a plain report and every transcript. If the agent says something you would not say, we fix the wording in the admin panel together. If the numbers do not justify continuing, you stop. No long-term plan, no sunk-cost pressure.",
+   {quote:"Decide with your own numbers, not our pitch."},
+   "Proof first is slower for us and better for you. That trade is the business."
+  ]}
+];
+var blogFilter="All";
+var cats=["All"]; POSTS.forEach(function(p){ if(cats.indexOf(p.cat)<0) cats.push(p.cat); });
+var bf=$("blogFilters");
+cats.forEach(function(c){
+  var b=document.createElement("button"); b.type="button"; b.textContent=c;
+  b.setAttribute("aria-pressed", c==="All"?"true":"false");
+  b.addEventListener("click",function(){
+    blogFilter=c;
+    bf.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed", x===b?"true":"false")});
+    renderBlog();
+  });
+  bf.appendChild(b);
+});
+function meta(p){ return p.cat+" · "+p.date+" · "+p.mins+" min read"; }
+function renderBlog(){
+  var feat=POSTS[0], showFeat=(blogFilter==="All"||blogFilter===feat.cat);
+  $("blogFeatured").innerHTML=showFeat?
+    '<button type="button" class="blog-featured" data-post="0">'+
+    '<span class="cover"><b>'+esc(feat.cover)+'</b></span>'+
+    '<span class="body"><span class="blog-meta">Featured · '+esc(meta(feat))+'</span>'+
+    '<h3>'+esc(feat.title)+'</h3><p>'+esc(feat.excerpt)+'</p>'+
+    '<span class="read-link">Read the story &rsaquo;</span></span></button>':"";
+  var html="", shown=showFeat?1:0;
+  POSTS.slice(1).forEach(function(p,i){
+    if(blogFilter!=="All"&&blogFilter!==p.cat) return;
+    shown++;
+    html+='<button type="button" class="post" data-post="'+(i+1)+'">'+
+      '<span class="cover c'+((i%6)+1)+'"><b>'+esc(p.cover)+'</b></span>'+
+      '<span class="body"><span class="blog-meta">'+esc(meta(p))+'</span>'+
+      '<h3>'+esc(p.title)+'</h3><p>'+esc(p.excerpt)+'</p>'+
+      '<span class="read-link">Read &rsaquo;</span></span></button>';
+  });
+  $("blogGrid").innerHTML=html;
+  $("blogEmpty").hidden=shown>0;
+  document.querySelectorAll("[data-post]").forEach(function(el){
+    el.addEventListener("click",function(){ openReader(POSTS[+el.dataset.post]); });
+  });
+}
+var lastFocus=null;
+function openReader(p){
+  lastFocus=document.activeElement;
+  $("readerMeta").textContent=meta(p)+" · "+p.author;
+  $("readerTitle").textContent=p.title;
+  $("readerStandfirst").textContent=p.excerpt;
+  $("readerBody").innerHTML=p.body.map(function(block){
+    return typeof block==="string" ? "<p>"+esc(block)+"</p>"
+      : "<blockquote>"+esc(block.quote)+"</blockquote>";
+  }).join("");
+  $("readerScrim").hidden=false;
+  document.body.style.overflow="hidden";
+  document.querySelector(".reader").scrollTop=0;
+  $("readerClose").focus();
+}
+function closeReader(){
+  $("readerScrim").hidden=true;
+  document.body.style.overflow="";
+  if(lastFocus&&lastFocus.focus) lastFocus.focus();
+}
+$("readerClose").addEventListener("click",closeReader);
+$("readerScrim").addEventListener("click",function(e){ if(e.target===this) closeReader(); });
+$("readerDemo").addEventListener("click",closeReader);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!$("readerScrim").hidden) closeReader();
+});
+renderBlog();
+
+/* ================= Community ================= */
+var THREADS=[
+ {id:1, name:"Maria G.", role:"Salon owner", cat:"Getting started", time:"2h ago", likes:24,
+  title:"We turned on after-hours answering first. Bookings jumped in week one.",
+  body:"I was nervous about letting an agent talk to clients, so we started nights and weekends only. I read every transcript with my morning coffee. By Friday it had booked six appointments I would have found as voicemails on Monday. Full-time is next.",
+  replies:[
+   {name:"Theories AI team", team:true, time:"1h ago", body:"This is exactly the rollout we recommend — after-hours first, transcripts reviewed daily, then expand. Glad week one delivered, Maria."},
+   {name:"Devon R.", role:"Gym owner", time:"48m ago", body:"Same here. The transcript review sold me. I tweaked two phrases in the admin panel and it sounded like my front desk by day three."}
+  ]},
+ {id:2, name:"James T.", role:"Hotel manager", cat:"Integrations", time:"5h ago", likes:17,
+  title:"Connected our booking system and calendar — what should I test before going live?",
+  body:"Widget is on the site, calendar and booking system are connected, and the test booking worked. Before I flip it live for guests, what edge cases should I throw at it? Double-booking is my nightmare scenario.",
+  replies:[
+   {name:"Theories AI team", team:true, time:"4h ago", body:"Test three things: two guests chasing the last room at once (the hold prevents double-booking), a reschedule across a sold-out night, and a cancellation inside your policy window. All three should escalate or confirm cleanly — tell us if any do not."},
+   {name:"Priya S.", role:"Clinic manager", time:"3h ago", body:"Add a fourth: ask it something it should not know, like a price you never published. Ours said it would check with the team instead of inventing a number. That is when I trusted it."}
+  ]},
+ {id:3, name:"Lucia M.", role:"Restaurant owner", cat:"Spanish & languages", time:"Yesterday", likes:31,
+  title:"Half our reservations now start in Spanish. The agent just handles it.",
+  body:"Our neighborhood is bilingual and our old setup was not. Now a guest writes in Spanish, gets answered in Spanish, books, and gets the reminder in Spanish. I approved both versions of every message side by side in the panel. It feels like hospitality, not automation.",
+  replies:[
+   {name:"Carlos V.", role:"Auto shop owner", time:"Yesterday", body:"The side-by-side wording editor is the part I show other owners. My offers read the same in both languages because I wrote them that way."}
+  ]},
+ {id:4, name:"Sarah K.", role:"Property manager", cat:"Workflows", time:"Yesterday", likes:12,
+  title:"Missed-call text-back workflow that recovered 14 leads this month",
+  body:"Sharing our setup: missed call triggers a text within a minute, the agent qualifies and books a viewing, and anything about an existing lease routes straight to my team with a summary. Fourteen recovered leads in the first month, zero extra staff time.",
+  replies:[
+   {name:"Theories AI team", team:true, time:"20h ago", body:"Beautiful setup, Sarah. The lease-question escalation rule is the detail most people miss — existing tenants should never get the sales flow."},
+   {name:"Tom H.", role:"Moving company owner", time:"18h ago", body:"Copying this for quote requests. How long did the workflow take to build?"},
+   {name:"Sarah K.", role:"Property manager", time:"17h ago", body:"About twenty minutes, mostly writing the qualification questions. The trigger and delay were two dropdowns."}
+  ]},
+ {id:5, name:"Andre B.", role:"Retail owner", cat:"Trust & safety", time:"2 days ago", likes:19,
+  title:"A customer demanded a refund from the agent. Here is what happened.",
+  body:"I watched the transcript expecting a mess. The agent stayed polite, did not promise anything, captured the order details, and escalated to me with a summary. I approved a partial refund from my phone. That is the boundary working exactly as promised.",
+  replies:[
+   {name:"Nina P.", role:"E-commerce owner", time:"2 days ago", body:"The approval step is why I signed up. Anything involving money waits for a human — as it should."}
+  ]},
+ {id:6, name:"Grace L.", role:"Care home director", cat:"Getting started", time:"3 days ago", likes:9,
+  title:"Families call at midnight with hard questions. Can the agent be gentle enough?",
+  body:"Our inquiries are emotional — a daughter researching care for her father at midnight. I need warmth and zero pressure, and anything urgent must reach a person fast. How are others handling sensitive conversations?",
+  replies:[
+   {name:"Theories AI team", team:true, time:"3 days ago", body:"Set the tone to warm, write the greeting in your own words, and mark urgent or distressed conversations for immediate human escalation with a summary. We will happily draft that setup with you on a demo call, Grace."},
+   {name:"Maria G.", role:"Salon owner", time:"2 days ago", body:"Different world, same lesson: the wording is yours. If it does not sound like your team on their best day, edit it until it does — it takes minutes."}
+  ]}
+];
+var commFilter="All", commQuery="", expanded={}, liked={};
+var commCats=["All","Getting started","Integrations","Workflows","Spanish & languages","Trust & safety"];
+var cf=$("commFilters");
+commCats.forEach(function(c){
+  var b=document.createElement("button"); b.type="button"; b.textContent=c;
+  b.setAttribute("aria-pressed", c==="All"?"true":"false");
+  b.addEventListener("click",function(){
+    commFilter=c;
+    cf.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed", x===b?"true":"false")});
+    renderThreads();
+  });
+  cf.appendChild(b);
+});
+$("threadSearch").addEventListener("input",function(){
+  commQuery=this.value.trim().toLowerCase(); renderThreads();
+});
+function initials(name){
+  return name.split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();
+}
+function personLine(r){
+  return "<b>"+esc(r.name)+"</b>"+(r.team?'<span class="team-badge">Theories AI</span>':"")+
+    "<small>"+esc(r.role?r.role+" · ":"")+esc(r.time)+"</small>";
+}
+function renderThreads(){
+  var list=THREADS.filter(function(t){
+    if(commFilter!=="All"&&t.cat!==commFilter) return false;
+    if(!commQuery) return true;
+    var hay=(t.title+" "+t.body+" "+t.name+" "+t.cat).toLowerCase();
+    return commQuery.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;});
+  });
+  $("commEmpty").hidden=list.length>0;
+  $("threadList").innerHTML=list.map(function(t){
+    var open=!!expanded[t.id];
+    var replies=open?'<div class="replies">'+t.replies.map(function(r){
+      return '<div class="reply"><span class="avatar">'+esc(initials(r.name))+'</span>'+
+        '<span>'+personLine(r)+'<p>'+esc(r.body)+'</p></span></div>';
+    }).join("")+
+    '<form class="reply-form" data-reply="'+t.id+'">'+
+      '<input required placeholder="Join the conversation…" aria-label="Reply to '+esc(t.title)+'">'+
+      '<button type="submit">Reply</button></form>'+
+    '<p class="comm-note">Replies stay on this page for this visit.</p></div>':"";
+    return '<article class="cthread" data-thread="'+t.id+'">'+
+      '<div class="cthread-head"><span class="avatar">'+esc(initials(t.name))+'</span>'+
+      '<span>'+personLine(t)+'</span><span class="cat-chip">'+esc(t.cat)+'</span></div>'+
+      '<h3>'+esc(t.title)+'</h3><p>'+esc(t.body)+'</p>'+
+      '<div class="cthread-actions">'+
+        '<button type="button" data-like="'+t.id+'" aria-pressed="'+(!!liked[t.id])+'" aria-label="Like this thread">'+
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="'+(liked[t.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg>'+
+          t.likes+'</button>'+
+        '<button type="button" data-toggle="'+t.id+'" data-count="'+t.replies.length+'" aria-expanded="'+open+'">'+
+          (open?"Hide replies":"Read "+t.replies.length+" repl"+(t.replies.length===1?"y":"ies"))+'</button>'+
+      '</div>'+replies+'</article>';
+  }).join("");
+  document.querySelectorAll("[data-toggle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=+b.dataset.toggle; expanded[id]=!expanded[id]; renderThreads();
+    });
+  });
+  document.querySelectorAll("[data-like]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=+b.dataset.like;
+      var t=THREADS.filter(function(x){return x.id===id;})[0];
+      liked[id]=!liked[id]; t.likes+=liked[id]?1:-1;
+      b.setAttribute("aria-pressed", liked[id]?"true":"false");
+      b.lastChild.textContent=t.likes;
+      var heart=b.querySelector("svg");
+      if(heart) heart.setAttribute("fill", liked[id]?"currentColor":"none");
+    });
+  });
+  document.querySelectorAll("[data-reply]").forEach(function(f){
+    f.addEventListener("submit",function(e){
+      e.preventDefault();
+      var input=f.querySelector("input"), text=input.value.trim();
+      if(!text) return;
+      var id=+f.dataset.reply;
+      var t=THREADS.filter(function(x){return x.id===id;})[0];
+      var mine={name:"You", role:"Community member", time:"Just now", body:text};
+      t.replies.push(mine);
+      var row=document.createElement("div"); row.className="reply";
+      row.innerHTML='<span class="avatar">'+esc(initials(mine.name))+'</span>'+
+        '<span>'+personLine(mine)+'<p>'+esc(mine.body)+'</p></span>';
+      f.parentNode.insertBefore(row,f);
+      input.value="";
+      var article=f.closest(".cthread");
+      var toggle=article?article.querySelector("[data-toggle]"):null;
+      if(toggle) toggle.dataset.count=t.replies.length;
+      row.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  });
+}
+$("newThreadBtn").addEventListener("click",function(){
+  var form=$("newThreadForm"), open=form.hidden;
+  form.hidden=!open;
+  this.setAttribute("aria-expanded", open?"true":"false");
+  this.textContent=open?"Close":"Start a thread";
+  if(open) $("ntName").focus();
+});
+$("newThreadForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("ntName").value.trim(), title=$("ntTitle").value.trim(), body=$("ntBody").value.trim();
+  if(!name||!title||!body) return;
+  var id=Date.now();
+  THREADS.unshift({id:id, name:name, role:"Community member", cat:$("ntCat").value,
+    time:"Just now", likes:0, title:title, body:body, replies:[]});
+  expanded[id]=true; commFilter="All"; commQuery=""; $("threadSearch").value="";
+  cf.querySelectorAll("button").forEach(function(x,i){x.setAttribute("aria-pressed", i===0?"true":"false")});
+  this.reset(); this.hidden=true;
+  $("newThreadBtn").textContent="Start a thread";
+  $("newThreadBtn").setAttribute("aria-expanded","false");
+  renderThreads();
+  $("threadList").scrollIntoView({behavior:"smooth",block:"start"});
+});
+renderThreads();
+})();
+</script>
+</body>
+</html>
