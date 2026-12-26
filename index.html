@@ -1016,6 +1016,139 @@ html[data-theme="dark"] .switch::after{transform:translateX(20px)}
 html{scroll-padding-bottom:140px}
 .cthread,.reply-form,.new-thread,.post,.blog-featured{scroll-margin-bottom:140px}
 
+/* ============ Side menu: strictly black & white (day + night) ============ */
+/* Day: white menu, black text, grey hovers. No blue anywhere in the menu. */
+.sidebar{background:linear-gradient(180deg,#ffffff 0%,#f7f7f7 100%); color:#000000;
+  border-color:#e5e5e5;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.10),inset 0 1px 0 #ffffff}
+.sidebar .brand{color:#000000}
+.sidebar .brand:hover{background:#f0f0f0}
+.sidebar .brand .dot{background:#000000; color:#ffffff; box-shadow:none}
+.sidebar .icon-btn{color:#404040; background:#f5f5f5; border:1px solid #e5e5e5}
+.sidebar .icon-btn:hover{background:#e5e5e5; color:#000000}
+.sidebar .muse-menu-sub{color:#737373}
+.sidebar .new-chat{background:#000000; color:#ffffff;
+  box-shadow:0 12px 24px -12px rgba(0,0,0,.55)}
+.sidebar .new-chat:hover{background:#262626; filter:none;
+  box-shadow:0 12px 24px -12px rgba(0,0,0,.55)}
+.sidebar .side-search{background:#f5f5f5; border:1px solid #e5e5e5; color:#525252; box-shadow:none}
+.sidebar .side-search:focus-within{background:#ffffff; border-color:#000000;
+  box-shadow:0 0 0 3px rgba(0,0,0,.12)}
+.sidebar .side-search input{color:#000000}
+.sidebar .side-search input::placeholder{color:#737373}
+.sidebar .side-label{color:#737373}
+.sidebar .side-item{color:#000000}
+.sidebar .side-item svg{color:#404040}
+.sidebar .side-item:hover{background:#f0f0f0; color:#000000}
+.sidebar .side-item:hover svg{color:#000000}
+.sidebar .side-item:active{background:#e5e5e5}
+.sidebar .side-item.active{background:#000000; color:#ffffff; box-shadow:none}
+.sidebar .side-item.active svg{color:#ffffff}
+.sidebar .side-empty{color:#737373}
+.sidebar .side-scroll{scrollbar-color:#d4d4d4 transparent}
+.sidebar .side-foot{border-top-color:#e5e5e5}
+.sidebar .profile{background:#f5f5f5; border:1px solid #e5e5e5; color:#000000; box-shadow:none}
+.sidebar .profile:hover{background:#ebebeb}
+.sidebar .profile small{color:#737373}
+.sidebar .profile>svg{color:#737373}
+.sidebar .profile .avatar{background:#000000; color:#ffffff; box-shadow:none}
+.sidebar .side-settings{background:#f5f5f5; border:1px solid #e5e5e5; color:#000000; box-shadow:none}
+.sidebar .side-settings:active{background:#e5e5e5}
+.sidebar .theme-row{background:#f5f5f5; border:1px solid #e5e5e5; color:#000000}
+.sidebar .theme-row:hover{background:#ebebeb}
+.sidebar .theme-row svg{color:#000000}
+.sidebar .switch{background:#d4d4d4; border-color:#d4d4d4}
+.sidebar .switch::after{background:#ffffff; box-shadow:0 2px 8px rgba(0,0,0,.30)}
+.sidebar .drawer-handle{background:#d4d4d4}
+.sidebar :focus-visible{outline-color:#000000}
+/* Night: black menu, white text, grey hovers. */
+html[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#111111 0%,#000000 100%);
+  color:#ffffff; border-color:#262626;
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dark"] .sidebar .brand{color:#ffffff}
+html[data-theme="dark"] .sidebar .brand:hover{background:#1a1a1a}
+html[data-theme="dark"] .sidebar .brand .dot{background:#ffffff; color:#000000; box-shadow:none}
+html[data-theme="dark"] .sidebar .icon-btn{color:#d4d4d4; background:#171717; border-color:#262626}
+html[data-theme="dark"] .sidebar .icon-btn:hover{background:#262626; color:#ffffff}
+html[data-theme="dark"] .sidebar .muse-menu-sub{color:#a3a3a3}
+html[data-theme="dark"] .sidebar .new-chat{background:#ffffff; color:#000000;
+  box-shadow:0 12px 26px -12px rgba(255,255,255,.35)}
+html[data-theme="dark"] .sidebar .new-chat:hover{background:#e5e5e5;
+  box-shadow:0 12px 26px -12px rgba(255,255,255,.35)}
+html[data-theme="dark"] .sidebar .side-search{background:#171717; border-color:#262626;
+  color:#a3a3a3; box-shadow:none}
+html[data-theme="dark"] .sidebar .side-search:focus-within{background:#000000; border-color:#ffffff;
+  box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+html[data-theme="dark"] .sidebar .side-search input{color:#ffffff}
+html[data-theme="dark"] .sidebar .side-search input::placeholder{color:#737373}
+html[data-theme="dark"] .sidebar .side-label{color:#a3a3a3}
+html[data-theme="dark"] .sidebar .side-item{color:#ffffff}
+html[data-theme="dark"] .sidebar .side-item svg{color:#d4d4d4}
+html[data-theme="dark"] .sidebar .side-item:hover{background:#1a1a1a; color:#ffffff}
+html[data-theme="dark"] .sidebar .side-item:hover svg{color:#ffffff}
+html[data-theme="dark"] .sidebar .side-item:active{background:#262626}
+html[data-theme="dark"] .sidebar .side-item.active{background:#ffffff; color:#000000; box-shadow:none}
+html[data-theme="dark"] .sidebar .side-item.active svg{color:#000000}
+html[data-theme="dark"] .sidebar .side-empty{color:#a3a3a3}
+html[data-theme="dark"] .sidebar .side-scroll{scrollbar-color:#404040 transparent}
+html[data-theme="dark"] .sidebar .side-foot{border-top-color:#262626}
+html[data-theme="dark"] .sidebar .profile{background:#171717; border-color:#262626;
+  color:#ffffff; box-shadow:none}
+html[data-theme="dark"] .sidebar .profile:hover{background:#1f1f1f}
+html[data-theme="dark"] .sidebar .profile small{color:#a3a3a3}
+html[data-theme="dark"] .sidebar .profile>svg{color:#a3a3a3}
+html[data-theme="dark"] .sidebar .profile .avatar{background:#ffffff; color:#000000; box-shadow:none}
+html[data-theme="dark"] .sidebar .side-settings{background:#171717; border-color:#262626;
+  color:#ffffff; box-shadow:none}
+html[data-theme="dark"] .sidebar .side-settings:active{background:#262626}
+html[data-theme="dark"] .sidebar .theme-row{background:#171717; border-color:#262626; color:#ffffff}
+html[data-theme="dark"] .sidebar .theme-row:hover{background:#1f1f1f}
+html[data-theme="dark"] .sidebar .theme-row svg{color:#ffffff}
+html[data-theme="dark"] .sidebar .switch{background:#ffffff; border-color:#ffffff}
+html[data-theme="dark"] .sidebar .switch::after{background:#000000; box-shadow:none}
+html[data-theme="dark"] .sidebar .drawer-handle{background:#404040}
+html[data-theme="dark"] .sidebar :focus-visible{outline-color:#ffffff}
+@media (max-width:640px){
+  .sidebar .side-item svg{background:#f5f5f5; border-color:#e5e5e5; color:#000000}
+  .sidebar .side-item:hover svg{background:#ebebeb; color:#000000}
+  .sidebar .side-item.active svg{background:#ffffff; border-color:#ffffff; color:#000000;
+    box-shadow:none}
+  html[data-theme="dark"] .sidebar .side-item svg{background:#171717; border-color:#262626; color:#ffffff}
+  html[data-theme="dark"] .sidebar .side-item:hover svg{background:#262626; color:#ffffff}
+  html[data-theme="dark"] .sidebar .side-item.active svg{background:#000000; border-color:#000000;
+    color:#ffffff; box-shadow:none}
+}
+
+/* ============ Blog, Community & FAQ: their own pages ============ */
+#blog,#community,#faq{display:none}
+body[data-route="blog"] main>*:not(#blog),
+body[data-route="community"] main>*:not(#community),
+body[data-route="faq"] main>*:not(#faq){display:none}
+body[data-route="blog"] #blog,
+body[data-route="community"] #community,
+body[data-route="faq"] #faq{display:block}
+#blog,#community,#faq{padding-top:52px}
+.page-back{display:inline-flex; align-items:center; gap:6px; min-height:44px;
+  font-weight:600; font-size:.98rem; color:var(--muted); text-decoration:none; margin-bottom:10px}
+.page-back:hover{color:var(--ink)}
+.faq-wrap{max-width:780px; margin:0 auto}
+.contact-wrap{max-width:840px; margin:0 auto}
+.faq-cta{margin-top:30px; text-align:center; background:var(--tile);
+  border-radius:28px; padding:36px 28px}
+.faq-cta h3{font-size:1.5rem; font-weight:700; letter-spacing:-.02em; margin-bottom:8px}
+.faq-cta p{color:var(--muted); max-width:32rem; margin:0 auto 22px}
+.faq-cta .actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center}
+@media (max-width:640px){
+  #blog,#community,#faq{padding-top:36px}
+  .faq-cta .actions .btn{width:100%}
+}
+/* keep every menu row, FAQ included, in view on shorter screens */
+@media (min-width:641px){
+  .sidebar .side-item{min-height:42px; padding-top:7px; padding-bottom:7px}
+  .sidebar .side-label{padding-top:12px}
+  .sidebar .new-chat{margin:10px 0 8px}
+}
+
 </style>
 </head>
 <body>
@@ -1047,16 +1180,18 @@ html{scroll-padding-bottom:140px}
   <nav class="side-scroll" id="sideScroll" aria-label="Sections">
     <p class="side-label">Explore</p>
     <div id="sideNav">
+      <a class="side-item" href="#top" data-nav data-section="home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg><span class="grow">Home</span></a>
       <a class="side-item" href="#platform" data-nav data-section="platform"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg><span class="grow">What the agent does</span></a>
       <a class="side-item" href="#studio" data-nav data-section="studio"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span class="grow">Admin studio · live demo</span></a>
       <a class="side-item" href="#integrations" data-nav data-section="integrations"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg><span class="grow">Integration center</span></a>
       <a class="side-item" href="#how" data-nav data-section="how"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="grow">How it works</span></a>
       <a class="side-item" href="#calculator" data-nav data-section="calculator"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg><span class="grow">Missed-inquiry calculator</span></a>
       <a class="side-item" href="#pilot" data-nav data-section="pilot"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg><span class="grow">30-day pilot</span></a>
+      <a class="side-item" href="#contact" data-nav data-section="contact"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="grow">Book a demo</span></a>
+      <p class="side-label">Pages</p>
       <a class="side-item" href="#blog" data-nav data-section="blog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="grow">Blog</span></a>
       <a class="side-item" href="#community" data-nav data-section="community"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg><span class="grow">Community</span></a>
       <a class="side-item" href="#faq" data-nav data-section="faq"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg><span class="grow">FAQ</span></a>
-      <a class="side-item" href="#contact" data-nav data-section="contact"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="grow">Book a demo</span></a>
     </div>
 
     <p class="side-label">Try asking</p>
@@ -1105,7 +1240,7 @@ html{scroll-padding-bottom:140px}
 
   <main>
   <!-- ===== Hero / live chat ===== -->
-  <div class="hero">
+  <div class="hero" id="home">
     <div class="wrap">
       <h1>Your business, answered around the clock.</h1>
       <p class="lede">Theories AI answers calls, texts, chats, and messages in English and Spanish — then qualifies, books, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel. No rebuilding, ever.</p>
@@ -1334,6 +1469,7 @@ html{scroll-padding-bottom:140px}
   <!-- ===== Blog ===== -->
   <section id="blog">
     <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
       <div class="sec-head reveal">
         <p class="kicker">The Theories AI blog</p>
         <h2>Ideas for a front desk that never sleeps.</h2>
@@ -1349,6 +1485,7 @@ html{scroll-padding-bottom:140px}
   <!-- ===== Community ===== -->
   <section id="community">
     <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
       <div class="sec-head reveal">
         <p class="kicker">Community</p>
         <h2>Owners helping owners, in the open.</h2>
@@ -1395,13 +1532,15 @@ html{scroll-padding-bottom:140px}
     </div>
   </section>
 
-  <!-- ===== FAQ + contact ===== -->
+  <!-- ===== FAQ (its own page) ===== -->
   <section id="faq">
-    <div class="wrap split">
-      <div>
-        <div class="sec-head reveal" style="margin-bottom:22px">
-          <p class="kicker">Questions</p>
-          <h2 style="font-size:clamp(1.6rem,3.2vw,2.2rem)">Before you ask</h2>
+    <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
+      <div class="faq-wrap">
+        <div class="sec-head reveal">
+          <p class="kicker">FAQ</p>
+          <h2>Before you ask.</h2>
+          <p>Straight answers about setup, booking, languages, and control — the questions owners ask us most.</p>
         </div>
         <details><summary>Do I have to replace my website or booking system?</summary><p>No. The agent embeds into your existing site with one line of code and connects to your calendar, booking system, and CRM. If you can't edit your site, we provide a hosted booking page and QR code instead.</p></details>
         <details><summary>What happens when the agent doesn't know something?</summary><p>It says so honestly, captures the question, and routes it to your team with the full conversation. Unknown questions land in a review queue so you can approve an answer once and the agent uses it from then on.</p></details>
@@ -1409,8 +1548,23 @@ html{scroll-padding-bottom:140px}
         <details><summary>How do I change prices, offers, or wording?</summary><p>From the admin panel, in minutes. Edit, test the agent in preview, publish a new version — and roll back if you don't like it. That's the whole point of the platform: no rebuilds.</p></details>
         <details><summary>Does it work in Spanish?</summary><p>Yes. The agent detects the customer's language and replies in kind, with English and Spanish wording managed side by side in the admin panel.</p></details>
         <details><summary>What is MCP, and do I need it?</summary><p>MCP (Model Context Protocol) is a standard plug between AI agents and outside tools. You don't need to think about it — it means new systems connect faster and, later, other authorized agents can plug into Theories AI tools.</p></details>
+        <div class="faq-cta reveal">
+          <h3>Still deciding?</h3>
+          <p>See the agent answer for your own business, or ask other owners how their setup went.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#contact">Book a demo</a>
+            <a class="btn-link" href="#community">Visit the community&nbsp;&rsaquo;</a>
+          </div>
+        </div>
       </div>
-      <div class="card reveal" id="contact">
+    </div>
+  </section>
+
+  <!-- ===== Book a demo ===== -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-wrap">
+      <div class="card reveal">
         <h3>Book a demo</h3>
         <p class="sub">Tell us about your business and we'll prepare a demo using your services and wording. This form prepares a summary you can copy and send — nothing is submitted from this page.</p>
         <form id="demoForm">
@@ -1440,6 +1594,7 @@ html{scroll-padding-bottom:140px}
           </div>
         </form>
       </div>
+      </div>
     </div>
   </section>
   <!-- ===== Call to action ===== -->
@@ -1463,7 +1618,7 @@ html{scroll-padding-bottom:140px}
     <div class="wrap foot">
       <a class="brand" href="#top" style="color:var(--ink)"><span class="dot">T</span>Theories&nbsp;AI</a>
       <nav aria-label="Footer">
-        <a href="#platform">Platform</a><a href="#studio">Live demo</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#pilot">Pilot</a><a href="#contact">Book a demo</a>
+        <a href="#platform">Platform</a><a href="#studio">Live demo</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#faq">FAQ</a><a href="#pilot">Pilot</a><a href="#contact">Book a demo</a>
       </nav>
       <span>Answer · Qualify · Book · Follow up · Escalate</span>
     </div>
@@ -1519,7 +1674,7 @@ html{scroll-padding-bottom:140px}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-function goTo(id){ var el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+function goTo(id){ if(location.hash==="#"+id){ var el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); } else { location.hash=id; } }
 
 /* ---------- business presets (35) ---------- */
 /* [label, business, agent, greeting, service, offer, color, search keywords] */
@@ -1608,7 +1763,8 @@ var PROMPTS=[
  {q:"¿Hablas español?", a:function(){return "¡Claro! Puedo ayudarte en español. ¿Quieres reservar una cita o tienes alguna pregunta sobre "+cfg.biz+"?";}}
 ];
 function askPrompt(p){
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(["#blog","#community","#faq"].indexOf(location.hash)>-1){ location.hash="top"; }
+  else { window.scrollTo({top:0,behavior:"smooth"}); }
   addMsg(p.q,"user"); agentSay(p.a(), p.booked?p.booked():null);
 }
 var quick=$("quick"), historyBox=$("sideHistory");
@@ -1768,7 +1924,8 @@ document.querySelectorAll("[data-nav]").forEach(function(a){
 });
 function newChat(){
   closeMenu(); resetChat();
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(location.hash && location.hash!=="#top"){ location.hash="top"; }
+  else { window.scrollTo({top:0,behavior:"smooth"}); }
   if(window.innerWidth>640) $("composerInput").focus();
 }
 $("newChatSide").addEventListener("click",newChat);
@@ -1797,7 +1954,7 @@ if("IntersectionObserver" in window){
       }
     });
   },{rootMargin:"-30% 0px -55% 0px"});
-  ["platform","studio","integrations","how","calculator","pilot","blog","community","faq","contact"].forEach(function(id){
+  ["home","platform","studio","integrations","how","calculator","pilot","blog","community","faq","contact"].forEach(function(id){
     var el=$(id); if(el) navIO.observe(el);
   });
 }
@@ -1919,7 +2076,7 @@ document.addEventListener("keydown",function(e){
 
 function exploreItems(){
   return [
-    {icon:"chat", label:"Live agent demo", desc:"Chat with "+cfg.agent+" from "+cfg.biz, action:function(){ window.scrollTo({top:0,behavior:"smooth"}); }},
+    {icon:"chat", label:"Live agent demo", desc:"Chat with "+cfg.agent+" from "+cfg.biz, action:function(){ goTo("top"); }},
     {icon:"sliders", label:"Admin studio", desc:"35 business types — change the words, not the system", action:function(){ goTo("studio"); }},
     {icon:"plug", label:"Integration center", desc:"Website, booking, calendar, CRM, phone, payments", action:function(){ goTo("integrations"); }},
     {icon:"calc", label:"Missed-inquiry calculator", desc:"What slow replies may be costing you", action:function(){ goTo("calculator"); }},
@@ -1971,7 +2128,8 @@ $("composer").addEventListener("submit",function(e){
   var text=composerInput.value.trim();
   if(!text) return;
   composerInput.value=""; sendBtn.classList.remove("ready");
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(["#blog","#community","#faq"].indexOf(location.hash)>-1){ location.hash="top"; }
+  else { window.scrollTo({top:0,behavior:"smooth"}); }
   addMsg(text,"user");
   var r=replyFor(text);
   agentSay(r.a, r.booked||null);
@@ -2303,6 +2461,78 @@ $("newThreadForm").addEventListener("submit",function(e){
   $("threadList").scrollIntoView({behavior:"smooth",block:"start"});
 });
 renderThreads();
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+/* Blog, Community and FAQ are their own pages; everything else is Home. */
+var PAGES={blog:"Blog",community:"Community",faq:"FAQ"};
+var BASE_TITLE=document.title;
+var prevRoute=null;
+function currentHash(){ return location.hash.replace(/^#/,""); }
+/* instant jumps must beat the page's smooth scroll-behavior */
+function jumpTop(){
+  var de=document.documentElement, prev=de.style.scrollBehavior;
+  de.style.scrollBehavior="auto"; window.scrollTo(0,0); de.style.scrollBehavior=prev;
+}
+function jumpTo(el){
+  var de=document.documentElement, prev=de.style.scrollBehavior;
+  de.style.scrollBehavior="auto"; el.scrollIntoView({block:"start"}); de.style.scrollBehavior=prev;
+}
+function setActive(name){
+  document.querySelectorAll("#sideNav .side-item").forEach(function(a){
+    var on=a.dataset.section===name;
+    a.classList.toggle("active",on);
+    if(on) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+}
+function applyRoute(smooth){
+  var hash=currentHash();
+  var route=PAGES[hash]?hash:"home";
+  var switched=prevRoute!==null&&prevRoute!==route;
+  prevRoute=route;
+  document.body.dataset.route=route;
+  document.title=PAGES[route]?PAGES[route]+" — Theories AI":BASE_TITLE;
+  if(PAGES[route]) setActive(route);
+  else if(hash===""||hash==="top"||hash==="home") setActive("home");
+  if(PAGES[route]||hash===""||hash==="top"){
+    if(smooth&&!switched){ window.scrollTo({top:0,behavior:"smooth"}); }
+    else{ jumpTop(); }
+  }else{
+    var el=document.getElementById(hash);
+    if(el){
+      if(smooth&&!switched) el.scrollIntoView({behavior:"smooth",block:"start"});
+      else jumpTo(el);
+    }
+  }
+  /* make sure reveal elements on the newly shown page are visible */
+  setTimeout(function(){
+    document.querySelectorAll("main .reveal:not(.in)").forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.height>0&&r.top<window.innerHeight&&r.bottom>0) el.classList.add("in");
+    });
+  },80);
+}
+document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest('a[href^="#"]'):null;
+  if(!a) return;
+  var hash=a.getAttribute("href").slice(1);
+  if(!hash) return;
+  e.preventDefault();
+  document.body.classList.remove("menu-open");
+  var menuBtn=document.getElementById("menuBtn");
+  if(menuBtn) menuBtn.setAttribute("aria-expanded","false");
+  if(!document.getElementById("sheet").classList.contains("open")&&
+     document.getElementById("readerScrim").hidden){
+    document.body.style.overflow="";
+  }
+  if(currentHash()===hash) applyRoute(true);
+  else location.hash=hash;
+});
+window.addEventListener("hashchange",function(){ applyRoute(false); });
+applyRoute(false);
 })();
 </script>
 </body>
