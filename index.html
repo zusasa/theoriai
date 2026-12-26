@@ -3536,6 +3536,80 @@ body[data-route="live-chat"]{overscroll-behavior:none}
   .ios-kb-accessory,.ios-kb-tray{transition:none}
 }
 
+/* =====================================================================
+   Site-wide mobile in-app keyboard + zero white space at the bottom
+   Every mobile text field (forms, login, donate, search, config,
+   comments) uses the same Apple-clone keyboard as the chats; the
+   device keyboard is disabled by script (inputmode="none" + readonly)
+   at <=640px only. Form fields get the accessory pill + tray fixed
+   flush to the viewport bottom; chat composers keep the in-flow
+   photo stack. In both modes the tray's own background fills the
+   safe area to the very bottom edge — no white/body strip below it,
+   and no reserved spacer remains once it closes.
+   ===================================================================== */
+html{background:var(--bg)}
+@media (max-width:640px){
+  /* >=16px field text: focusing can never trigger iOS focus-zoom */
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,select{font-size:16px}
+  /* chat stack keeps the photo margins (tray pulled flush through
+     the wrap padding); this tray-color filler below the tray makes
+     a white/body line under it impossible at any rounding, safe-area
+     or host bottom inset, in day and night mode */
+  .ios-kb::after{content:""; position:absolute; left:0; right:0;
+    top:100%; height:calc(20px + var(--safe-bottom));
+    background:var(--kb-bg); pointer-events:none}
+  .ios-kb-tray{margin-bottom:0;
+    padding-bottom:calc(2px + var(--safe-bottom))}
+  /* form mode: accessory pill floating over the page, tray docked
+     flush left/right/bottom with zero gap, above every overlay that
+     can host a field (login, side menu, both drawers, reader) */
+  .ios-kb.ios-kb-form{position:fixed; left:0; right:0; bottom:0;
+    width:100%; margin:0; z-index:390}
+  /* room to scroll the active field above the tray; removed the
+     moment the keyboard finishes closing, so nothing is reserved */
+  body.ios-kb-form-open{padding-bottom:var(--kb-form-h,0px)}
+  body.ios-kb-form-open .login-card,
+  body.ios-kb-form-open .left-body,
+  body.ios-kb-form-open .side-scroll,
+  body.ios-kb-form-open .reader,
+  body.ios-kb-form-open .sheet{
+    padding-bottom:calc(var(--kb-form-h,0px) + 28px)}
+  body.ios-kb-form-open .composer-wrap{visibility:hidden}
+  /* number pad keys read like iOS: larger, centered digits */
+  .ios-kb-key.pad{font-size:clamp(24px,7vw,30px); font-weight:450}
+  .ios-kb-key.pad-dot{font-size:clamp(24px,7vw,30px); font-weight:700}
+}
+
+/* =====================================================================
+   Mobile scroll fade: header + text input
+   Scrolling down through content fades the floating header up and
+   the composer pill down together; scrolling back up fades them in.
+   Opacity/transform only — fixed/flex layout never reflows, and the
+   faded composer leaves content (not a white band) at the bottom.
+   Script never hides them at the top, while the in-app keyboard is
+   open, while typing, or while a drawer/sheet/modal is open.
+   ===================================================================== */
+@media (max-width:640px){
+  .topbar{transition:opacity .35s ease,transform .35s ease}
+  .composer-wrap{transition:left .28s cubic-bezier(.32,.72,.24,1),
+    opacity .35s ease,transform .35s ease}
+  .drawer-head,.drawer-composer-wrap{
+    transition:opacity .35s ease,transform .35s ease}
+  body.chrome-hidden .topbar{opacity:0; transform:translateY(-16px);
+    pointer-events:none}
+  body.chrome-hidden .composer-wrap{opacity:0;
+    transform:translateY(20px); pointer-events:none}
+  body.drawer-chrome-hidden .drawer-head{opacity:0;
+    transform:translateY(-14px); pointer-events:none}
+  body.drawer-chrome-hidden .drawer-composer-wrap{opacity:0;
+    transform:translateY(20px); pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .topbar,.composer-wrap,.drawer-head,.drawer-composer-wrap{
+    transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -9074,13 +9148,20 @@ if(!reduced&&window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fi
 
 <script>
 /* =====================================================================
-   In-app Apple-style keyboard (mobile chat composers only)
-   Phones: the device keyboard is disabled for the Live Test Chat and
-   Admin Studio drawer inputs (inputmode="none" + readonly — caret and
-   selection still work, typing is programmatic) and this keyboard
-   attaches directly under the composer. The thread shrinks because
-   the keyboard lives inside the composer wrap, whose height already
-   drives --composer-space / the drawer flex layout.
+   In-app Apple-style keyboard (every mobile text field, site-wide)
+   Phones: the device keyboard is disabled everywhere — Live Test
+   Chat + Admin Studio composers, Book a demo, demo login, Donate,
+   side-menu / preset / community search, Admin Studio config,
+   blog/community replies, numeric amount — via inputmode="none" +
+   readonly (caret and selection still work, typing is programmatic),
+   and this keyboard is the only one that ever opens. Chat composers
+   keep the photo stack in flow under the pill; form fields get the
+   accessory pill + tray fixed flush to the viewport bottom (zero
+   white gap, safe area filled by the tray). Variants: email/url get
+   @ and . on the bottom row, password stays masked (eye toggle
+   untouched), numeric gets a number pad, multiline return = new
+   line, search return = search, otherwise return advances/submits
+   and the accessory chevrons move between form fields.
    Desktop and pad keep the normal device keyboard untouched.
    ===================================================================== */
 (function(){
@@ -9098,7 +9179,8 @@ function isEs(){ return document.body.dataset.chatLang==="es"; }
 function L(en,es){ return isEs()?es:en; }
 function mobile(){ return !!(mq&&mq.matches); }
 
-var state={open:false,target:null,layer:"alpha",shift:"off",autoCap:true,
+var state={open:false,target:null,kind:"chat",variant:"chat",
+  layer:"alpha",shift:"off",autoCap:true,
   lastSpaceAt:0,lastShiftAt:0,closeTimer:0,returnLong:false,
   pinEl:null,pinned:false,pinTop:0,pinRaf:0,locked:false,lockY:0,
   hist:{main:[],drawer:[]},histIdx:null,histDraft:""};
@@ -9154,20 +9236,98 @@ var ICON={
  mic:'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg>'
 };
 
+/* ---------- which fields, which variant ---------- */
+function isChat(input){ return input===mainInput||input===drawerInput; }
+var SKIP_TYPES={range:1,checkbox:1,radio:1,file:1,hidden:1,submit:1,
+  button:1,reset:1,image:1,color:1,date:1,"datetime-local":1,month:1,
+  week:1,time:1};
+function isTextField(el){
+  if(!el||(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")) return false;
+  if(el.tagName==="INPUT"&&SKIP_TYPES[(el.type||"text").toLowerCase()])
+    return false;
+  /* fields that ship readonly (the demo summary) are for selecting and
+     copying, not typing: no keyboard, ever */
+  if(el.dataset.kbOrigRo==="1") return false;
+  if(el.readOnly&&!el.dataset.iosKb&&!isChat(el)){
+    el.dataset.kbOrigRo="1"; return false;
+  }
+  return true;
+}
+function allFields(){
+  return Array.prototype.filter.call(
+    document.querySelectorAll("input,textarea"),isTextField);
+}
+function fieldVariant(input){
+  if(isChat(input)) return "chat";
+  var type=(input.type||"").toLowerCase(),
+      ac=(input.getAttribute("autocomplete")||"").toLowerCase(),
+      im=input.dataset.kbOrigInputmode||"";
+  if(type==="password"||ac.indexOf("password")>-1||
+     input.id==="loginPassword") return "password";
+  if(type==="number"||type==="tel"||im==="decimal"||im==="numeric"||
+     im==="tel"||input.dataset.kbOrigType==="number") return "number";
+  if(type==="email"||ac==="email") return "email";
+  if(type==="url") return "url";
+  if(type==="search") return "search";
+  if(input.tagName==="TEXTAREA") return "multiline";
+  return "text";
+}
+function isVisibleField(el){
+  if(el.disabled||el.hidden) return false;
+  var r=el.getBoundingClientRect();
+  if(!r.width&&!r.height) return false;
+  var n=el;
+  while(n&&n!==document.body){
+    if(n.hidden) return false;
+    n=n.parentElement;
+  }
+  return true;
+}
+/* fields the accessory chevrons / return key walk through: the same
+   form when there is one, else the same panel / drawer / menu */
+function navFields(input){
+  if(isChat(input)) return [input];
+  var scope=input.form||input.closest(
+    ".panel,.left-drawer,.sidebar,.login-card,.reader,.sheet,section,aside")||
+    document;
+  return Array.prototype.filter.call(
+    scope.querySelectorAll("input,textarea"),function(el){
+      return isTextField(el)&&!isChat(el)&&isVisibleField(el);
+    });
+}
+function navIndex(input){ return navFields(input).indexOf(input); }
+
 /* ---------- device keyboard on/off by breakpoint ---------- */
 function applyInputMode(){
-  [mainInput,drawerInput].forEach(function(input){
+  allFields().forEach(function(input){
+    if(input.dataset.kbOrigInputmode===undefined)
+      input.dataset.kbOrigInputmode=input.getAttribute("inputmode")||"";
     if(mobile()){
       input.setAttribute("inputmode","none");
       input.readOnly=true;
       input.dataset.iosKb="1";
+      if(input.type==="number"){
+        input.dataset.kbOrigType="number";
+        input.type="text";
+      }
     }else{
-      input.removeAttribute("inputmode");
+      if(input.dataset.kbOrigType==="number") input.type="number";
+      if(input.dataset.kbOrigInputmode)
+        input.setAttribute("inputmode",input.dataset.kbOrigInputmode);
+      else input.removeAttribute("inputmode");
       input.readOnly=false;
       delete input.dataset.iosKb;
     }
   });
   if(!mobile()&&state.open) closeKb(true);
+}
+/* reply/comment fields are rendered after load: claim them too */
+if("MutationObserver" in window){
+  var fieldMoTimer=0;
+  new MutationObserver(function(){
+    clearTimeout(fieldMoTimer);
+    fieldMoTimer=setTimeout(applyInputMode,60);
+  }).observe(document.body,{childList:true,subtree:true});
 }
 
 /* ---------- build the tray once; it moves to the active composer ---------- */
@@ -9253,29 +9413,70 @@ function spaceBtn(flex){
   return keyBtn(isEs()?"espacio":"",{cls:"space",flex:flex,action:"space",
     aria:L("Space","Espacio")});
 }
+function returnLabel(){
+  /* chat: return-arrow in English like the photo, "enviar" in Spanish.
+     Form fields name their action the iOS way: next / search / go,
+     and multiline keeps the plain return arrow (new line). */
+  var v=state.variant;
+  if(v==="chat") return {text:isEs()?"enviar":"",html:isEs()?null:ICON.returnKey,
+    aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")};
+  if(v==="multiline") return {text:"",html:ICON.returnKey,
+    aria:L("New line","Línea nueva")};
+  if(v==="search"&&navIndex(state.target)>=navFields(state.target).length-1)
+    return {text:L("search","buscar"),html:null,aria:L("Search","Buscar")};
+  var fields=navFields(state.target), idx=fields.indexOf(state.target);
+  if(idx>-1&&idx<fields.length-1)
+    return {text:L("next","siguiente"),html:null,
+      aria:L("Next field","Campo siguiente")};
+  if(state.target&&state.target.form)
+    return {text:L("go","ir"),html:null,aria:L("Submit","Enviar")};
+  return {text:L("done","listo"),html:null,
+    aria:L("Done — hide keyboard","Listo — ocultar el teclado")};
+}
 function returnBtn(flex){
-  /* return-arrow key in English like the photo; "enviar" in Spanish */
-  return keyBtn(isEs()?"enviar":"",{cls:"special return",flex:flex,
-    action:"return",html:isEs()?null:ICON.returnKey,
-    aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")});
+  var r=returnLabel();
+  return keyBtn(r.text,{cls:"special return",flex:flex,
+    action:"return",html:r.html,aria:r.aria});
 }
 function bottomRow(modeLabel){
   var row=document.createElement("div"); row.className="ios-kb-row";
   row.appendChild(keyBtn(modeLabel,{cls:"special",flex:2.35,action:"mode",
     aria:modeLabel==="ABC"?L("Letters keyboard","Teclado de letras")
       :L("Numbers and symbols","Números y símbolos")}));
-  row.appendChild(spaceBtn(4.9));
+  if(state.variant==="email"||state.variant==="url"){
+    /* iOS email/url bottom row: @ (or /) and . flank the space bar */
+    var at=state.variant==="email"?"@":"/";
+    row.appendChild(keyBtn(at,{cls:"special",flex:1.15,char:at,aria:at}));
+    row.appendChild(spaceBtn(2.6));
+    row.appendChild(keyBtn(".",{cls:"special",flex:1.15,char:".",aria:"."}));
+  }else{
+    row.appendChild(spaceBtn(4.9));
+  }
   row.appendChild(returnBtn(2.35));
+  return row;
+}
+function numpadRow(chars){
+  var row=document.createElement("div"); row.className="ios-kb-row";
+  chars.forEach(function(ch){
+    if(ch==="delete"){
+      row.appendChild(keyBtn("",{cls:"special pad",flex:1,action:"delete",
+        html:ICON.del,aria:L("Delete","Borrar")}));
+    }else if(ch==="return"){
+      row.appendChild(returnBtn(1));
+    }else if(ch===""){
+      var blank=document.createElement("span");
+      blank.style.flex="1 1 0"; row.appendChild(blank);
+    }else{
+      row.appendChild(keyBtn(ch,{cls:"pad"+(ch==="."?" pad-dot":""),
+        flex:1,char:ch,aria:ch}));
+    }
+  });
   return row;
 }
 function renderKeys(){
   lastEffShift=effShift();
   kb.setAttribute("aria-label",L("In-app keyboard","Teclado en la aplicación"));
   if(accUpBtn){
-    accUpBtn.setAttribute("aria-label",
-      L("Previous message or suggestion","Mensaje o sugerencia anterior"));
-    accDownBtn.setAttribute("aria-label",
-      L("Next message","Mensaje siguiente"));
     accCheckBtn.setAttribute("aria-label",
       L("Done — hide keyboard","Listo — ocultar el teclado"));
     emojiBtn.setAttribute("aria-label",state.layer==="emoji"
@@ -9289,7 +9490,17 @@ function renderKeys(){
   }
   keysEl.innerHTML="";
   var layer=state.layer;
-  if(layer==="alpha"){
+  if(layer==="numpad"){
+    /* number pad with its own return/next key, same total height
+       as every other layer */
+    keysEl.appendChild(numpadRow(["1","2","3","delete"]));
+    keysEl.appendChild(numpadRow(["4","5","6","."]));
+    keysEl.appendChild(numpadRow(["7","8","9","0"]));
+    var padReturn=document.createElement("div");
+    padReturn.className="ios-kb-row";
+    padReturn.appendChild(returnBtn(1));
+    keysEl.appendChild(padReturn);
+  }else if(layer==="alpha"){
     keysEl.appendChild(charRow("qwertyuiop"));
     keysEl.appendChild(charRow("asdfghjkl",true));
     var row=document.createElement("div"); row.className="ios-kb-row";
@@ -9367,19 +9578,37 @@ function afterEdit(){
   var input=target(); if(!input) return;
   /* multiline auto-grow shrinks the thread: if the reader was at the
      bottom, keep the last message visible above the composer */
-  var thread=input===drawerInput?$("drawerThread"):$("chat");
+  var thread=isChat(input)?(input===drawerInput?$("drawerThread"):$("chat")):null;
   var atBottom=thread&&
     thread.scrollHeight-thread.scrollTop-thread.clientHeight<90;
+  input.classList.remove("invalid");
   input.dispatchEvent(new Event("input",{bubbles:true}));
   if(atBottom) thread.scrollTop=thread.scrollHeight;
-  input.scrollTop=input.scrollHeight;
+  if(input.tagName==="TEXTAREA") input.scrollTop=input.scrollHeight;
   updateAutoCap();
   renderSuggestions();
   if(effShift()!==lastEffShift) renderKeys();
   updateAccessory();
 }
+function filterText(text){
+  var v=state.variant;
+  if(v==="number"){
+    var cur=target()?target().value:"", out="";
+    text.split("").forEach(function(ch){
+      if(/[0-9]/.test(ch)) out+=ch;
+      else if(ch==="."&&(cur+out).indexOf(".")<0) out+=ch;
+    });
+    return out;
+  }
+  if(v==="email"||v==="url") return text.replace(/\s+/g,"");
+  if(v==="password"||v==="search"||v==="text")
+    return text.replace(/[\r\n]+/g,"");
+  return text;
+}
 function insertText(text){
   var input=target(); if(!input) return;
+  text=filterText(text);
+  if(!text) return;
   focusTarget();
   var r=caretRange(input);
   input.value=input.value.slice(0,r[0])+text+input.value.slice(r[1]);
@@ -9411,6 +9640,10 @@ function deleteBackward(){
 }
 function updateAutoCap(){
   var input=target(); if(!input) return;
+  if(state.variant==="email"||state.variant==="url"||
+     state.variant==="password"||state.variant==="number"){
+    state.autoCap=false; return;
+  }
   var r=caretRange(input);
   var before=input.value.slice(0,r[0]);
   state.autoCap=/(^|[.!?…]\s|\n)\s*$/.test(before);
@@ -9454,6 +9687,49 @@ function suggestions(){
 }
 function renderSuggestions(){
   suggestEl.innerHTML="";
+  if(state.variant==="number"||state.variant==="password"){
+    /* no word suggestions here; the bar keeps its height so the
+       tray never changes size between variants */
+    var spacer=document.createElement("span");
+    spacer.className="ios-kb-sug"; spacer.setAttribute("aria-hidden","true");
+    suggestEl.appendChild(spacer);
+    var spacer2=document.createElement("span");
+    spacer2.className="ios-kb-sug"; spacer2.setAttribute("aria-hidden","true");
+    suggestEl.appendChild(spacer2);
+    var spacer3=document.createElement("span");
+    spacer3.className="ios-kb-sug"; spacer3.setAttribute("aria-hidden","true");
+    suggestEl.appendChild(spacer3);
+    updateAccessory();
+    return;
+  }
+  if(state.variant==="email"||state.variant==="url"){
+    var val=target()?target().value:"", domains;
+    if(state.variant==="url")
+      domains=["https://","www.",".com"];
+    else if(val.indexOf("@")>-1){
+      var partial=val.split("@").pop().toLowerCase();
+      domains=["gmail.com","yahoo.com","outlook.com","icloud.com"]
+        .filter(function(d){ return d.indexOf(partial)===0&&d!==partial; })
+        .slice(0,3);
+      if(!domains.length) domains=[".com",".net",".org"];
+    }else domains=["@gmail.com","@yahoo.com","@outlook.com"];
+    while(domains.length<3) domains.push(null);
+    domains.slice(0,3).forEach(function(d){
+      if(!d){
+        var sp=document.createElement("span");
+        sp.className="ios-kb-sug"; sp.setAttribute("aria-hidden","true");
+        suggestEl.appendChild(sp); return;
+      }
+      var btn=document.createElement("button");
+      btn.type="button"; btn.tabIndex=-1; btn.className="ios-kb-sug";
+      btn.dataset.kbAction="suggestion"; btn.dataset.kbWord=d;
+      btn.textContent=d;
+      btn.setAttribute("aria-label",L("Insert ","Insertar ")+d);
+      suggestEl.appendChild(btn);
+    });
+    updateAccessory();
+    return;
+  }
   var cw=currentWord();
   var cap=effShift()||/^[A-ZÀ-Þ]/.test(cw.word);
   var list=suggestions();
@@ -9492,6 +9768,19 @@ function recordHistory(input){
 }
 function updateAccessory(){
   if(!accUpBtn) return;
+  if(state.kind==="form"){
+    var fields=navFields(state.target), idx=fields.indexOf(state.target);
+    accUpBtn.disabled=idx<=0;
+    accDownBtn.disabled=idx<0||idx>=fields.length-1;
+    accUpBtn.setAttribute("aria-disabled",accUpBtn.disabled?"true":"false");
+    accDownBtn.setAttribute("aria-disabled",accDownBtn.disabled?"true":"false");
+    accUpBtn.setAttribute("aria-label",L("Previous field","Campo anterior"));
+    accDownBtn.setAttribute("aria-label",L("Next field","Campo siguiente"));
+    return;
+  }
+  accUpBtn.setAttribute("aria-label",
+    L("Previous message or suggestion","Mensaje o sugerencia anterior"));
+  accDownBtn.setAttribute("aria-label",L("Next message","Mensaje siguiente"));
   var list=state.hist[histKey()];
   /* up is live when there is history to recall or a suggestion to
      accept; down stays grayed (as in the photo) until you have
@@ -9508,8 +9797,19 @@ function setInputValue(value){
   try{ input.setSelectionRange(value.length,value.length); }catch(err){}
   afterEdit();
 }
+function goField(dir){
+  var fields=navFields(state.target), idx=fields.indexOf(state.target);
+  var next=fields[idx+dir];
+  if(!next) return false;
+  openKb(next);
+  focusTarget();
+  var end=next.value.length;
+  try{ next.setSelectionRange(end,end); }catch(err){}
+  return true;
+}
 function pressHistUp(){
   var input=target(); if(!input) return;
+  if(state.kind==="form"){ goField(-1); return; }
   var list=state.hist[histKey()];
   if(list.length&&(state.histIdx===null||state.histIdx>0)){
     if(state.histIdx===null){
@@ -9525,6 +9825,7 @@ function pressHistUp(){
   if(top) insertSuggestion(top);
 }
 function pressHistDown(){
+  if(state.kind==="form"){ goField(1); return; }
   if(state.histIdx===null) return;
   var list=state.hist[histKey()];
   if(state.histIdx<list.length-1){
@@ -9539,6 +9840,19 @@ function pressHistDown(){
 function insertSuggestion(word){
   var input=target(); if(!input) return;
   focusTarget();
+  if(state.variant==="email"||state.variant==="url"){
+    if(word.charAt(0)!=="@"&&word.indexOf("://")<0&&
+       input.value.indexOf("@")>-1&&word.indexOf(".")>-1&&
+       word.charAt(0)!=="."){
+      /* completing a typed domain: replace the partial after @ */
+      var at=input.value.lastIndexOf("@");
+      input.value=input.value.slice(0,at+1)+word;
+      try{ input.setSelectionRange(input.value.length,
+        input.value.length); }catch(err){}
+      afterEdit(); return;
+    }
+    insertText(word); return;
+  }
   var cw=currentWord();
   var cap=effShift()||/^[A-ZÀ-Þ]/.test(cw.word);
   var text=(cap?capWord(word):word)+" ";
@@ -9560,6 +9874,8 @@ function insertChar(ch){
 }
 function pressSpace(){
   var input=target(); if(!input) return;
+  if(state.variant==="email"||state.variant==="url"||
+     state.variant==="number") return;
   var now=Date.now(), r=caretRange(input);
   var before=input.value.slice(0,r[0]);
   /* iOS double-space inserts a period and capitalizes the next word */
@@ -9587,23 +9903,117 @@ function pressShift(){
   state.lastShiftAt=now;
   renderKeys(); renderSuggestions();
 }
+/* readonly fields are barred from native constraint validation, so
+   on mobile the keyboard re-checks required / email / url itself
+   before any submit it triggers (and via the capture listener below
+   for submit-button taps) — validation behavior is preserved. */
+function fieldProblem(input){
+  var val=input.value.trim();
+  if(input.required&&!val)
+    return L("Please fill in this field.","Completa este campo.");
+  if(val&&(input.type==="email"||fieldVariant(input)==="email")&&
+     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))
+    return L("That email does not look complete — check it and try again.",
+      "Ese correo no parece completo — revísalo e inténtalo de nuevo.");
+  if(val&&input.type==="url"&&!/^https?:\/\/[^\s]+\.[^\s]+$/.test(val))
+    return L("Add the full website address, starting with https://",
+      "Escribe la dirección completa, empezando con https://");
+  if(val&&(input.type==="number"||fieldVariant(input)==="number")){
+    var n=parseFloat(val), min=parseFloat(input.min);
+    if(isNaN(n)||(!isNaN(min)&&n<min))
+      return L("Enter an amount of at least ","Escribe una cantidad de al menos ")+
+        (isNaN(min)?"1":min)+".";
+  }
+  return "";
+}
+function formProblem(form){
+  var fields=Array.prototype.filter.call(
+    form.querySelectorAll("input,textarea"),function(el){
+      return isTextField(el)&&isVisibleField(el);
+    });
+  for(var i=0;i<fields.length;i++){
+    var msg=fieldProblem(fields[i]);
+    if(msg) return {field:fields[i],message:msg};
+  }
+  return null;
+}
+function showProblem(problem){
+  problem.field.classList.add("invalid");
+  if(window.TAI&&TAI.toast)
+    TAI.toast("warning",L("Almost there","Casi listo"),problem.message);
+  openKb(problem.field);
+  focusTarget();
+}
 function pressReturn(){
   var input=target(); if(!input) return;
+  if(state.kind==="form"){
+    if(state.variant==="multiline"){ insertText("\n"); return; }
+    if(goField(1)) return;
+    var form=input.form;
+    if(!form){ closeKb(false,true); return; } /* search: done */
+    var problem=form.hasAttribute("novalidate")?null:formProblem(form);
+    if(problem){ showProblem(problem); return; }
+    focusTarget();
+    if(form.requestSubmit) form.requestSubmit();
+    else form.dispatchEvent(new Event("submit",{cancelable:true}));
+    setTimeout(function(){
+      if(!state.open||state.kind!=="form") return;
+      var active=document.activeElement;
+      /* a manual validator (login / donate) sent us to a bad field */
+      if(active&&isTextField(active)&&
+         active.classList.contains("invalid")){
+        if(active!==input) openKb(active);
+        focusTarget(); renderSuggestions(); return;
+      }
+      /* reply boxes stay ready for the next reply; other forms close
+         so their result (summary, success, signed-in state) is visible */
+      if(form.classList.contains("reply-form")){
+        updateAutoCap(); renderSuggestions();
+      }else closeKb(false,true);
+    },60);
+    return;
+  }
   recordHistory(input);
-  var form=input===drawerInput?$("drawerComposer"):$("composer");
+  var chatForm=input===drawerInput?$("drawerComposer"):$("composer");
   focusTarget();
-  if(form.requestSubmit) form.requestSubmit();
-  else form.dispatchEvent(new Event("submit",{cancelable:true}));
+  if(chatForm.requestSubmit) chatForm.requestSubmit();
+  else chatForm.dispatchEvent(new Event("submit",{cancelable:true}));
   setTimeout(function(){
     updateAutoCap(); renderSuggestions();
     if(effShift()!==lastEffShift) renderKeys();
     scrollThreadBottom();
   },30);
 }
+document.addEventListener("submit",function(e){
+  if(!mobile()||!state.open||state.kind!=="form") return;
+  var form=e.target;
+  if(!form||form.classList.contains("reply-form")) return;
+  if(!state.target||!form.contains(state.target)) return;
+  setTimeout(function(){
+    if(!state.open||state.kind!=="form") return;
+    var active=document.activeElement;
+    if(active&&isTextField(active)&&form.contains(active)&&
+       active.classList.contains("invalid")){
+      if(active!==state.target) openKb(active);
+      focusTarget(); return;
+    }
+    closeKb(false,true);
+  },90);
+});
+/* submit-button taps get the same mobile validation */
+document.addEventListener("submit",function(e){
+  if(!mobile()||!e.target||e.target.hasAttribute("novalidate")) return;
+  if(e.target.id==="composer"||e.target.id==="drawerComposer") return;
+  var problem=formProblem(e.target);
+  if(problem){
+    e.preventDefault(); e.stopPropagation();
+    showProblem(problem);
+  }
+},true);
 function pressGlobe(){
   var btn=state.target===drawerInput
     ? document.querySelector(".drawer-config [data-lang-btn]")
-    : document.querySelector(".thread-lang-row [data-lang-btn]");
+    : document.querySelector("[data-lang-btn]");
   if(btn) btn.click();
   setTimeout(function(){ focusTarget(); renderKeys(); renderSuggestions(); },30);
 }
@@ -9614,15 +10024,27 @@ function runAction(action,btn){
   else if(action==="space") pressSpace();
   else if(action==="return") pressReturn();
   else if(action==="mode"){
+    if(state.layer==="numpad") return;
     state.layer=state.layer==="alpha"?"numbers":"alpha"; renderKeys();
   }
   else if(action==="symbols"){ state.layer="symbols"; renderKeys(); }
   else if(action==="numbers"){ state.layer="numbers"; renderKeys(); }
   else if(action==="emoji"){ state.layer="emoji"; renderKeys(); }
   else if(action==="emoji-toggle"){
+    if(state.variant==="number"){
+      state.layer="numpad"; renderKeys(); return;
+    }
     state.layer=state.layer==="emoji"?"alpha":"emoji"; renderKeys();
   }
   else if(action==="tray-mic"){
+    if(state.kind==="form"){
+      if(window.TAI&&TAI.toast)
+        TAI.toast("info",L("Voice input","Entrada de voz"),
+          L("Voice is coming soon — type with the keyboard for now.",
+            "La voz llegará pronto — escribe con el teclado por ahora."));
+      setTimeout(focusTarget,30);
+      return;
+    }
     var mic=state.target===drawerInput?$("drawerMicBtn"):$("micBtn");
     if(mic) mic.click();
     setTimeout(focusTarget,30);
@@ -9699,9 +10121,11 @@ function onKbPointerDown(e){
     hideAccents(); accentBase=null;
   }
   if(action==="return"){
-    /* tap sends (composer Enter behavior); long-press = new line */
+    /* chat: tap sends, long-press = new line. Form fields act on tap
+       (next / search / submit / new line) with no long-press delay. */
     state.returnLong=false;
     clearTimeout(longTimer);
+    if(state.kind!=="chat"){ runAction("return",btn); return; }
     longTimer=setTimeout(function(){
       state.returnLong=true; vibrate(12); insertText("\n");
     },520);
@@ -9735,7 +10159,7 @@ function onKbClick(e){
 }
 document.addEventListener("pointerup",function(e){
   hidePop(); stopDeleteRepeat(); clearTimeout(longTimer);
-  if(state.open&&state.layer!=null){
+  if(state.open&&state.kind==="chat"){
     var btn=e.target&&e.target.closest?e.target.closest(".ios-kb-key"):null;
     if(btn&&btn.dataset.kbAction==="return"&&!state.returnLong) pressReturn();
   }
@@ -9756,11 +10180,13 @@ document.addEventListener("pointercancel",function(){
    keeps the last message visible only if you were at the bottom —
    if you scrolled up to read, your place is preserved exactly. */
 function scrollThreadBottom(){
+  if(state.kind!=="chat") return;
   var el=state.target===drawerInput?$("drawerThread"):$("chat");
   if(el) el.scrollTop=el.scrollHeight;
 }
 function capturePin(){
-  var el=state.target===drawerInput?$("drawerThread"):$("chat");
+  var el=state.kind!=="chat"?null
+    :(state.target===drawerInput?$("drawerThread"):$("chat"));
   state.pinEl=el;
   if(!el){ state.pinned=false; return; }
   state.pinTop=el.scrollTop;
@@ -9808,6 +10234,7 @@ function unlockBackground(){
   de.style.scrollBehavior=prev;
 }
 function collapsibles(){
+  if(state.kind!=="chat") return [];
   var list=state.target===drawerInput
     ? [document.querySelector(".drawer-suggestions"),
        document.querySelector(".drawer-chip-row")]
@@ -9815,35 +10242,90 @@ function collapsibles(){
        document.querySelector(".live-head")];
   return list.filter(function(el){ return el&&!el.hidden; });
 }
+function syncFormHeight(){
+  if(state.kind!=="form") return;
+  document.documentElement.style.setProperty(
+    "--kb-form-h",Math.round(kb.getBoundingClientRect().height)+"px");
+}
+function scrollFieldIntoView(input){
+  if(!input||state.kind!=="form") return;
+  requestAnimationFrame(function(){
+    if(!state.open||state.target!==input) return;
+    syncFormHeight();
+    var kbTop=kb.getBoundingClientRect().top,
+        r=input.getBoundingClientRect(),
+        limit=kbTop-16, topLimit=180;
+    if(r.bottom<=limit&&r.top>=topLimit) return;
+    var delta=r.bottom>limit?r.bottom-limit:r.top-topLimit;
+    var node=input.parentElement, scroller=null;
+    while(node&&node!==document.body){
+      var cs=getComputedStyle(node);
+      if((cs.overflowY==="auto"||cs.overflowY==="scroll")&&
+         node.scrollHeight>node.clientHeight+4){ scroller=node; break; }
+      node=node.parentElement;
+    }
+    var behavior=reduced?"auto":"smooth";
+    if(scroller) scroller.scrollBy({top:delta,behavior:behavior});
+    else window.scrollBy({top:delta,behavior:behavior});
+  });
+}
 function openKb(input){
-  if(!mobile()) return;
-  var wrap=input===drawerInput?drawerWrap:mainWrap;
-  var wasOpen=state.open;
+  if(!mobile()||!isTextField(input)) return;
+  var wasOpen=state.open, prevKind=state.kind;
   if(wasOpen&&state.target===input) return;
-  state.target=input;
-  capturePin();
-  if(kb.parentNode!==wrap) wrap.appendChild(kb);
   clearTimeout(state.closeTimer);
-  if(!wasOpen){
-    state.layer="alpha"; state.shift="off";
-    updateAutoCap();
+  state.target=input;
+  state.kind=isChat(input)?"chat":"form";
+  state.variant=fieldVariant(input);
+  state.histIdx=null; state.histDraft="";
+  /* layer by variant: numeric fields land on the pad, everything
+     else on letters (chat keeps its layer while switching chats) */
+  if(state.variant==="number") state.layer="numpad";
+  else if(state.layer==="numpad"||!wasOpen||prevKind!==state.kind)
+    state.layer="alpha";
+  if(!wasOpen) state.shift="off";
+  updateAutoCap();
+  capturePin();
+  /* host: chat = in flow under the composer pill (photo stack);
+     form = fixed to the viewport bottom, tray flush, zero gap */
+  if(state.kind==="chat"){
+    kb.classList.remove("ios-kb-form");
+    document.body.classList.remove("ios-kb-form-open");
+    document.documentElement.style.removeProperty("--kb-form-h");
+    var wrap=input===drawerInput?drawerWrap:mainWrap;
+    if(kb.parentNode!==wrap) wrap.appendChild(kb);
+  }else{
+    if(prevKind==="chat"&&wasOpen){
+      unlockBackground();
+      document.querySelectorAll(".quick,.live-head,.drawer-suggestions,.drawer-chip-row")
+        .forEach(function(el){ el.style.maxHeight=""; });
+    }
+    kb.classList.add("ios-kb-form");
+    if(kb.parentNode!==document.body) document.body.appendChild(kb);
   }
   state.open=true;
-  state.histIdx=null; state.histDraft="";
+  document.body.classList.remove("chrome-hidden","drawer-chrome-hidden");
   /* reopening mid-close starts from the current height, never snaps */
   var startH=(!kb.hidden&&kb.style.height)?kb.offsetHeight:0;
   var startMargin=startH?getComputedStyle(kb).marginTop:"0px";
   kb.hidden=false;
-  renderKeys(); renderSuggestions();
-  lockBackground();
+  renderKeys(); renderSuggestions(); updateAccessory();
+  if(state.kind==="chat") lockBackground();
+  if(state.kind==="form"){
+    document.body.classList.add("ios-kb-form-open");
+    syncFormHeight();
+  }
   if(wasOpen||reduced){
     kb.style.height=""; kb.style.overflow=""; kb.style.marginTop="";
     document.body.classList.add("ios-kb-open");
+    syncFormHeight();
     applyPin();
+    scrollFieldIntoView(input);
     return;
   }
   /* measure the collapsing rows at their real heights so their
-     collapse and the keyboard's rise are one synchronized motion */
+     collapse and the keyboard's rise are one synchronized motion
+     (form mode has no rows: the fixed tray simply rises, flush) */
   var rows=collapsibles();
   rows.forEach(function(el){
     if(el.offsetHeight) el.style.maxHeight=el.offsetHeight+"px";
@@ -9854,35 +10336,46 @@ function openKb(input){
   document.body.classList.add("ios-kb-open");
   kb.style.height=kb.scrollHeight+"px";
   kb.style.marginTop="";
-  maintainPin(380);
+  if(state.kind==="chat") maintainPin(380);
+  scrollFieldIntoView(input);
   state.closeTimer=setTimeout(function(){
     if(state.open){
       kb.style.height=""; kb.style.overflow=""; kb.style.marginTop="";
       rows.forEach(function(el){ el.style.maxHeight=""; });
+      syncFormHeight();
       applyPin();
+      scrollFieldIntoView(state.target);
     }
   },350);
+}
+function finishClose(rows){
+  kb.hidden=true; kb.style.height=""; kb.style.overflow="";
+  kb.style.marginTop="";
+  kb.classList.remove("ios-kb-form");
+  document.body.classList.remove("ios-kb-form-open",
+    "chrome-hidden","drawer-chrome-hidden");
+  document.documentElement.style.removeProperty("--kb-form-h");
+  (rows||[]).forEach(function(el){ el.style.maxHeight=""; });
+  unlockBackground();
+  applyPin();
 }
 function closeKb(instant,blur){
   if(!state.open) return;
   capturePin();
+  var rows=collapsibles();
   state.open=false;
   state.histIdx=null; state.histDraft="";
   hidePop(); hideAccents(); stopDeleteRepeat(); clearTimeout(longTimer);
   if(blur&&state.target&&document.activeElement===state.target) state.target.blur();
   if(instant||reduced){
     document.body.classList.remove("ios-kb-open");
-    kb.hidden=true; kb.style.height=""; kb.style.overflow="";
-    kb.style.marginTop="";
-    collapsibles().forEach(function(el){ el.style.maxHeight=""; });
-    unlockBackground();
-    applyPin();
+    finishClose(rows);
     return;
   }
   /* measure the rows at their expanded heights (same synchronous
      frame, nothing paints), then animate from collapsed to there
      in sync with the keyboard descending */
-  var rows=collapsibles(), heights=[], starts=[];
+  var heights=[], starts=[];
   rows.forEach(function(el){
     var cs=getComputedStyle(el);
     starts.push({h:el.offsetHeight,pt:cs.paddingTop,pb:cs.paddingBottom,
@@ -9909,99 +10402,147 @@ function closeKb(instant,blur){
     el.style.opacity="";
   });
   kb.style.height="0px"; kb.style.marginTop="0px";
-  maintainPin(380);
+  if(state.kind==="chat") maintainPin(380);
   state.closeTimer=setTimeout(function(){
-    if(!state.open){
-      kb.hidden=true; kb.style.height=""; kb.style.overflow="";
-      kb.style.marginTop="";
-      rows.forEach(function(el){ el.style.maxHeight=""; });
-      unlockBackground();
-      applyPin();
-    }
+    if(!state.open) finishClose(rows);
   },350);
 }
-/* ---------- wiring ---------- */
-[mainInput,drawerInput].forEach(function(input){
-  /* a real tap opens the in-app keyboard; programmatic focus (page
-     arrival, drawer opening, new chat) never pops it up uninvited */
-  input.addEventListener("pointerdown",function(e){
-    if(!mobile()) return;
-    if(state.open&&state.target===input) return; /* caret tap: native */
-    /* Opening tap: stop the browser's focus scroll-into-view / zoom
-       before it can move the sheet, lock the background, open the
-       in-app keyboard in flow, then focus without scrolling. */
-    e.preventDefault();
-    var wasFocused=document.activeElement===input;
-    openKb(input);
-    focusTarget();
-    if(!wasFocused){
-      var end=input.value.length;
-      try{ input.setSelectionRange(end,end); }catch(err){}
-    }
-  });
-  input.addEventListener("click",function(){
-    if(mobile()&&!state.open) openKb(input);
-    if(state.open&&state.target===input){
-      updateAutoCap(); renderSuggestions();
-      if(effShift()!==lastEffShift) renderKeys();
-    }
-  });
-  input.addEventListener("input",function(){
-    if(state.open&&state.target===input) renderSuggestions();
-  });
-  input.addEventListener("keydown",function(e){
-    if(e.key==="Enter"&&!e.shiftKey) recordHistory(input);
-  },true);
-  /* hardware keyboards at phone widths still type, readonly or not */
-  input.addEventListener("keydown",function(e){
-    if(!mobile()||e.metaKey||e.ctrlKey||e.altKey) return;
-    if(e.key==="Enter"&&e.shiftKey){
-      e.preventDefault(); state.target=input; insertText("\n");
-    }else if(e.key==="Backspace"){
-      e.preventDefault(); state.target=input; deleteBackward();
-    }else if(e.key==="Delete"){
-      e.preventDefault(); state.target=input;
-      var r=caretRange(input);
-      if(r[0]===r[1]&&r[0]<input.value.length){
-        input.value=input.value.slice(0,r[0])+input.value.slice(r[0]+1);
-        try{ input.setSelectionRange(r[0],r[0]); }catch(err){}
-        afterEdit();
-      }else if(r[0]!==r[1]) deleteBackward();
-    }else if(e.key&&e.key.length===1){
-      e.preventDefault(); state.target=input; insertText(e.key);
-    }
-  });
-  input.addEventListener("paste",function(e){
-    if(!mobile()) return;
-    var text=e.clipboardData&&e.clipboardData.getData("text");
-    if(text){ e.preventDefault(); state.target=input; insertText(text); }
-  });
-});
-/* send / language / suggestion chips keep the caret while tapped */
+/* ---------- wiring: every mobile text field, one keyboard ---------- */
+function activateField(input){
+  var wasFocused=document.activeElement===input;
+  openKb(input);
+  focusTarget();
+  if(!wasFocused){
+    var end=input.value.length;
+    try{ input.setSelectionRange(end,end); }catch(err){}
+  }
+  updateAutoCap(); renderSuggestions(); updateAccessory();
+}
+/* a real tap on any text field (or its label) opens the in-app
+   keyboard; the device keyboard never appears because every field
+   is readonly + inputmode="none" on phones */
 document.addEventListener("pointerdown",function(e){
-  if(!state.open||!e.target.closest) return;
+  if(!mobile()||!e.target.closest) return;
   if(e.target.closest(".ios-kb")) return;
+  var field=e.target.closest("input,textarea");
+  if(!field){
+    var label=e.target.closest("label");
+    if(label&&label.htmlFor) field=$(label.htmlFor);
+    else if(label) field=label.querySelector("input,textarea");
+  }
+  if(field&&isTextField(field)){
+    if(state.open&&state.target===field) return; /* caret tap: native */
+    /* stop focus scroll-into-view / zoom before it can move anything,
+       open the in-app keyboard, then focus without scrolling */
+    e.preventDefault();
+    activateField(field);
+    return;
+  }
+  if(!state.open) return;
   if(e.target===state.target) return;
   if(e.target.closest("#sendBtn,#drawerSend,[data-lang-btn],.quick button,.drawer-suggestion")){
     if(e.target.closest("#sendBtn,#drawerSend")) recordHistory(state.target);
     e.preventDefault();
     return;
   }
+  /* selects and sliders take over from the keyboard */
+  if(e.target.closest("select,input[type='range']")){ closeKb(true,true); return; }
   /* any other button/link keeps the keyboard (its own flow may close
-     it via the observer below); tapping the thread/background hides it */
-  if(e.target.closest("button,a,input,textarea,select,label,[role='button']")) return;
+     it via the observer below); tapping the background hides it */
+  if(e.target.closest("button,a,input,textarea,label,[role='button']")) return;
   closeKb(false,true);
 },true);
-/* drawers, sheet, login and the side menu take over from the keyboard */
+document.addEventListener("click",function(e){
+  if(!mobile()||!e.target.closest) return;
+  var field=e.target.closest("input,textarea");
+  if(field&&isTextField(field)&&(!state.open||state.target!==field))
+    activateField(field);
+  else if(field&&state.open&&state.target===field){
+    updateAutoCap(); renderSuggestions();
+    if(effShift()!==lastEffShift) renderKeys();
+  }else if(state.open&&e.target.closest("button")){
+    setTimeout(function(){
+      if(state.open){ renderSuggestions(); updateAccessory(); }
+    },30);
+  }
+});
+/* programmatic focus (validation, eye toggle, field navigation)
+   retargets an open keyboard; it never pops one up uninvited */
+document.addEventListener("focusin",function(e){
+  if(!mobile()||!state.open) return;
+  var field=e.target;
+  if(isTextField(field)&&field!==state.target) openKb(field);
+});
+document.addEventListener("input",function(e){
+  if(state.open&&state.target===e.target) renderSuggestions();
+});
+/* hardware keyboards at phone widths still type, readonly or not */
+document.addEventListener("keydown",function(e){
+  if(!mobile()||e.metaKey||e.ctrlKey||e.altKey) return;
+  var input=e.target;
+  if(!isTextField(input)) return;
+  if(e.key==="Enter"&&isChat(input)&&!e.shiftKey) recordHistory(input);
+  if(e.key==="Enter"){
+    e.preventDefault();
+    if(state.target!==input){ state.target=input;
+      state.kind=isChat(input)?"chat":"form";
+      state.variant=fieldVariant(input); }
+    if(e.shiftKey&&(isChat(input)||state.variant==="multiline"))
+      insertText("\n");
+    else pressReturn();
+  }else if(e.key==="Backspace"){
+    e.preventDefault(); state.target=input;
+    state.kind=isChat(input)?"chat":"form";
+    state.variant=fieldVariant(input); deleteBackward();
+  }else if(e.key==="Delete"){
+    e.preventDefault(); state.target=input;
+    state.kind=isChat(input)?"chat":"form";
+    state.variant=fieldVariant(input);
+    var r=caretRange(input);
+    if(r[0]===r[1]&&r[0]<input.value.length){
+      input.value=input.value.slice(0,r[0])+input.value.slice(r[0]+1);
+      try{ input.setSelectionRange(r[0],r[0]); }catch(err){}
+      afterEdit();
+    }else if(r[0]!==r[1]) deleteBackward();
+  }else if(e.key&&e.key.length===1){
+    e.preventDefault(); state.target=input;
+    state.kind=isChat(input)?"chat":"form";
+    state.variant=fieldVariant(input); insertText(e.key);
+  }
+});
+document.addEventListener("paste",function(e){
+  if(!mobile()||!isTextField(e.target)) return;
+  var text=e.clipboardData&&e.clipboardData.getData("text");
+  if(text){
+    e.preventDefault();
+    state.target=e.target;
+    state.kind=isChat(e.target)?"chat":"form";
+    state.variant=fieldVariant(e.target);
+    insertText(text);
+  }
+});
+/* overlays that host fields (login, side menu, both drawers) keep
+   the keyboard while its field is inside them; anything else taking
+   over, or the host closing under the field, dismisses it */
 function syncOverlays(){
-  if(!state.open) return;
+  if(!state.open||!state.target) return;
   var drawer=$("appDrawer"), left=$("leftDrawer"), sheet=$("sheet"),
-      login=$("loginScrim");
-  if(left&&left.classList.contains("open")) closeKb(true);
-  else if(sheet&&sheet.classList.contains("open")) closeKb(true);
-  else if(login&&!login.hidden) closeKb(true);
-  else if(document.body.classList.contains("menu-open")) closeKb(true);
-  else if(state.target===drawerInput&&drawer&&!drawer.classList.contains("open")) closeKb(true);
+      login=$("loginScrim"), sidebar=$("sidebar"), t=state.target;
+  function inside(el){ return !!(el&&el.contains(t)); }
+  if(sheet&&sheet.classList.contains("open")&&!inside(sheet))
+    closeKb(true,true);
+  else if(login&&!login.hidden&&!inside(login)) closeKb(true,true);
+  else if(login&&login.hidden&&inside(login)) closeKb(true,true);
+  else if(left&&left.classList.contains("open")&&!inside(left)&&
+          t!==drawerInput) closeKb(true,true);
+  else if(left&&!left.classList.contains("open")&&inside(left))
+    closeKb(true,true);
+  else if(document.body.classList.contains("menu-open")&&!inside(sidebar))
+    closeKb(true,true);
+  else if(!document.body.classList.contains("menu-open")&&inside(sidebar))
+    closeKb(true,true);
+  else if(drawer&&!drawer.classList.contains("open")&&inside(drawer))
+    closeKb(true,true);
 }
 if("MutationObserver" in window){
   var mo=new MutationObserver(syncOverlays);
@@ -10011,16 +10552,21 @@ if("MutationObserver" in window){
     if(el) mo.observe(el,{attributes:true,attributeFilter:["class"]});
   });
   var loginEl=$("loginScrim");
-  if(loginEl) mo.observe(loginEl,{attributes:true,attributeFilter:["hidden"]});
+  if(loginEl) mo.observe(loginEl,{attributes:true,attributeFilter:["hidden","class"]});
 }
 document.addEventListener("tai:chat-lang",function(){
-  if(state.open){ renderKeys(); renderSuggestions(); }
+  if(state.open){
+    renderKeys(); renderSuggestions(); updateAccessory();
+    scrollFieldIntoView(state.target);
+  }
 });
 ["composer","drawerComposer"].forEach(function(id){
   var form=$(id);
   if(form) form.addEventListener("submit",function(){
     setTimeout(function(){
-      if(state.open){ updateAutoCap(); renderSuggestions(); scrollThreadBottom(); }
+      if(state.open&&state.kind==="chat"){
+        updateAutoCap(); renderSuggestions(); scrollThreadBottom();
+      }
     },40);
   });
 });
@@ -10041,22 +10587,140 @@ if(mq){
 window.addEventListener("orientationchange",function(){
   setTimeout(function(){
     applyInputMode();
-    if(state.open){ capturePin(); applyPin(); }
+    if(state.open){
+      capturePin(); applyPin(); syncFormHeight();
+      scrollFieldIntoView(state.target);
+    }
   },140);
 });
 window.addEventListener("hashchange",function(){
-  /* leaving the chat views dismisses the keyboard; arriving at the
-     Live Test Chat keeps it attached to the same composer */
-  if(state.open&&state.target===mainInput&&location.hash!=="#live-chat"&&
+  if(!state.open) return;
+  /* leaving a view dismisses its keyboard; the drawer chat and the
+     Live Test Chat composer keep theirs across their own routes */
+  if(state.kind==="form") closeKb(true,true);
+  else if(state.target===mainInput&&location.hash!=="#live-chat"&&
      location.hash!=="#top"&&location.hash!=="") closeKb(true);
 });
+
+/* ---------- mobile scroll fade: header + text input ----------
+   Scroll down through content (scrollTop increasing past a small
+   threshold) and the header/composer fade away together; scroll
+   back up and they fade in. Hysteresis (56px down / 28px up, and
+   always visible near the top) keeps tiny movements from flickering
+   them. Never hidden while the keyboard is open, while typing,
+   while a drawer/sheet/modal owns the screen, or while streaming;
+   tapping the bottom area brings them straight back. */
+(function(){
+  var chatEl=$("chat"), drawerThreadEl=$("drawerThread");
+  function streaming(sel){ return !!document.querySelector(sel); }
+  function mainLocked(){
+    if(state.open||reduced) return true;
+    if(document.activeElement===mainInput) return true;
+    var b=document.body.classList;
+    if(b.contains("menu-open")||b.contains("drawer-open")||
+       b.contains("left-drawer-open")) return true;
+    var sheet=$("sheet"), login=$("loginScrim"), reader=$("readerScrim");
+    if(sheet&&sheet.classList.contains("open")) return true;
+    if(login&&!login.hidden) return true;
+    if(reader&&!reader.hidden) return true;
+    if(streaming(".send-btn.streaming")) return true;
+    return false;
+  }
+  function drawerLocked(){
+    if(state.open||reduced) return true;
+    if(document.activeElement===drawerInput) return true;
+    var drawer=$("appDrawer"), left=$("leftDrawer"),
+        sheet=$("sheet"), login=$("loginScrim");
+    if(!drawer||!drawer.classList.contains("open")) return true;
+    if(left&&left.classList.contains("open")) return true;
+    if(sheet&&sheet.classList.contains("open")) return true;
+    if(login&&!login.hidden) return true;
+    if(streaming(".drawer-send.streaming")) return true;
+    return false;
+  }
+  function tracker(cls,locked){
+    var last=null, accum=0, hidden=false, userUntil=0;
+    return {
+      markUser:function(){ userUntil=Date.now()+900; },
+      scroll:function(y){
+        if(!mobile()){ this.show(); last=y; return; }
+        if(locked()){ this.show(); last=y; accum=0; return; }
+        if(last===null){ last=y; return; }
+        var dy=y-last; last=y;
+        if(y<70){ accum=0; this.show(); return; }
+        if(!dy) return;
+        /* programmatic scrolls (streaming auto-follow, anchor jumps,
+           field scroll-into-view) never hide the chrome: only a
+           real user scroll gesture counts toward fading out */
+        if(dy>0&&Date.now()>userUntil){ accum=0; return; }
+        accum=(accum>0)===(dy>0)?accum+dy:dy;
+        if(accum>56&&y>140){ hidden=true;
+          document.body.classList.add(cls); accum=0; }
+        else if(accum<-28){ this.show(); accum=0; }
+      },
+      show:function(){
+        hidden=false; accum=0;
+        document.body.classList.remove(cls);
+      },
+      reset:function(y){ last=y; this.show(); }
+    };
+  }
+  var mainChrome=tracker("chrome-hidden",mainLocked);
+  var drawerChrome=tracker("drawer-chrome-hidden",drawerLocked);
+  ["wheel","touchmove"].forEach(function(ev){
+    window.addEventListener(ev,function(){ mainChrome.markUser(); },
+      {passive:true});
+    if(drawerThreadEl) drawerThreadEl.addEventListener(ev,function(){
+      drawerChrome.markUser();
+    },{passive:true});
+  });
+  window.addEventListener("scroll",function(){
+    if(document.body.dataset.route==="live-chat") return;
+    mainChrome.scroll(window.scrollY||0);
+  },{passive:true});
+  if(chatEl) chatEl.addEventListener("scroll",function(){
+    if(document.body.dataset.route!=="live-chat") return;
+    mainChrome.scroll(chatEl.scrollTop);
+  },{passive:true});
+  if(drawerThreadEl) drawerThreadEl.addEventListener("scroll",function(){
+    drawerChrome.scroll(drawerThreadEl.scrollTop);
+  },{passive:true});
+  /* tapping the bottom area brings the composer straight back */
+  document.addEventListener("pointerdown",function(e){
+    if(!mobile()) return;
+    if(e.clientY>window.innerHeight-96){
+      mainChrome.show(); drawerChrome.show();
+    }
+  },true);
+  document.addEventListener("focusin",function(e){
+    if(e.target===mainInput) mainChrome.show();
+    if(e.target===drawerInput) drawerChrome.show();
+  });
+  window.addEventListener("hashchange",function(){
+    mainChrome.reset(window.scrollY||0);
+    drawerChrome.show();
+  });
+  if(mq){
+    var onMq=function(){
+      if(!mobile()){ mainChrome.show(); drawerChrome.show(); }
+    };
+    if(mq.addEventListener) mq.addEventListener("change",onMq);
+    else if(mq.addListener) mq.addListener(onMq);
+  }
+})();
 
 buildKb();
 applyInputMode();
 window.TAIKeyboard={
-  open:function(which){ openKb(which==="drawer"?drawerInput:mainInput); },
+  open:function(which){
+    var input=which==="drawer"?drawerInput
+      :which==="main"||!which?mainInput
+      :typeof which==="string"?$(which):which;
+    if(input) activateField(input);
+  },
   close:function(){ closeKb(false,true); },
-  isOpen:function(){ return state.open; }
+  isOpen:function(){ return state.open; },
+  target:function(){ return state.target; }
 };
 })();
 </script>
