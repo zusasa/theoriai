@@ -2458,6 +2458,367 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
   .drawer-suggestion:hover,.drawer-icon-btn:hover{transform:none}
 }
 
+/* =====================================================================
+   Scroll repair + hover toolkit / guided help
+   The chat thread is the single scroll area: header, suggestions and
+   composer stay pinned, the page behind it never fights for the wheel
+   or the swipe, and streaming only follows when you are at the bottom.
+   ===================================================================== */
+:root{--composer-space:122px; --app-h:100dvh; --kb-offset:0px}
+@media (max-width:640px){:root{--composer-space:84px}}
+
+/* refined, visible scrollbars on every real scroll area */
+.chat,.drawer-thread,.drawer-app-view,.side-scroll,.quick,.drawer-suggestions,
+.drawer-config,.presets{scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--sky) 62%,transparent) transparent;
+  -webkit-overflow-scrolling:touch; touch-action:pan-y}
+.chat::-webkit-scrollbar,.drawer-thread::-webkit-scrollbar,
+.drawer-app-view::-webkit-scrollbar,.side-scroll::-webkit-scrollbar,
+.quick::-webkit-scrollbar,.drawer-suggestions::-webkit-scrollbar,
+.drawer-config::-webkit-scrollbar,.presets::-webkit-scrollbar{width:8px; height:8px}
+.chat::-webkit-scrollbar-thumb,.drawer-thread::-webkit-scrollbar-thumb,
+.drawer-app-view::-webkit-scrollbar-thumb,.side-scroll::-webkit-scrollbar-thumb,
+.quick::-webkit-scrollbar-thumb,.drawer-suggestions::-webkit-scrollbar-thumb,
+.drawer-config::-webkit-scrollbar-thumb,.presets::-webkit-scrollbar-thumb{
+  background:color-mix(in srgb,var(--sky) 58%,transparent); border-radius:99px;
+  border:2px solid transparent; background-clip:padding-box}
+.chat::-webkit-scrollbar-thumb:hover,.drawer-thread::-webkit-scrollbar-thumb:hover{
+  background:var(--sky); background-clip:padding-box}
+.chat::-webkit-scrollbar-track,.drawer-thread::-webkit-scrollbar-track,
+.drawer-app-view::-webkit-scrollbar-track,.side-scroll::-webkit-scrollbar-track,
+.quick::-webkit-scrollbar-track,.drawer-suggestions::-webkit-scrollbar-track,
+.drawer-config::-webkit-scrollbar-track,.presets::-webkit-scrollbar-track{background:transparent}
+
+/* home preview: wheel/touch chains to the page once the thread ends,
+   instead of trapping the scroll inside the hero card */
+.chat{scroll-behavior:auto; overscroll-behavior:auto; scroll-padding-bottom:20px}
+.side-scroll{min-height:0}
+.quick{max-height:112px; overflow-y:auto; overscroll-behavior:contain;
+  padding-right:4px; scroll-padding-bottom:6px}
+.drawer-suggestions{max-height:148px; overflow-y:auto; overscroll-behavior:contain}
+.drawer-config{max-height:82px; overflow-y:auto; overscroll-behavior:contain}
+.drawer-thread{scroll-padding-bottom:20px}
+.app-drawer{height:var(--app-h,100dvh); max-height:var(--app-h,100dvh)}
+.composer-wrap{bottom:var(--kb-offset,0px)}
+
+/* ---- Live Test Chat: full-height app view, one scroll area ---- */
+body[data-route="live-chat"]{overflow:hidden}
+body[data-route="live-chat"] .main{height:var(--app-h,100dvh); min-height:0;
+  display:flex; flex-direction:column}
+body[data-route="live-chat"] .topbar{flex:none}
+body[data-route="live-chat"] main{flex:1; min-height:0; min-width:0; display:flex}
+body[data-route="live-chat"] .hero{flex:1; min-height:0; min-width:0; display:flex;
+  padding:20px 0 calc(var(--composer-space) + 10px)}
+body[data-route="live-chat"] .hero .wrap{flex:1; min-height:0; min-width:0;
+  width:100%; display:flex; flex-direction:column}
+body[data-route="live-chat"] .live-head{flex:none; min-width:0; max-width:100%}
+body[data-route="live-chat"] .hero .wrap>*{min-width:0; max-width:100%}
+.live-head .live-config{max-width:100%}
+.live-head .live-config>span:last-child{overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; min-width:0}
+body[data-route="live-chat"] .thread{flex:1; min-height:0; width:100%;
+  display:flex; flex-direction:column; margin-top:18px}
+body[data-route="live-chat"] .thread-head{flex:none}
+body[data-route="live-chat"] .chat{flex:1; min-height:0; max-height:none;
+  overscroll-behavior:contain; padding-bottom:22px}
+body[data-route="live-chat"] .quick{flex:none}
+.chat-shell{position:relative; display:flex; flex-direction:column; min-height:0}
+body[data-route="live-chat"] .chat-shell{flex:1; min-height:0}
+body:not([data-route="live-chat"]) .chat-shell .chat{flex:none}
+.drawer-thread-shell{position:relative; flex:1; min-height:0;
+  display:flex; flex-direction:column}
+.drawer-thread-shell .drawer-thread{flex:1; min-height:0}
+
+/* scroll-to-latest pill */
+.scroll-latest{position:absolute; right:14px; bottom:14px; z-index:6;
+  display:inline-flex; align-items:center; gap:7px; min-height:42px;
+  padding:9px 16px 9px 13px; border-radius:999px; font-size:.88rem; font-weight:680;
+  color:#ffffff; background:linear-gradient(150deg,#38bdf8,#0369a1);
+  border:1px solid rgba(186,230,253,.65);
+  box-shadow:0 16px 34px -12px rgba(2,132,199,.85),0 0 22px rgba(14,165,233,.35),
+    inset 0 1px 0 rgba(255,255,255,.5);
+  opacity:0; transform:translateY(10px) scale(.94); pointer-events:none;
+  transition:opacity .28s ease,transform .34s var(--spring),box-shadow .25s}
+.scroll-latest.show{opacity:1; transform:none; pointer-events:auto}
+.scroll-latest:hover{transform:translateY(-2px) scale(1.03);
+  box-shadow:0 20px 40px -12px rgba(2,132,199,.95),0 0 28px rgba(14,165,233,.5),
+    inset 0 1px 0 rgba(255,255,255,.5)}
+.scroll-latest:active{transform:scale(.95)}
+.scroll-latest[hidden]{display:none!important}
+
+/* ---- help buttons ---- */
+.help-tool{position:relative}
+.help-tool::after{content:""; position:absolute; inset:-4px; border-radius:50%;
+  border:2px solid rgba(56,189,248,.55); opacity:0; pointer-events:none;
+  animation:helpPing 2.6s ease-out infinite}
+body.help-seen .help-tool::after{animation:none; opacity:0}
+@keyframes helpPing{0%{transform:scale(.82); opacity:.85}55%,100%{transform:scale(1.18); opacity:0}}
+.help-pill{display:inline-flex; align-items:center; gap:8px; margin:18px 0 0 10px;
+  min-height:42px; padding:8px 16px 8px 10px; border-radius:999px; vertical-align:top;
+  background:var(--ink); color:var(--bg); font-weight:680; font-size:.9rem;
+  border:1px solid color-mix(in srgb,var(--sky) 55%,transparent);
+  box-shadow:0 14px 30px -14px rgba(2,32,54,.65),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .25s var(--spring),box-shadow .25s,background .2s}
+.help-pill .help-q{display:grid; place-items:center; width:24px; height:24px;
+  border-radius:50%; background:linear-gradient(150deg,#38bdf8,#0369a1); color:#fff;
+  font-weight:800; font-size:.9rem; box-shadow:0 0 14px rgba(14,165,233,.55)}
+.help-pill:hover{transform:translateY(-2px);
+  box-shadow:0 20px 38px -14px rgba(2,132,199,.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.help-pill:active{transform:scale(.96)}
+
+/* ---- hover toolkit tooltip (single floating bubble, never clipped) ---- */
+.tip-bubble{position:fixed; z-index:700; left:0; top:0; max-width:min(280px,calc(100vw - 24px));
+  padding:10px 13px; border-radius:14px; pointer-events:none;
+  background:color-mix(in srgb,var(--ink) 94%,var(--sky) 6%); color:var(--bg);
+  border:1px solid color-mix(in srgb,var(--sky) 60%,transparent);
+  box-shadow:0 20px 44px -16px rgba(2,32,54,.65),0 0 0 1px rgba(56,189,248,.14),
+    inset 0 1px 0 rgba(255,255,255,.16);
+  opacity:0; transform:translateY(5px) scale(.96); transform-origin:50% 100%;
+  transition:opacity .18s ease,transform .24s var(--spring)}
+.tip-bubble.below{transform:translateY(-5px) scale(.96); transform-origin:50% 0}
+.tip-bubble.show{opacity:1; transform:none}
+.tip-bubble[hidden]{display:none!important}
+.tip-bubble b{display:flex; align-items:center; gap:7px; font-size:.88rem;
+  font-weight:700; letter-spacing:-.01em; line-height:1.3}
+.tip-bubble b::before{content:""; flex:none; width:7px; height:7px; border-radius:50%;
+  background:var(--sky); box-shadow:0 0 10px rgba(56,189,248,.9)}
+.tip-bubble span{display:block; margin-top:3px; font-size:.82rem; line-height:1.45;
+  opacity:.78; font-weight:520}
+.tip-bubble span:empty{display:none}
+
+/* ---- guided help tour ---- */
+.tour-highlight{position:fixed; z-index:710; left:0; top:0; width:0; height:0;
+  border-radius:18px; pointer-events:none; opacity:0;
+  border:2px solid var(--sky);
+  box-shadow:0 0 0 9999px rgba(0,10,20,.56),0 0 0 5px rgba(56,189,248,.28),
+    0 0 34px rgba(14,165,233,.55);
+  transition:left .38s var(--ease),top .38s var(--ease),width .38s var(--ease),
+    height .38s var(--ease),opacity .3s ease}
+.tour-highlight.show{opacity:1}
+.tour-highlight[hidden]{display:none!important}
+.tour-card{position:fixed; z-index:720; left:16px; top:16px; width:min(360px,calc(100vw - 32px));
+  padding:20px 20px 16px; border-radius:24px; color:var(--ink);
+  background:var(--glass); border:1px solid color-mix(in srgb,var(--sky) 42%,var(--line));
+  backdrop-filter:blur(22px) saturate(1.6); -webkit-backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:0 36px 80px -28px rgba(2,32,54,.7),0 0 0 1px rgba(56,189,248,.12),
+    inset 0 1px 0 rgba(255,255,255,.75);
+  opacity:0; transform:translateY(14px) scale(.97);
+  transition:opacity .3s ease,transform .4s var(--spring),left .38s var(--ease),top .38s var(--ease)}
+html[data-theme="dark"] .tour-card{background:rgba(5,18,30,.94);
+  box-shadow:0 36px 80px -24px rgba(0,0,0,.95),0 0 30px rgba(14,165,233,.18),
+    inset 0 1px 0 rgba(186,230,253,.16)}
+.tour-card.show{opacity:1; transform:none}
+.tour-card[hidden]{display:none!important}
+.tour-top{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.tour-badge{display:inline-flex; align-items:center; gap:7px; padding:5px 11px;
+  border-radius:999px; background:var(--sky-soft); color:var(--sky-strong);
+  border:1px solid rgba(56,189,248,.45); font-size:.72rem; font-weight:780;
+  letter-spacing:.09em; text-transform:uppercase}
+.tour-count{color:var(--faint); font-size:.82rem; font-weight:650}
+.tour-close{margin-left:auto; width:36px; height:36px; border-radius:50%;
+  display:grid; place-items:center; color:var(--muted);
+  transition:background .2s,color .2s,transform .25s var(--spring)}
+.tour-close:hover{background:var(--sky-soft); color:var(--sky-strong); transform:rotate(90deg)}
+.tour-card h3{font-size:1.22rem; font-weight:700; letter-spacing:-.026em; line-height:1.2}
+.tour-card p{margin-top:8px; color:var(--muted); font-size:.96rem; line-height:1.58}
+.tour-dots{display:flex; gap:6px; margin:16px 0 14px}
+.tour-dots i{height:6px; flex:1; border-radius:99px; background:var(--line);
+  transition:background .3s ease,box-shadow .3s ease}
+.tour-dots i.done{background:color-mix(in srgb,var(--sky) 55%,transparent)}
+.tour-dots i.on{background:linear-gradient(90deg,#38bdf8,#0369a1);
+  box-shadow:0 0 12px rgba(14,165,233,.65)}
+.tour-actions{display:flex; align-items:center; gap:8px}
+.tour-skip{min-height:44px; padding:9px 12px; border-radius:999px;
+  color:var(--muted); font-weight:640; font-size:.92rem;
+  transition:background .2s,color .2s}
+.tour-skip:hover{background:var(--sky-soft); color:var(--sky-strong)}
+.tour-back{min-height:44px; padding:9px 16px; border-radius:999px; font-weight:650;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  transition:transform .2s var(--spring),border-color .2s,opacity .2s}
+.tour-back:hover{border-color:var(--sky); transform:translateY(-1px)}
+.tour-back:disabled{opacity:.38; pointer-events:none}
+.tour-next{margin-left:auto; min-height:44px; padding:9px 20px; border-radius:999px;
+  font-weight:720; color:#ffffff; background:linear-gradient(150deg,#38bdf8,#0369a1);
+  box-shadow:0 14px 30px -12px rgba(2,132,199,.9),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .22s var(--spring),box-shadow .22s}
+.tour-next:hover{transform:translateY(-2px) scale(1.02);
+  box-shadow:0 18px 36px -12px rgba(2,132,199,.95),0 0 24px rgba(14,165,233,.4),
+    inset 0 1px 0 rgba(255,255,255,.5)}
+.tour-next:active{transform:scale(.96)}
+.tour-swap{animation:tourSwap .34s var(--ease) both}
+@keyframes tourSwap{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+@media (max-width:640px){
+  body[data-route="live-chat"] .hero{padding-top:14px}
+  body[data-route="live-chat"] .live-head h2{font-size:1.6rem; margin:7px 0 8px}
+  body[data-route="live-chat"] .live-head p{display:none}
+  body[data-route="live-chat"] .live-head .live-config{margin-top:2px}
+  .help-pill{margin-top:2px}
+  body[data-route="live-chat"] .thread{margin-top:14px}
+  .tour-card{left:12px!important; right:12px; width:auto;
+    top:auto!important; bottom:calc(var(--composer-space) + var(--kb-offset,0px) + 12px)}
+  body.tour-in-drawer .tour-card{bottom:calc(var(--drawer-composer-space,118px) + 12px)}
+  .scroll-latest{right:10px; bottom:10px}
+}
+@media (max-height:560px) and (max-width:1024px){
+  body[data-route="live-chat"] .live-head{display:none}
+  body[data-route="live-chat"] .hero{padding-top:8px}
+  .drawer-config{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .scroll-latest,.scroll-latest.show,.help-tool::after,.tour-swap{animation:none!important}
+  .tip-bubble,.tour-highlight,.tour-card,.scroll-latest{transition:none!important}
+}
+
+/* =====================================================================
+   Left app drawer — Admin Studio live demo quick actions only.
+   Strictly black and white in both themes, like the left side menu.
+   Quick actions and the Configure-this-agent cards live here, never
+   inside the right drawer. Back/close returns to the live demo with
+   conversation and configuration untouched.
+   ===================================================================== */
+.left-scrim{position:fixed; inset:0; z-index:340; background:rgba(0,0,0,.34);
+  opacity:0; pointer-events:none; transition:opacity .3s ease}
+.left-scrim.open{opacity:1; pointer-events:auto}
+.left-drawer{--ld-bg:#ffffff; --ld-ink:#000000; --ld-muted:#555555;
+  --ld-faint:#8a8a8a; --ld-line:#dcdcdc; --ld-soft:#f4f4f4; --ld-card:#ffffff;
+  position:fixed; top:0; left:0; z-index:345; width:min(404px,94vw);
+  height:var(--app-h,100dvh); max-height:var(--app-h,100dvh);
+  display:flex; flex-direction:column; color:var(--ld-ink); background:var(--ld-bg);
+  border-right:1px solid var(--ld-line); border-radius:0 28px 28px 0;
+  box-shadow:44px 0 96px -36px rgba(0,0,0,.55);
+  transform:translateX(-106%); visibility:hidden;
+  transition:transform .45s var(--ease),visibility 0s .45s}
+html[data-theme="dark"] .left-drawer{--ld-bg:#000000; --ld-ink:#ffffff;
+  --ld-muted:#bdbdbd; --ld-faint:#8a8a8a; --ld-line:#333333; --ld-soft:#161616;
+  --ld-card:#0a0a0a; box-shadow:44px 0 96px -30px rgba(0,0,0,.95)}
+.left-drawer.open{transform:none; visibility:visible;
+  transition:transform .45s var(--ease),visibility 0s}
+.left-drawer :focus-visible{outline:2px solid var(--ld-ink); outline-offset:2px}
+.left-head{flex:none; display:flex; align-items:center; gap:8px;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;
+  border-bottom:1px solid var(--ld-line)}
+.left-head-text{flex:1; min-width:0}
+.left-head h2{font-size:1.08rem; font-weight:700; letter-spacing:-.02em; line-height:1.25;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.left-head small{display:block; color:var(--ld-muted); font-size:.8rem; line-height:1.35;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.left-icon-btn{width:40px; height:40px; flex:none; border-radius:50%;
+  display:grid; place-items:center; color:var(--ld-ink);
+  border:1px solid transparent;
+  transition:background .2s,transform .25s var(--spring),border-color .2s}
+.left-icon-btn:hover{background:var(--ld-soft); border-color:var(--ld-line);
+  transform:translateY(-1px)}
+.left-icon-btn:active{transform:scale(.93)}
+.left-body{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:18px 18px 22px; scrollbar-width:thin;
+  scrollbar-color:var(--ld-faint) transparent; -webkit-overflow-scrolling:touch;
+  touch-action:pan-y}
+.left-body::-webkit-scrollbar{width:8px}
+.left-body::-webkit-scrollbar-thumb{background:var(--ld-faint); border-radius:99px;
+  border:2px solid transparent; background-clip:padding-box}
+.left-body::-webkit-scrollbar-track{background:transparent}
+.left-foot{flex:none; padding:12px 16px calc(14px + var(--safe-bottom));
+  border-top:1px solid var(--ld-line); background:var(--ld-bg)}
+.left-back-live{width:100%; min-height:50px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  background:var(--ld-ink); color:var(--ld-bg); font-weight:700; font-size:.96rem;
+  transition:transform .22s var(--spring),opacity .2s}
+.left-back-live:hover{transform:translateY(-1px); opacity:.88}
+.left-back-live:active{transform:scale(.98)}
+.left-section{padding:0; margin:0}
+.left-section[hidden]{display:none!important}
+.left-section.show{animation:riseIn .45s var(--ease) both}
+.left-intro{display:flex; align-items:center; gap:13px; padding:18px;
+  border:1px solid var(--ld-line); border-radius:22px; background:var(--ld-card);
+  margin-bottom:18px}
+.left-intro .avatar{width:50px; height:50px; font-size:1.15rem;
+  background:var(--ld-ink); color:var(--ld-bg); box-shadow:none}
+.left-intro b{display:block; font-size:1.02rem; letter-spacing:-.015em; line-height:1.3}
+.left-intro small{color:var(--ld-muted); display:block; font-size:.85rem; line-height:1.4}
+.left-online{margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:6px;
+  color:var(--ld-muted); font-size:.78rem; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase}
+.left-online::before{content:""; width:8px; height:8px; border-radius:50%;
+  background:var(--ld-ink)}
+.left-sec-label{font-size:.74rem; font-weight:700; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--ld-faint); margin:20px 2px 10px}
+.left-sec-label:first-child{margin-top:2px}
+.left-cards{display:grid; gap:9px}
+.left-card{display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+  padding:15px 16px; border:1px solid var(--ld-line); border-radius:19px;
+  background:var(--ld-card); color:var(--ld-ink);
+  transition:transform .22s var(--ease),border-color .2s,background .2s}
+button.left-card:hover{transform:translateX(3px); border-color:var(--ld-ink);
+  background:var(--ld-soft)}
+button.left-card:active{transform:scale(.985)}
+.left-card .ic{flex:none; width:42px; height:42px; border-radius:13px;
+  display:grid; place-items:center; background:var(--ld-soft);
+  border:1px solid var(--ld-line); color:var(--ld-ink)}
+.left-card b{display:block; font-size:.97rem; line-height:1.3; letter-spacing:-.01em}
+.left-card small{color:var(--ld-muted); font-size:.84rem; display:block; line-height:1.42}
+.left-card .chev{margin-left:auto; flex:none; color:var(--ld-faint);
+  transition:transform .25s var(--spring)}
+button.left-card:hover .chev{transform:translateX(3px)}
+.left-note{color:var(--ld-muted); font-size:.9rem; line-height:1.58; margin:2px 2px 16px}
+.left-config-card{border:1px solid var(--ld-line); border-radius:22px;
+  background:var(--ld-card); padding:18px; margin-bottom:12px}
+.left-config-card>h3{font-size:1rem; font-weight:700; letter-spacing:-.015em}
+.left-config-card>p{color:var(--ld-muted); font-size:.88rem; line-height:1.5; margin:5px 0 14px}
+.left-field{margin-bottom:13px}
+.left-field:last-child{margin-bottom:0}
+.left-field label{display:block; font-weight:650; font-size:.87rem; margin-bottom:6px}
+.left-field input,.left-field select,.left-field textarea{width:100%; min-height:48px;
+  padding:11px 14px; border-radius:14px; border:1px solid var(--ld-line);
+  background:var(--ld-soft); color:var(--ld-ink); outline:none;
+  transition:border-color .2s,box-shadow .2s}
+.left-field textarea{min-height:84px; resize:vertical; line-height:1.5}
+.left-field input:focus,.left-field select:focus,.left-field textarea:focus{
+  border-color:var(--ld-ink); box-shadow:0 0 0 3px var(--ld-soft)}
+.left-field input::placeholder{color:var(--ld-faint)}
+.left-two{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+.left-presets{display:flex; flex-wrap:wrap; gap:7px; max-height:168px;
+  overflow-y:auto; overscroll-behavior:contain; padding:2px; scrollbar-width:thin;
+  scrollbar-color:var(--ld-faint) transparent}
+.left-presets button{min-height:40px; padding:8px 13px; border-radius:999px;
+  border:1px solid var(--ld-line); background:var(--ld-card); color:var(--ld-ink);
+  font-size:.87rem; font-weight:580;
+  transition:background .18s,color .18s,border-color .18s,transform .18s var(--spring)}
+.left-presets button:hover{border-color:var(--ld-ink); transform:translateY(-1px)}
+.left-presets button[aria-pressed="true"]{background:var(--ld-ink); color:var(--ld-bg);
+  border-color:var(--ld-ink); font-weight:700}
+.left-presets button[hidden]{display:none!important}
+.left-pills{display:flex; flex-wrap:wrap; gap:7px}
+.left-pills button{min-height:42px; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--ld-line); background:var(--ld-card); color:var(--ld-ink);
+  font-size:.88rem; font-weight:600;
+  transition:background .18s,color .18s,border-color .18s,transform .18s var(--spring)}
+.left-pills button:hover{border-color:var(--ld-ink); transform:translateY(-1px)}
+.left-pills button[aria-pressed="true"]{background:var(--ld-ink); color:var(--ld-bg);
+  border-color:var(--ld-ink)}
+.left-kv{display:grid; border:1px solid var(--ld-line); border-radius:16px; overflow:hidden}
+.left-kv div{display:flex; justify-content:space-between; gap:16px; padding:12px 14px;
+  background:var(--ld-soft); font-size:.9rem}
+.left-kv div+div{border-top:1px solid var(--ld-line)}
+.left-kv span{color:var(--ld-muted)}
+.left-kv b{text-align:right; letter-spacing:-.01em; overflow-wrap:anywhere}
+.left-primary{width:100%; min-height:52px; margin-top:16px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  background:var(--ld-ink); color:var(--ld-bg); font-weight:720; font-size:.97rem;
+  transition:transform .22s var(--spring),opacity .2s}
+.left-primary:hover{transform:translateY(-1px); opacity:.88}
+.left-primary:active{transform:scale(.98)}
+@media (max-width:640px){
+  .left-drawer{width:min(420px,94vw); border-radius:0 26px 26px 0}
+  .left-body{padding:16px 14px 20px}
+  .left-two{grid-template-columns:1fr}
+  body.left-drawer-open .toast-stack{top:calc(76px + env(safe-area-inset-top,0px)); bottom:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .left-drawer,.left-scrim,.left-section.show{animation:none!important; transition:none!important}
+  button.left-card:hover,.left-presets button:hover,.left-pills button:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -2620,6 +2981,9 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
           <span id="liveConfig">Ava · Bright Dental Studio</span>
         </span>
+        <button class="help-pill" id="liveHelpBtn" type="button" aria-haspopup="dialog">
+          <span class="help-q" aria-hidden="true">?</span>Guided help
+        </button>
       </div>
       <div class="thread" aria-label="Live agent preview">
         <div class="thread-head">
@@ -2628,6 +2992,9 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
           <span class="online">Online</span>
           <span class="live-badge">Live demo</span>
           <span class="thread-tools">
+            <button class="thread-tool help-tool" id="helpBtn" type="button" aria-label="Open guided help tour" aria-haspopup="dialog">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg>
+            </button>
             <button class="thread-tool" id="threadNewChat" type="button" aria-label="New chat" title="New chat">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
@@ -2636,7 +3003,12 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
             </button>
           </span>
         </div>
-        <div class="chat" id="chat" aria-live="polite"></div>
+        <div class="chat-shell">
+          <div class="chat" id="chat" aria-live="polite" aria-label="Conversation with the live agent. Scroll to read earlier messages."></div>
+          <button class="scroll-latest" id="chatLatest" type="button" hidden aria-label="Scroll to latest message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>Latest
+          </button>
+        </div>
         <div class="quick" id="quick"></div>
       </div>
 
@@ -3280,10 +3652,13 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
         <span class="drawer-head-sub"><span class="live-dot" aria-hidden="true"></span><span id="drawerHeadSub">Live demo · Online</span></span>
       </span>
     </div>
+    <button class="drawer-icon-btn help-tool" id="drawerHelpBtn" type="button" aria-label="Open guided help tour" aria-haspopup="dialog">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg>
+    </button>
     <button class="drawer-icon-btn" id="drawerChatNew" type="button" aria-label="New chat" title="New chat">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     </button>
-    <button class="drawer-icon-btn" id="drawerAppBtn" type="button" aria-label="App actions and configuration" aria-pressed="false" title="App actions">
+    <button class="drawer-icon-btn" id="drawerAppBtn" type="button" aria-label="Quick actions, opens the left drawer" aria-pressed="false" aria-haspopup="dialog" title="Quick actions">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
     </button>
     <button class="drawer-icon-btn" id="drawerClose" type="button" aria-label="Close live demo drawer" title="Close">
@@ -3307,6 +3682,7 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
   </div>
 
   <div class="drawer-chat-view" id="drawerChatView">
+    <div class="drawer-thread-shell">
     <div class="drawer-thread" id="drawerThread">
       <div class="drawer-welcome" id="drawerWelcome">
         <span class="drawer-welcome-avatar drawer-live-avatar" id="drawerWelcomeAvatar" aria-hidden="true">A</span>
@@ -3315,6 +3691,10 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
         <p class="drawer-welcome-meta" id="drawerWelcomeMeta">Bright Dental Studio · AI front desk</p>
       </div>
       <div class="drawer-messages" id="drawerMessages" aria-live="polite" aria-label="Live demo conversation"></div>
+    </div>
+    <button class="scroll-latest" id="drawerLatest" type="button" hidden aria-label="Scroll to latest message">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>Latest
+    </button>
     </div>
 
     <div class="drawer-suggestions" id="drawerSuggestions" role="group" aria-label="Suggested messages">
@@ -3338,7 +3718,7 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
 
     <div class="drawer-composer-wrap">
       <form class="drawer-composer" id="drawerComposer">
-        <button class="drawer-plus" id="drawerPlusBtn" type="button" aria-label="App actions and configuration" title="App actions">
+        <button class="drawer-plus" id="drawerPlusBtn" type="button" aria-label="Quick actions, opens the left drawer" aria-haspopup="dialog" title="Quick actions">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
         <textarea id="drawerInput" rows="1" placeholder="Message Ava" autocomplete="off" aria-label="Message Ava"></textarea>
@@ -3353,70 +3733,168 @@ html[data-theme="dark"] .dmsg-bubble{background:#12324d; color:#ffffff; box-shad
       <p class="drawer-composer-note">Live demo — replies use your current Admin Studio configuration. Enter to send · Shift+Enter for a new line.</p>
     </div>
   </div>
+</aside>
 
-  <div class="drawer-app-view" id="drawerAppView" hidden>
-  <div class="drawer-content show" id="drawerContent">
-    <div class="drawer-agent">
-      <span class="avatar drawer-live-avatar" id="drawerAvatar">A</span>
-      <span><b id="drawerAgent">Ava · Bright Dental Studio</b><small>AI front desk · Admin Studio live demo</small></span>
-      <span class="online">Online</span>
-    </div>
-
-    <p class="drawer-sec">Current configuration</p>
-    <div class="drawer-kv">
-      <div><span>Business</span><b id="drawerBiz">Bright Dental Studio</b></div>
-      <div><span>Featured service</span><b id="drawerService">New-patient exam &amp; cleaning</b></div>
-      <div><span>Current offer</span><b id="drawerOffer">$99 new-patient special</b></div>
-      <div><span>Systems connected</span><b id="drawerSystems">3</b></div>
-      <div><span>Account</span><b id="drawerAccount">Not signed in</b></div>
-    </div>
-
-    <p class="drawer-sec">Quick actions</p>
-    <div class="drawer-rows">
-      <button class="drawer-row" type="button" data-drawer-go="live-chat">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
-        <span><b>Live Test Chat</b><small>Open the separate full-page test chat</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" data-drawer-go="studio">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
-        <span><b>Configure this agent</b><small>35 business types, words, services, rules</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" data-drawer-go="integrations">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg></span>
-        <span><b>Connect a system</b><small>Booking, calendar, CRM, phone, payments</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" id="drawerNewChat">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-        <span><b>New chat</b><small>Start a fresh conversation in this drawer</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" data-drawer-go="community">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg></span>
-        <span><b>Community</b><small>Owners helping owners, in the open</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" data-drawer-go="blog">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
-        <span><b>Blog</b><small>Playbooks for a front desk that never sleeps</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" data-drawer-go="donate">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg></span>
-        <span><b>Donate</b><small>Support bilingual, open front-desk tools</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-      <button class="drawer-row" type="button" id="drawerLogin">
-        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg></span>
-        <span><b id="drawerLoginLabel">Log in</b><small id="drawerLoginSub">For Community and Blog access</small></span>
-        <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-    </div>
+<!-- ===== Left app drawer: Admin Studio live demo quick actions =====
+     Strictly black and white. Quick actions open this drawer; the
+     Configure-this-agent cards live only here, never in the right drawer. -->
+<div class="left-scrim" id="leftScrim"></div>
+<aside class="left-drawer" id="leftDrawer" role="dialog" aria-modal="true"
+  aria-labelledby="leftTitle" aria-hidden="true">
+  <div class="left-head">
+    <button class="left-icon-btn" id="leftBack" type="button" aria-label="Back to quick actions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+    </button>
+    <span class="left-head-text">
+      <h2 id="leftTitle">Quick actions</h2>
+      <small id="leftSub">Admin Studio live demo</small>
+    </span>
+    <button class="left-icon-btn" id="leftClose" type="button" aria-label="Close left drawer and return to the live demo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
   </div>
+
+  <div class="left-body" id="leftBody">
+    <!-- Quick actions -->
+    <section class="left-section" id="leftQuick" aria-label="Quick actions">
+      <div class="left-intro">
+        <span class="avatar" id="drawerAvatar" aria-hidden="true">A</span>
+        <span><b id="drawerAgent">Ava · Bright Dental Studio</b>
+        <small>AI front desk · Admin Studio live demo</small></span>
+        <span class="left-online">Online</span>
+      </div>
+      <p class="left-note">Quick actions open here, in the left drawer — your live demo conversation on the right stays exactly as you left it.</p>
+      <p class="left-sec-label">Quick actions</p>
+      <div class="left-cards">
+        <button class="left-card" type="button" data-left-section="configure">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
+          <span><b>Configure this agent</b><small>Business type, words, service, offer, tone — cards live only in this left drawer</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="live-chat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+          <span><b>Live Test Chat</b><small>The separate full-page test chat</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="integrations">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg></span>
+          <span><b>Connect a system</b><small>Booking, calendar, CRM, phone, payments</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="new-chat">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <span><b>New chat</b><small>Start a fresh conversation in the live demo</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="community">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg></span>
+          <span><b>Community</b><small>Owners helping owners, in the open</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="blog">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+          <span><b>Blog</b><small>Playbooks for a front desk that never sleeps</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="donate">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg></span>
+          <span><b>Donate</b><small>Support bilingual, open front-desk tools</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="left-card" type="button" data-left-section="login">
+          <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg></span>
+          <span><b id="drawerLoginLabel">Log in</b><small id="drawerLoginSub">For Community and Blog access</small></span>
+          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Configure this agent: cards live only in this left drawer -->
+    <section class="left-section" id="leftConfigure" aria-label="Configure this agent" hidden>
+      <p class="left-note">These configuration cards live only in this left drawer. Every edit updates the agent in the right-drawer live demo instantly — your conversation is kept.</p>
+
+      <div class="left-config-card">
+        <h3>Business type</h3>
+        <p>Pick a pack and the agent, greeting, service and offer follow.</p>
+        <div class="left-field">
+          <label for="lcPresetSearch">Search 35 business types</label>
+          <input id="lcPresetSearch" aria-label="Search 35 business types" type="search" placeholder="Try “yoga”, “hotel”, or “email”" autocomplete="off">
+        </div>
+        <div class="left-presets" id="leftPresets" role="group" aria-label="Business presets"></div>
+      </div>
+
+      <div class="left-config-card">
+        <h3>Business &amp; agent</h3>
+        <p>Who the agent answers for, and what customers call it.</p>
+        <div class="left-two">
+          <div class="left-field"><label for="lcBiz">Business name</label>
+            <input id="lcBiz" aria-label="Business name" type="text" autocomplete="off"></div>
+          <div class="left-field"><label for="lcAgent">Agent name</label>
+            <input id="lcAgent" aria-label="Agent name" type="text" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <div class="left-config-card">
+        <h3>Greeting</h3>
+        <p>The first words every customer hears.</p>
+        <div class="left-field"><label for="lcGreet">Greeting</label>
+          <textarea id="lcGreet" aria-label="Greeting"></textarea></div>
+      </div>
+
+      <div class="left-config-card">
+        <h3>Service &amp; offer</h3>
+        <p>What the agent books, and the deal it can mention.</p>
+        <div class="left-two">
+          <div class="left-field"><label for="lcService">Featured service</label>
+            <input id="lcService" aria-label="Featured service" type="text" autocomplete="off"></div>
+          <div class="left-field"><label for="lcOffer">Current offer</label>
+            <input id="lcOffer" aria-label="Current offer" type="text" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <div class="left-config-card">
+        <h3>Tone &amp; brand color</h3>
+        <p>How the agent sounds, and the accent it wears in the live demo.</p>
+        <div class="left-field"><label for="lcTone">Tone</label>
+          <select id="lcTone" aria-label="Tone">
+            <option value="warm">Warm &amp; friendly</option>
+            <option value="pro">Professional</option>
+            <option value="brief">Short &amp; direct</option>
+          </select>
+        </div>
+        <div class="left-field"><label>Brand color</label>
+          <div class="left-pills" id="leftColors" role="group" aria-label="Brand color"></div>
+        </div>
+      </div>
+
+      <div class="left-config-card">
+        <h3>Current configuration</h3>
+        <p>What the right-drawer agent is using right now.</p>
+        <div class="left-kv">
+          <div><span>Business</span><b id="drawerBiz">Bright Dental Studio</b></div>
+          <div><span>Featured service</span><b id="drawerService">New-patient exam &amp; cleaning</b></div>
+          <div><span>Current offer</span><b id="drawerOffer">$99 new-patient special</b></div>
+          <div><span>Systems connected</span><b id="drawerSystems">3</b></div>
+          <div><span>Account</span><b id="drawerAccount">Not signed in</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- One quick-action section at a time -->
+    <section class="left-section" id="leftSection" aria-label="Quick action" hidden>
+      <div class="left-cards" id="leftSectionCards"></div>
+      <button class="left-primary" id="leftSectionAction" type="button"></button>
+    </section>
+  </div>
+
+  <div class="left-foot">
+    <button class="left-back-live" id="leftBackLive" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+      Back to live demo
+    </button>
   </div>
 </aside>
+
 
 <!-- ===== Composer ===== -->
 <div class="composer-wrap">
@@ -3510,7 +3988,34 @@ function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-
 var conversations=[], currentConvo=null, convoSeq=0, streaming=null, lastExchange=null;
 var reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var RING='<svg class="ring-loader" viewBox="0 0 68 68" aria-hidden="true"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>';
-function scrollChat(){ requestAnimationFrame(function(){ chat.scrollTop=chat.scrollHeight; }); }
+/* Follow the stream only while the reader is near the bottom. If they
+   scroll up to read, never yank them down — offer "Latest" instead. */
+var chatNearBottom=true;
+function chatDistance(){ return chat.scrollHeight-chat.scrollTop-chat.clientHeight; }
+function updateChatLatest(){
+  var btn=$("chatLatest"); if(!btn) return;
+  var show=!chatNearBottom&&chat.scrollHeight>chat.clientHeight+40;
+  btn.hidden=!show;
+  requestAnimationFrame(function(){ btn.classList.toggle("show",show); });
+}
+chat.addEventListener("scroll",function(){
+  chatNearBottom=chatDistance()<120;
+  updateChatLatest();
+},{passive:true});
+function scrollChat(force){
+  if(!force&&!chatNearBottom){ updateChatLatest(); return; }
+  chatNearBottom=true;
+  requestAnimationFrame(function(){
+    chat.scrollTop=chat.scrollHeight;
+    updateChatLatest();
+  });
+}
+var chatLatestBtn=$("chatLatest");
+if(chatLatestBtn) chatLatestBtn.addEventListener("click",function(){
+  chatNearBottom=true;
+  chat.scrollTo({top:chat.scrollHeight,behavior:reducedMotion?"auto":"smooth"});
+  updateChatLatest();
+});
 function ensureConvo(){
   if(!currentConvo){
     currentConvo={id:++convoSeq,title:"New chat",messages:[]};
@@ -3526,10 +4031,12 @@ function renderChatHistory(){
     var b=document.createElement("button"); b.type="button";
     b.className="side-item chat-item"+(currentConvo&&c.id===currentConvo.id?" active":"");
     b.dataset.search=c.title.toLowerCase();
+    b.dataset.tip="Open this chat"; b.dataset.tipDetail=c.title;
     b.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
     var label=document.createElement("span"); label.className="grow"; label.textContent=c.title;
     b.appendChild(label);
-    var del=document.createElement("span"); del.className="chat-del"; del.title="Delete chat";
+    var del=document.createElement("span"); del.className="chat-del";
+    del.dataset.tip="Delete chat"; del.dataset.tipDetail="Remove this conversation from this visit";
     del.setAttribute("aria-hidden","true");
     del.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
     del.addEventListener("click",function(e){
@@ -3548,11 +4055,9 @@ function renderChatHistory(){
   });
 }
 function goHomeForChat(){
-  if(location.hash==="#live-chat"){
-    var th=document.querySelector(".thread");
-    if(th) th.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"start"});
-    return;
-  }
+  /* Already on the Live Test Chat page: the thread is the scroll area,
+     so sending a message must never scroll the page itself. */
+  if(location.hash==="#live-chat") return;
   if(["#blog","#community","#faq","#donate"].indexOf(location.hash)>-1){ location.hash="top"; }
   else{ window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"}); }
 }
@@ -3560,7 +4065,7 @@ function switchConvo(id){
   if(streaming) stopStreaming(false);
   var c=conversations.filter(function(x){return x.id===id;})[0];
   if(!c) return;
-  currentConvo=c; lastExchange=null;
+  currentConvo=c; lastExchange=null; chatNearBottom=true;
   var lastUser=null;
   c.messages.forEach(function(m){ if(m.who==="user") lastUser=m.text; });
   if(lastUser) lastExchange={q:lastUser,gen:function(){ return replyFor(lastUser); }};
@@ -3570,16 +4075,18 @@ function switchConvo(id){
   c.messages.forEach(function(m,i){
     addMsg(m.text,m.who,m.booked,{track:false,regen:i===lastAgentIdx&&!!lastExchange});
   });
-  renderChatHistory(); scrollChat();
+  renderChatHistory(); scrollChat(true);
 }
 function msgActions(d,text,canRegen){
   var bar=document.createElement("div"); bar.className="msg-actions";
   var copy=document.createElement("button"); copy.type="button"; copy.className="msg-action";
+  copy.dataset.tip="Copy response"; copy.dataset.tipDetail="Copy this answer to your clipboard";
   copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
   copy.addEventListener("click",function(){ copyText(text,null,"Response copied to your clipboard."); });
   bar.appendChild(copy);
   if(canRegen&&lastExchange){
     var regen=document.createElement("button"); regen.type="button"; regen.className="msg-action";
+    regen.dataset.tip="Regenerate"; regen.dataset.tipDetail="Ask the agent to answer again";
     regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Regenerate';
     regen.addEventListener("click",function(){
       if(streaming||!lastExchange) return;
@@ -3611,7 +4118,7 @@ function addMsg(text,who,booked,opts){
   d.appendChild(body);
   if(booked){var b=document.createElement("span"); b.className="booked"; b.textContent=booked; d.appendChild(b);}
   if(who==="agent"&&opts.actions!==false) msgActions(d,text,!!opts.regen);
-  chat.appendChild(d); scrollChat();
+  chat.appendChild(d); scrollChat(who==="user"||opts.force);
   if(opts.track!==false) trackMsg(text,who,booked);
   return d;
 }
@@ -3621,7 +4128,9 @@ function updateSendBtn(){
   btn.classList.toggle("streaming",!!streaming);
   btn.classList.toggle("ready",!!streaming||(input&&input.value.trim().length>0));
   btn.setAttribute("aria-label",streaming?"Stop generating":"Send message");
-  btn.title=streaming?"Stop generating":"Send message";
+  btn.dataset.tip=streaming?"Stop generating":"Send message";
+  btn.dataset.tipDetail=streaming?"Stop the agent mid-reply":"Enter to send · Shift+Enter for a new line";
+  btn.removeAttribute("title");
 }
 function finishStream(stopped){
   if(!streaming) return;
@@ -3678,7 +4187,8 @@ function toneWrap(core){
 function resetChat(){
   if(streaming){ var st=streaming; streaming=null; clearTimeout(st.thinkTimer); clearInterval(st.timer); }
   var c=ensureConvo(); c.messages=[]; c.title="New chat"; lastExchange=null;
-  chat.innerHTML=""; addMsg(cfg.greet,"agent"); updateSendBtn(); renderChatHistory();
+  chat.innerHTML=""; chatNearBottom=true; chat.scrollTop=0; updateChatLatest();
+  addMsg(cfg.greet,"agent"); updateSendBtn(); renderChatHistory();
 }
 function syncPreview(){
   $("pvAgent").textContent=cfg.agent+" · "+cfg.biz;
@@ -3718,6 +4228,7 @@ function askPrompt(p){
 var quick=$("quick"), historyBox=$("sideHistory");
 PROMPTS.forEach(function(p,idx){
   var b=document.createElement("button"); b.type="button";
+  b.dataset.tip="Try this prompt"; b.dataset.tipDetail="Send it to the agent with one tap";
   b.style.setProperty("--i",idx);
   b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>';
   b.appendChild(document.createTextNode(p.q));
@@ -3725,6 +4236,7 @@ PROMPTS.forEach(function(p,idx){
   quick.appendChild(b);
   var h=document.createElement("button"); h.type="button"; h.className="side-item";
   h.dataset.search=p.q.toLowerCase();
+  h.dataset.tip="Try asking"; h.dataset.tipDetail=p.q;
   h.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
   var s=document.createElement("span"); s.className="grow"; s.textContent=p.q; h.appendChild(s);
   h.addEventListener("click",function(){ closeMenu(); askPrompt(p); });
@@ -5091,6 +5603,7 @@ function updateDrawer(){
   var connected=document.querySelectorAll(".integ.on").length;
   $("drawerSystems").textContent=connected+" connected";
   syncAuthUI();
+  if(typeof leftIsOpen==="function"&&leftIsOpen()) syncLeftConfig();
 }
 function syncStudioDrawer(){
   var cfg=studioConfig(), initial=(cfg.agent[0]||"A").toUpperCase();
@@ -5120,19 +5633,243 @@ function syncStudioDrawer(){
 }
 window.__syncStudioDrawer=syncStudioDrawer;
 function drawerIsModal(){ return window.innerWidth<=1024; }
-function setDrawerView(view){
-  var app=view==="app";
-  $("appDrawer").dataset.view=app?"app":"chat";
-  $("drawerChatView").hidden=app;
-  $("drawerAppView").hidden=!app;
-  $("drawerAppBtn").setAttribute("aria-pressed",app?"true":"false");
-  $("drawerBack").setAttribute("aria-label",app?"Back to live demo":"Back to Admin Studio");
-  if(app) updateDrawer();
+/* The right drawer is chat only. Quick actions open the strictly
+   black-and-white LEFT app drawer; Configure-this-agent cards live
+   only there. Closing it returns to the live demo untouched. */
+var leftSection="quick", leftOpener=null;
+var LEFT_SECTIONS={
+  "live-chat":{title:"Live Test Chat",action:"Open Live Test Chat",go:"live-chat",
+    cards:[["Separate full-page test chat","The same agent and configuration, on its own page loaded from the left side menu."],
+           ["Conversation preserved","Leaving the live demo does not clear this drawer — reopen it and your messages are still here."]]},
+  integrations:{title:"Connect a system",action:"Open Integration center",go:"integrations",
+    cards:[["Booking, calendar & CRM","The agent reads real availability and writes real bookings — never invents open times."],
+           ["Phone, messaging & payments","Calls, SMS, WhatsApp, social DMs and secure payment links in one inbox."]]},
+  "new-chat":{title:"New chat",action:"Start new chat",go:"new-chat",
+    cards:[["Fresh conversation","Clears this live demo thread and brings back the greeting and suggestions."],
+           ["Configuration kept","Business, service, offer, tone and color stay exactly as configured."]]},
+  community:{title:"Community",action:"Open Community",go:"community",
+    cards:[["Owners helping owners","Threads, replies and shared workflows from businesses running their agent."]]},
+  blog:{title:"Blog",action:"Open Blog",go:"blog",
+    cards:[["Front-desk playbooks","Stories and guides for a front desk that never sleeps."]]},
+  donate:{title:"Donate",action:"Open Donate page",go:"donate",
+    cards:[["Support Theories AI","Every gift helps a business answer faster, in English and Spanish."]]},
+  login:{title:"Your account",action:"Log in",go:"login",
+    cards:[["Blog & Community access","Log in to read and join in. Your live demo conversation stays put."]]}
+};
+function leftIsOpen(){ return $("leftDrawer").classList.contains("open"); }
+function showLeftSection(section){
+  leftSection=section;
+  var titles={quick:"Quick actions",configure:"Configure this agent"};
+  var meta=LEFT_SECTIONS[section];
+  $("leftTitle").textContent=titles[section]||(meta?meta.title:"Quick actions");
+  $("leftSub").textContent=section==="quick"
+    ? "Admin Studio live demo"
+    : "Quick actions · Admin Studio live demo";
+  $("leftBack").setAttribute("aria-label",
+    section==="quick"?"Close left drawer":"Back to quick actions");
+  [["leftQuick",section==="quick"],["leftConfigure",section==="configure"],
+   ["leftSection",!!meta]].forEach(function(pair){
+    var el=$(pair[0]);
+    el.hidden=!pair[1];
+    el.classList.toggle("show",pair[1]);
+  });
+  if(meta){
+    var box=$("leftSectionCards"); box.innerHTML="";
+    meta.cards.forEach(function(card){
+      var d=document.createElement("div"); d.className="left-card";
+      var span=document.createElement("span");
+      var b=document.createElement("b"); b.textContent=card[0];
+      var small=document.createElement("small"); small.textContent=card[1];
+      span.appendChild(b); span.appendChild(small); d.appendChild(span);
+      box.appendChild(d);
+    });
+    if(section==="integrations"){
+      var connected=document.querySelectorAll(".integ.on").length;
+      var d=document.createElement("div"); d.className="left-card";
+      d.innerHTML="<span><b></b><small>Connected in the Integration center right now</small></span>";
+      d.querySelector("b").textContent=connected+" systems connected";
+      box.appendChild(d);
+    }
+    if(section==="login"&&user){
+      $("leftSectionAction").textContent="Signed in as "+user.name;
+    }else{
+      $("leftSectionAction").textContent=meta.action;
+    }
+    $("leftSectionAction").dataset.go=meta.go;
+  }
+  if(section==="configure") syncLeftConfig();
+  $("leftBody").scrollTop=0;
 }
-function scrollDrawerChat(){
+function openLeftDrawer(section,opener){
+  if(!$("appDrawer").classList.contains("open")) return;
+  if(opener) leftOpener=opener;
+  showLeftSection(section||"quick");
+  updateDrawer();
+  $("leftScrim").classList.add("open");
+  var drawer=$("leftDrawer");
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden","false");
+  if("inert" in drawer) drawer.inert=false;
+  document.body.classList.add("left-drawer-open");
+  $("drawerAppBtn").setAttribute("aria-pressed","true");
+  setTimeout(function(){
+    if(leftIsOpen()) $("leftClose").focus({preventScroll:true});
+  },reduced?30:380);
+}
+function closeLeftDrawer(returnFocus){
+  if(!leftIsOpen()) return;
+  $("leftScrim").classList.remove("open");
+  var drawer=$("leftDrawer");
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden","true");
+  if("inert" in drawer) drawer.inert=true;
+  document.body.classList.remove("left-drawer-open");
+  $("drawerAppBtn").setAttribute("aria-pressed","false");
+  if(returnFocus!==false){
+    var target=leftOpener||$("drawerAppBtn");
+    if(target&&target.focus){
+      try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+    }
+  }
+}
+/* Configure cards (left drawer only) mirror Admin Studio fields and
+   update the right-drawer agent live, without touching its chat. */
+var LEFT_FIELDS=[["lcBiz","fBiz"],["lcAgent","fAgent"],["lcGreet","fGreet"],
+  ["lcService","fService"],["lcOffer","fOffer"]];
+function syncLeftConfig(){
+  LEFT_FIELDS.forEach(function(pair){
+    var input=$(pair[0]), source=$(pair[1]);
+    if(input&&source&&document.activeElement!==input) input.value=source.value;
+  });
+  if(document.activeElement!==$("lcTone")) $("lcTone").value=$("fTone").value;
+  var color=studioConfig().color;
+  document.querySelectorAll("#leftColors button").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.c===color?"true":"false");
+  });
+  var pressed=document.querySelector("#presets button[aria-pressed='true']");
+  var label=pressed?pressed.textContent.trim():null;
+  document.querySelectorAll("#leftPresets button").forEach(function(b){
+    b.setAttribute("aria-pressed",b.textContent.trim()===label?"true":"false");
+  });
+}
+LEFT_FIELDS.forEach(function(pair){
+  $(pair[0]).addEventListener("input",function(){
+    var source=$(pair[1]);
+    source.value=this.value;
+    source.dispatchEvent(new Event("input",{bubbles:true}));
+    updateDrawer();
+  });
+});
+$("lcTone").addEventListener("change",function(){
+  $("fTone").value=this.value;
+  syncStudioDrawer(); updateDrawer();
+  toast("info","Tone updated","The live demo agent will now sound "+
+    drawerToneLabel(this.value).toLowerCase()+".");
+});
+(function buildLeftPresets(){
+  var box=$("leftPresets");
+  document.querySelectorAll("#presets button").forEach(function(source){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=source.textContent;
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){
+      source.click();
+      syncLeftConfig(); updateDrawer();
+    });
+    box.appendChild(b);
+  });
+  $("lcPresetSearch").addEventListener("input",function(){
+    var q=this.value.trim().toLowerCase();
+    box.querySelectorAll("button").forEach(function(b){
+      b.hidden=!!q&&b.textContent.toLowerCase().indexOf(q)===-1;
+    });
+  });
+})();
+(function buildLeftColors(){
+  var names={"#38bdf8":"Sky","#0284c7":"Blue","#0369a1":"Deep blue",
+    "#075985":"Navy","#000000":"Black"};
+  var box=$("leftColors");
+  Object.keys(names).forEach(function(color){
+    var b=document.createElement("button");
+    b.type="button"; b.dataset.c=color; b.textContent=names[color];
+    b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","Brand color "+names[color]);
+    b.addEventListener("click",function(){
+      var swatch=document.querySelector('#swatches button[data-c="'+color+'"]');
+      if(swatch) swatch.click();
+      syncLeftConfig(); updateDrawer();
+    });
+    box.appendChild(b);
+  });
+})();
+document.querySelectorAll("[data-left-section]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    showLeftSection(btn.dataset.leftSection);
+    $("leftBack").focus({preventScroll:true});
+  });
+});
+$("leftBack").addEventListener("click",function(){
+  if(leftSection!=="quick"){
+    showLeftSection("quick");
+    $("leftClose").focus({preventScroll:true});
+  }else closeLeftDrawer();
+});
+$("leftClose").addEventListener("click",function(){ closeLeftDrawer(); });
+$("leftBackLive").addEventListener("click",function(){ closeLeftDrawer(); });
+$("leftScrim").addEventListener("click",function(){ closeLeftDrawer(); });
+$("leftSectionAction").addEventListener("click",function(){
+  var go=this.dataset.go;
+  if(go==="new-chat"){
+    var had=$("drawerMessages").children.length>0;
+    closeLeftDrawer(false);
+    resetDrawerChat(had);
+    try{ $("drawerInput").focus({preventScroll:true}); }catch(e){ $("drawerInput").focus(); }
+    return;
+  }
+  if(go==="login"){
+    if(user){ closeLeftDrawer(); return; }
+    closeLeftDrawer(false);
+    closeDrawer({returnFocus:false});
+    setTimeout(openLogin,reduced?0:220);
+    return;
+  }
+  closeLeftDrawer(false);
+  closeDrawer({returnFocus:false});
+  if((go==="blog"||go==="community")&&!requireAuth(go)) return;
+  if(ROUTE_LABEL[go]) showLoader("Loading "+ROUTE_LABEL[go]+"…","Opening from the left drawer",460);
+  location.hash=go;
+});
+if("inert" in $("leftDrawer")) $("leftDrawer").inert=true;
+/* Same rule as the main chat: follow the stream only near the bottom,
+   never yank a reader who scrolled up — show "Latest" instead. */
+var drawerNearBottom=true;
+function updateDrawerLatest(){
+  var thread=$("drawerThread"), btn=$("drawerLatest");
+  if(!thread||!btn) return;
+  var show=!drawerNearBottom&&thread.scrollHeight>thread.clientHeight+40;
+  btn.hidden=!show;
+  requestAnimationFrame(function(){ btn.classList.toggle("show",show); });
+}
+$("drawerThread").addEventListener("scroll",function(){
   var thread=$("drawerThread");
-  requestAnimationFrame(function(){ thread.scrollTop=thread.scrollHeight; });
+  drawerNearBottom=thread.scrollHeight-thread.scrollTop-thread.clientHeight<120;
+  updateDrawerLatest();
+},{passive:true});
+function scrollDrawerChat(force){
+  var thread=$("drawerThread");
+  if(!force&&!drawerNearBottom){ updateDrawerLatest(); return; }
+  drawerNearBottom=true;
+  requestAnimationFrame(function(){
+    thread.scrollTop=thread.scrollHeight;
+    updateDrawerLatest();
+  });
 }
+$("drawerLatest").addEventListener("click",function(){
+  var thread=$("drawerThread");
+  drawerNearBottom=true;
+  thread.scrollTo({top:thread.scrollHeight,behavior:reduced?"auto":"smooth"});
+  updateDrawerLatest();
+});
 function drawerAutoGrow(){
   var input=$("drawerInput");
   input.style.height="auto";
@@ -5143,7 +5880,9 @@ function updateDrawerSend(){
   btn.classList.toggle("streaming",!!drawerStreaming);
   btn.classList.toggle("ready",!!drawerStreaming||input.value.trim().length>0);
   btn.setAttribute("aria-label",drawerStreaming?"Stop generating":"Send message");
-  btn.title=drawerStreaming?"Stop generating":"Send message";
+  btn.dataset.tip=drawerStreaming?"Stop generating":"Send message";
+  btn.dataset.tipDetail=drawerStreaming?"Stop the agent mid-reply":"Enter to send · Shift+Enter for a new line";
+  btn.removeAttribute("title");
 }
 function copyDrawerText(text){
   function done(){ toast("success","Copied","Response copied to your clipboard."); }
@@ -5172,6 +5911,7 @@ function refreshDrawerRegen(){
   if(!bar) return;
   var regen=document.createElement("button");
   regen.type="button"; regen.className="dmsg-action drawer-regen";
+  regen.dataset.tip="Regenerate"; regen.dataset.tipDetail="Ask the agent to answer again";
   regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Regenerate';
   regen.addEventListener("click",function(){
     if(drawerStreaming||!lastDrawerExchange) return;
@@ -5209,6 +5949,7 @@ function addDrawerMsg(text,who,booked){
     var actions=document.createElement("div"); actions.className="dmsg-actions";
     var copy=document.createElement("button");
     copy.type="button"; copy.className="dmsg-action";
+    copy.dataset.tip="Copy response"; copy.dataset.tipDetail="Copy this answer to your clipboard";
     copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
     copy.addEventListener("click",function(){ copyDrawerText(text); });
     actions.appendChild(copy);
@@ -5216,7 +5957,7 @@ function addDrawerMsg(text,who,booked){
     d.appendChild(avatar); d.appendChild(main);
   }
   box.appendChild(d);
-  scrollDrawerChat();
+  scrollDrawerChat(who==="user");
   if(who==="agent") refreshDrawerRegen();
   return d;
 }
@@ -5297,7 +6038,8 @@ function resetDrawerChat(notify){
   $("drawerSuggestions").hidden=false;
   $("drawerInput").value="";
   drawerAutoGrow(); updateDrawerSend(); syncStudioDrawer();
-  $("drawerThread").scrollTop=0;
+  drawerNearBottom=true;
+  $("drawerThread").scrollTop=0; updateDrawerLatest();
   if(notify){
     toast("info","New chat started","A fresh conversation with "+studioConfig().agent+" is ready in the drawer.");
   }
@@ -5324,7 +6066,7 @@ function askDrawerPrompt(index){
 }
 function showStudioDrawer(opener){
   syncStudioDrawer();
-  setDrawerView("chat");
+  closeLeftDrawer(false);
   if(opener) drawerReturnFocus=opener;
   $("drawerScrim").classList.add("open");
   var drawer=$("appDrawer");
@@ -5334,8 +6076,8 @@ function showStudioDrawer(opener){
   if("inert" in drawer) drawer.inert=false;
   document.body.classList.add("drawer-open");
   if(drawerIsModal()) document.body.style.overflow="hidden";
-  if($("drawerMessages").children.length) scrollDrawerChat();
-  else $("drawerThread").scrollTop=0;
+  if($("drawerMessages").children.length) scrollDrawerChat(true);
+  else { drawerNearBottom=true; $("drawerThread").scrollTop=0; updateDrawerLatest(); }
   clearTimeout(drawerFocusTimer);
   drawerFocusTimer=setTimeout(function(){
     var input=$("drawerInput");
@@ -5385,6 +6127,7 @@ function closeDrawer(options){
     if(done) done();
   }
   clearTimeout(drawerFocusTimer);
+  closeLeftDrawer(false);
   $("drawerScrim").classList.remove("open");
   var drawer=$("appDrawer");
   drawer.classList.remove("open");
@@ -5405,16 +6148,20 @@ function closeDrawer(options){
 $("drawerBtn").addEventListener("click",openDrawer);
 $("drawerClose").addEventListener("click",function(){ closeDrawer(); });
 $("drawerBack").addEventListener("click",function(){
-  if($("appDrawer").dataset.view==="app") setDrawerView("chat");
+  if(leftIsOpen()) closeLeftDrawer();
   else closeDrawer();
 });
+/* Quick actions live in the left drawer, never inside this right one. */
 $("drawerAppBtn").addEventListener("click",function(){
-  setDrawerView($("appDrawer").dataset.view==="app"?"chat":"app");
+  if(leftIsOpen()) closeLeftDrawer();
+  else openLeftDrawer("quick",this);
 });
-$("drawerPlusBtn").addEventListener("click",function(){ setDrawerView("app"); });
+$("drawerPlusBtn").addEventListener("click",function(){
+  openLeftDrawer("quick",this);
+});
 $("drawerChatNew").addEventListener("click",function(){
   var had=$("drawerMessages").children.length>0;
-  setDrawerView("chat");
+  closeLeftDrawer(false);
   resetDrawerChat(had);
   try{ $("drawerInput").focus({preventScroll:true}); }catch(e){ $("drawerInput").focus(); }
 });
@@ -5456,25 +6203,8 @@ $("drawerComposer").addEventListener("submit",function(e){
 $("drawerScrim").addEventListener("click",function(){
   if(drawerIsModal()) closeDrawer();
 });
-document.querySelectorAll("[data-drawer-go]").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    var go=btn.dataset.drawerGo;
-    closeDrawer({returnFocus:false});
-    if((go==="blog"||go==="community")&&!requireAuth(go)) return;
-    if(ROUTE_LABEL[go]) showLoader("Loading "+ROUTE_LABEL[go]+"…","Opening from the app drawer",460);
-    location.hash=go;
-  });
-});
-$("drawerNewChat").addEventListener("click",function(){
-  var had=$("drawerMessages").children.length>0;
-  setDrawerView("chat");
-  resetDrawerChat(had);
-  try{ $("drawerInput").focus({preventScroll:true}); }catch(e){ $("drawerInput").focus(); }
-});
-$("drawerLogin").addEventListener("click",function(){
-  closeDrawer({returnFocus:false});
-  setTimeout(openLogin,reduced?0:220);
-});
+/* Quick-action navigation is handled by the left drawer's section
+   action button (see leftSectionAction above). */
 window.addEventListener("resize",function(){
   var drawer=$("appDrawer");
   if(!drawer.classList.contains("open")) return;
@@ -5826,11 +6556,13 @@ $("settingsBtn").addEventListener("click",function(){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
     if(!$("loginScrim").hidden) closeLogin();
+    else if($("leftDrawer").classList.contains("open")) closeLeftDrawer();
     else if($("appDrawer").classList.contains("open")) closeDrawer();
   }
   if(e.key==="Tab"){
     var container=null;
     if(!$("loginScrim").hidden) container=$("loginCard");
+    else if($("leftDrawer").classList.contains("open")) container=$("leftDrawer");
     else if($("appDrawer").classList.contains("open")&&window.innerWidth<=1024) container=$("appDrawer");
     if(!container) return;
     var focusables=container.querySelectorAll(
@@ -5854,6 +6586,422 @@ window.TAI={
   openStudioDrawer:openStudioDrawer, syncStudioDrawer:syncStudioDrawer,
   buttonLoading:buttonLoading
 };
+})();
+</script>
+
+<!-- ===== Hover toolkit tooltip + guided help tour ===== -->
+<div class="tip-bubble" id="tipBubble" role="tooltip" hidden><b id="tipTitle"></b><span id="tipDetail"></span></div>
+<div class="tour-highlight" id="tourHighlight" aria-hidden="true" hidden></div>
+<div class="tour-card" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
+  <div class="tour-top">
+    <span class="tour-badge">Guided help</span>
+    <span class="tour-count" id="tourCount"></span>
+    <button class="tour-close" id="tourClose" type="button" aria-label="Close guided help">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div id="tourBody" aria-live="polite">
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+  </div>
+  <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+  <div class="tour-actions">
+    <button class="tour-skip" id="tourSkip" type="button">Skip tour</button>
+    <button class="tour-back" id="tourBack" type="button">Back</button>
+    <button class="tour-next" id="tourNext" type="button">Next</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var canHover=window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+/* ---------- viewport, keyboard and composer space ----------
+   Keeps the pinned composer above the mobile keyboard / bottom bar and
+   reserves exactly its height under the Live Test Chat thread. */
+function syncViewport(){
+  var vv=window.visualViewport;
+  var h=vv?vv.height:window.innerHeight;
+  document.documentElement.style.setProperty("--app-h",Math.round(h)+"px");
+  var kb=0;
+  if(vv){
+    kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    if(kb<80) kb=0;
+  }
+  document.documentElement.style.setProperty("--kb-offset",Math.round(kb)+"px");
+  var wrap=document.querySelector(".composer-wrap");
+  if(wrap) document.documentElement.style.setProperty(
+    "--composer-space",Math.round(wrap.getBoundingClientRect().height)+"px");
+  var dWrap=document.querySelector(".drawer-composer-wrap");
+  if(dWrap) document.documentElement.style.setProperty(
+    "--drawer-composer-space",Math.round(dWrap.getBoundingClientRect().height)+"px");
+  /* if the keyboard shrank the thread while reading the latest reply,
+     keep the latest reply in view */
+  var chat=$("chat");
+  if(chat&&document.activeElement===$("composerInput")&&
+     chat.scrollHeight-chat.scrollTop-chat.clientHeight<260){
+    chat.scrollTop=chat.scrollHeight;
+  }
+  var thread=$("drawerThread");
+  if(thread&&document.activeElement===$("drawerInput")&&
+     thread.scrollHeight-thread.scrollTop-thread.clientHeight<260){
+    thread.scrollTop=thread.scrollHeight;
+  }
+}
+syncViewport();
+window.addEventListener("resize",syncViewport);
+window.addEventListener("orientationchange",function(){ setTimeout(syncViewport,120); });
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",syncViewport);
+  window.visualViewport.addEventListener("scroll",syncViewport);
+}
+if("ResizeObserver" in window){
+  var ro=new ResizeObserver(function(){ syncViewport(); });
+  var cw=document.querySelector(".composer-wrap"); if(cw) ro.observe(cw);
+  var dw=document.querySelector(".drawer-composer-wrap"); if(dw) ro.observe(dw);
+}
+
+/* ---------- hover toolkit: tooltips on hover / keyboard focus ---------- */
+function setTip(el,title,detail,hoverOnly){
+  if(!el) return;
+  el.dataset.tip=title;
+  if(detail) el.dataset.tipDetail=detail;
+  if(hoverOnly) el.dataset.tipHoverOnly="1";
+  el.removeAttribute("title");
+}
+var TIPS={
+  menuBtn:["Side menu","Navigation, your chats and every page"],
+  closeSide:["Close side menu","Collapse it to widen the page"],
+  newChatSide:["New chat","Start a fresh conversation with the agent"],
+  newChatTop:["New chat","Start a fresh conversation with the agent"],
+  threadNewChat:["New chat","Clear this thread and start again — past chats stay in the side menu"],
+  drawerChatNew:["New chat","Start a fresh conversation in this drawer"],
+  leftBack:["Back","Back to quick actions, or close the left drawer"],
+  leftClose:["Close left drawer","Return to the live demo — conversation and configuration kept"],
+  leftBackLive:["Back to live demo","Return to the right-drawer chat, untouched"],
+  modelBtn:["Theories AI","Workspace and view options"],
+  themeToggleTop:["Day / night theme","Switch the whole site between light and dark"],
+  themeToggleSide:["Day / night theme","Switch the whole site between light and dark"],
+  topLoginBtn:["Your account","Log in for Blog and Community, or manage your session"],
+  sideLoginBtn:["Your account","Log in for Blog and Community, or manage your session"],
+  profileBtn:["Workspace","View options and account shortcuts"],
+  settingsBtn:["Settings","Workspace and view options"],
+  helpBtn:["Guided help","A step-by-step tour of the live agent"],
+  liveHelpBtn:["Guided help","A step-by-step tour of the live agent"],
+  drawerHelpBtn:["Guided help","A step-by-step tour of this live demo"],
+  drawerBtn:["Right app drawer","Open the configured agent ChatGPT-style — its quick actions open the left drawer"],
+  plusBtn:["More options","Quick actions — new chat, live demo, studio and more"],
+  micBtn:["Voice input","Talk to the agent instead of typing"],
+  drawerMicBtn:["Voice input","Talk to the agent instead of typing"],
+  drawerBack:["Back","Return to Admin Studio — or back to the chat from app actions"],
+  drawerAppBtn:["Quick actions","Opens the black-and-white left drawer — Configure this agent cards live only there"],
+  drawerPlusBtn:["Quick actions","Opens the black-and-white left drawer — Configure this agent cards live only there"],
+  drawerClose:["Close drawer","Your conversation stays saved in the drawer"],
+  publishBtn:["Publish & open demo","Publish your Admin Studio setup and load it in the right drawer"],
+  previewBtn:["Preview live demo","Try your setup in the right drawer before publishing"],
+  chatLatest:["Scroll to latest","Jump back to the newest message"],
+  drawerLatest:["Scroll to latest","Jump back to the newest message"],
+  backTop:["Back to top","Return to the top of the page"],
+  sheetClose:["Close","Close this panel"],
+  drawerLogin:["Log in","Sign in for Blog and Community"]
+};
+Object.keys(TIPS).forEach(function(id){ setTip($(id),TIPS[id][0],TIPS[id][1]); });
+setTip($("composerInput"),"Message the agent",
+  "Ask about booking, pricing, hours or Spanish — Enter to send",true);
+setTip($("drawerInput"),"Message the agent",
+  "Replies use your Admin Studio configuration — Enter to send",true);
+setTip($("sideSearch"),"Search the menu","Filter pages, chats and prompts",true);
+setTip($("presetSearch"),"Search business types","Try “yoga”, “hotel” or “email”",true);
+var donateBtn=document.querySelector(".top-action.donate");
+setTip(donateBtn,"Donate","Support Theories AI — opens the donate page");
+var SECTION_TIPS={
+  "live-chat":["Live Test Chat","Test the agent on its own page, loaded from this drawer"],
+  home:["Home","Back to the landing page"],
+  platform:["What the agent does","Answer, qualify, book, follow up, escalate"],
+  studio:["Admin studio · live demo","Configure the agent, then publish or preview in the right drawer"],
+  integrations:["Integration center","Connect booking, calendar, CRM, phone and payments"],
+  how:["How it works","From setup to first answered customer"],
+  calculator:["Missed-inquiry calculator","See what slow replies are costing you"],
+  pilot:["30-day pilot","Try it on your real inquiries for 30 days"],
+  blog:["Blog","Stories and playbooks from the team"],
+  community:["Community","Threads, replies and shared workflows"],
+  faq:["FAQ","Answers to the common questions"],
+  donate:["Donate","Support Theories AI"],
+  contact:["Book a demo","Talk to the team about your business"]
+};
+document.querySelectorAll("#sideNav .side-item[data-section]").forEach(function(a){
+  var tip=SECTION_TIPS[a.dataset.section];
+  if(tip) setTip(a,tip[0],tip[1]);
+});
+document.querySelectorAll(".drawer-suggestion").forEach(function(b){
+  setTip(b,"Try this prompt","Send it to the agent with one tap");
+});
+document.querySelectorAll("[data-left-section]").forEach(function(b){
+  var names={configure:"Configure this agent","live-chat":"Live Test Chat",
+    integrations:"Connect a system","new-chat":"New chat",community:"Community",
+    blog:"Blog",donate:"Donate",login:"Your account"};
+  var detail=b.dataset.leftSection==="configure"
+    ? "Configuration cards live only in this left drawer — edits update the live demo instantly"
+    : "Shows only this section's cards here in the left drawer";
+  setTip(b,names[b.dataset.leftSection]||"Quick action",detail);
+});
+setTip($("lcPresetSearch"),"Search business types","Filter the 35 configuration packs",true);
+/* any remaining native titles become toolkit tooltips, never both */
+document.querySelectorAll("[title]").forEach(function(el){
+  if(!el.dataset.tip) setTip(el,el.getAttribute("title"),null);
+  else el.removeAttribute("title");
+});
+
+var bubble=$("tipBubble"), tipTimer=null, tipEl=null;
+function hideTip(){
+  clearTimeout(tipTimer); tipTimer=null;
+  if(tipEl) tipEl.removeAttribute("aria-describedby");
+  tipEl=null;
+  bubble.classList.remove("show");
+  setTimeout(function(){ if(!tipEl) bubble.hidden=true; },reduced?0:190);
+}
+function placeTip(el){
+  var r=el.getBoundingClientRect();
+  bubble.hidden=false;
+  var bw=bubble.offsetWidth, bh=bubble.offsetHeight;
+  var vw=window.innerWidth, vh=window.innerHeight, left, top;
+  bubble.classList.remove("below");
+  if(el.closest&&el.closest(".sidebar")&&vw>1024){
+    left=r.right+12; top=r.top+r.height/2-bh/2;
+  }else{
+    left=r.left+r.width/2-bw/2;
+    top=r.top-bh-10;
+    if(top<8){ top=r.bottom+10; bubble.classList.add("below"); }
+  }
+  left=Math.max(8,Math.min(left,vw-bw-8));
+  top=Math.max(8,Math.min(top,vh-bh-8));
+  bubble.style.left=Math.round(left)+"px";
+  bubble.style.top=Math.round(top)+"px";
+}
+function showTip(el){
+  if(!el||!el.dataset.tip) return;
+  if(tipEl&&tipEl!==el) tipEl.removeAttribute("aria-describedby");
+  tipEl=el;
+  $("tipTitle").textContent=el.dataset.tip;
+  $("tipDetail").textContent=el.dataset.tipDetail||"";
+  el.setAttribute("aria-describedby","tipBubble");
+  placeTip(el);
+  requestAnimationFrame(function(){ if(tipEl===el) bubble.classList.add("show"); });
+}
+document.addEventListener("mouseover",function(e){
+  if(!canHover||tourOpen) return;
+  var el=e.target.closest?e.target.closest("[data-tip]"):null;
+  if(!el||el===tipEl) return;
+  clearTimeout(tipTimer);
+  tipTimer=setTimeout(function(){ showTip(el); },360);
+});
+document.addEventListener("mouseout",function(e){
+  var el=e.target.closest?e.target.closest("[data-tip]"):null;
+  if(!el) return;
+  if(e.relatedTarget&&el.contains(e.relatedTarget)) return;
+  hideTip();
+});
+document.addEventListener("focusin",function(e){
+  var el=e.target.closest?e.target.closest("[data-tip]"):null;
+  if(!el||el.dataset.tipHoverOnly||tourOpen) return;
+  var keyboard=false;
+  try{ keyboard=el.matches(":focus-visible"); }catch(err){ keyboard=true; }
+  if(keyboard) showTip(el);
+});
+document.addEventListener("focusout",function(e){
+  if(tipEl&&e.target===tipEl) hideTip();
+});
+document.addEventListener("click",function(){ hideTip(); },true);
+document.addEventListener("scroll",function(){ if(tipEl) hideTip(); },true);
+
+/* ---------- guided help tour ---------- */
+var tourOpen=false, tourSteps=[], tourIndex=0, tourOpener=null, tourInDrawer=false;
+function visibleEl(el){
+  if(!el) return false;
+  var r=el.getBoundingClientRect();
+  return r.width>0&&r.height>0&&r.right>4&&r.left<window.innerWidth-4&&
+    r.bottom>4&&r.top<window.innerHeight-4;
+}
+function pick(selectors){
+  for(var i=0;i<selectors.length;i++){
+    var el=typeof selectors[i]==="function"?selectors[i]()
+      :document.querySelector(selectors[i]);
+    if(visibleEl(el)) return el;
+  }
+  return null;
+}
+function lastActions(boxId,threadId){
+  return function(){
+    var bars=document.querySelectorAll("#"+boxId+" .msg-actions, #"+boxId+" .dmsg-actions");
+    var bar=bars[bars.length-1], thread=$(threadId);
+    if(bar&&thread){
+      var br=bar.getBoundingClientRect(), tr=thread.getBoundingClientRect();
+      if(br.bottom>tr.top&&br.top<tr.bottom) return bar;
+    }
+    return thread;
+  };
+}
+var MAIN_STEPS=[
+  {target:["#quick","#composerInput"],title:"Start with a suggestion — or just ask",
+   text:"Tap a suggestion chip to send it instantly, or type your own question about booking, pricing, hours, or Spanish. The agent answers from the business setup you picked."},
+  {target:["#composerInput"],title:"Type in the pinned composer",
+   text:"The message box stays pinned at the bottom while the conversation scrolls above it — the page itself never fights you for the scroll. Enter sends, Shift+Enter adds a new line."},
+  {target:["#sendBtn"],title:"Send — or stop mid-reply",
+   text:"The arrow sends your message. While the agent is replying it becomes a stop square: tap it to halt the answer. Scroll up while it streams and it will not yank you back down — a blue “Latest” pill appears to return you to the newest message."},
+  {target:[lastActions("chat","chat")],title:"Copy or regenerate any answer",
+   text:"Under every agent reply you can copy the response, or regenerate it to hear the agent answer again a different way."},
+  {target:["#threadNewChat","#newChatTop","#newChatSide"],title:"Start a new chat anytime",
+   text:"This clears the thread for a fresh conversation. Your previous chats stay in the side menu under “Chats” — tap one to reopen it, or the × to delete it."},
+  {target:["#drawerBtn"],title:"Open the right app drawer",
+   text:"This opens the configured agent in a ChatGPT-style right drawer. Its quick actions open a black-and-white left drawer — the Configure this agent cards live only there, never inside the right drawer."},
+  {target:["#publishBtn",'#sideNav .side-item[data-section="studio"]',"#menuBtn","#drawerBtn"],
+   title:"Publish or preview from Admin Studio",
+   text:"In Admin Studio you edit the words, service, offer and tone, then choose “Publish & open demo” or “Preview live demo”. The agent loads in the right drawer; from there, quick actions open the left drawer where the Configure this agent cards live and update the demo live."},
+  {target:['#sideNav .side-item[data-section="home"]',"#modelBtn","#menuBtn"],
+   title:"Return home whenever you like",
+   text:"Home in the side menu (the hamburger on mobile) takes you back to the landing page. “Live Test Chat” in that same menu reopens this page with your conversation and setup preserved."}
+];
+var DRAWER_STEPS=[
+  {target:["#drawerSuggestions","#drawerInput"],title:"Start with a suggestion — or just ask",
+   text:"Tap a suggestion to send it instantly, or type your own question. Replies always use your current Admin Studio configuration."},
+  {target:["#drawerInput"],title:"Type in the pinned composer",
+   text:"The composer stays pinned at the bottom of the drawer while the conversation scrolls above it. Enter sends, Shift+Enter adds a new line."},
+  {target:["#drawerSend"],title:"Send — or stop mid-reply",
+   text:"The arrow sends. While the agent replies it becomes a stop square. Scroll up to re-read and the stream will not pull you down — tap the blue “Latest” pill to jump back to the newest message."},
+  {target:[lastActions("drawerMessages","drawerThread")],title:"Copy or regenerate any answer",
+   text:"Under every agent reply you can copy the response, or regenerate it to hear the agent answer again."},
+  {target:["#drawerChatNew"],title:"Start a new chat",
+   text:"This resets the drawer to a fresh conversation with the same configuration — greeting, suggestions and all."},
+  {target:["#drawerAppBtn","#drawerPlusBtn"],title:"Quick actions open the left drawer",
+   text:"Tap quick actions and a black-and-white left drawer slides in. Configure this agent cards live only there — edit business type, words, service, offer, tone and color, and this live demo updates instantly. Back or close returns here with your conversation kept."},
+  {target:["#drawerBack"],title:"Back to Admin Studio",
+   text:"Back returns you to Admin Studio. Edit the fields, then publish or preview again — on desktop you can even keep editing while this drawer stays open and watch it update live."},
+  {target:["#drawerHelpBtn"],title:"Help is always here",
+   text:"Tap ? anytime to replay this tour. On desktop, hovering or tabbing to any icon also shows a short tooltip explaining it. You are ready to test the agent."}
+];
+function positionTour(){
+  if(!tourOpen) return;
+  var step=tourSteps[tourIndex], el=pick(step.target);
+  var hl=$("tourHighlight"), card=$("tourCard");
+  if(!el){ hl.hidden=true; return; }
+  var r=el.getBoundingClientRect(), pad=6;
+  hl.hidden=false;
+  hl.style.left=Math.round(r.left-pad)+"px";
+  hl.style.top=Math.round(r.top-pad)+"px";
+  hl.style.width=Math.round(r.width+pad*2)+"px";
+  hl.style.height=Math.round(r.height+pad*2)+"px";
+  requestAnimationFrame(function(){ hl.classList.add("show"); });
+  if(window.innerWidth<=640) return; /* card is a bottom sheet above the composer */
+  var cw=card.offsetWidth, ch=card.offsetHeight;
+  var vw=window.innerWidth, vh=window.innerHeight, left, top;
+  if(r.height>vh*0.45){
+    left=(vw-cw)/2; top=vh-ch-24;
+  }else{
+    left=r.left+r.width/2-cw/2;
+    top=r.bottom+16;
+    if(top+ch>vh-12) top=r.top-ch-16;
+    if(top<12) top=Math.min(vh-ch-12,r.bottom+16);
+  }
+  left=Math.max(12,Math.min(left,vw-cw-12));
+  top=Math.max(12,Math.min(top,vh-ch-12));
+  card.style.left=Math.round(left)+"px";
+  card.style.top=Math.round(top)+"px";
+}
+function renderTourStep(){
+  var step=tourSteps[tourIndex];
+  var body=$("tourBody");
+  body.classList.remove("tour-swap");
+  void body.offsetWidth;
+  $("tourTitle").textContent=step.title;
+  $("tourText").textContent=step.text;
+  body.classList.add("tour-swap");
+  $("tourCount").textContent="Step "+(tourIndex+1)+" of "+tourSteps.length;
+  var dots=$("tourDots"); dots.innerHTML="";
+  tourSteps.forEach(function(_,i){
+    var d=document.createElement("i");
+    if(i<tourIndex) d.className="done";
+    if(i===tourIndex) d.className="on";
+    dots.appendChild(d);
+  });
+  $("tourBack").disabled=tourIndex===0;
+  $("tourNext").textContent=tourIndex===tourSteps.length-1?"Finish":"Next";
+  positionTour();
+}
+function openTour(opener){
+  hideTip();
+  tourInDrawer=$("appDrawer").classList.contains("open");
+  tourSteps=tourInDrawer?DRAWER_STEPS:MAIN_STEPS;
+  tourIndex=0; tourOpener=opener||document.activeElement; tourOpen=true;
+  document.body.classList.add("help-seen");
+  document.body.classList.toggle("tour-in-drawer",tourInDrawer);
+  var card=$("tourCard");
+  card.hidden=false;
+  renderTourStep();
+  requestAnimationFrame(function(){
+    card.classList.add("show");
+    positionTour();
+    $("tourNext").focus({preventScroll:true});
+  });
+}
+function closeTour(finished){
+  if(!tourOpen) return;
+  tourOpen=false;
+  var card=$("tourCard"), hl=$("tourHighlight");
+  card.classList.remove("show"); hl.classList.remove("show");
+  document.body.classList.remove("tour-in-drawer");
+  setTimeout(function(){ card.hidden=true; hl.hidden=true; },reduced?0:320);
+  if(finished&&window.TAI) TAI.toast("success","You are ready",
+    "Try a suggestion, or type your own message to the agent.");
+  if(tourOpener&&tourOpener.focus){
+    try{ tourOpener.focus({preventScroll:true}); }catch(e){ tourOpener.focus(); }
+  }
+}
+$("tourNext").addEventListener("click",function(){
+  if(tourIndex>=tourSteps.length-1){ closeTour(true); return; }
+  tourIndex++; renderTourStep();
+});
+$("tourBack").addEventListener("click",function(){
+  if(tourIndex>0){ tourIndex--; renderTourStep(); }
+});
+$("tourSkip").addEventListener("click",function(){ closeTour(false); });
+$("tourClose").addEventListener("click",function(){ closeTour(false); });
+["helpBtn","liveHelpBtn","drawerHelpBtn"].forEach(function(id){
+  var btn=$(id);
+  if(btn) btn.addEventListener("click",function(){ openTour(btn); });
+});
+document.addEventListener("keydown",function(e){
+  if(!tourOpen){
+    if(e.key==="Escape") hideTip();
+    return;
+  }
+  if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); closeTour(false); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); $("tourNext").click(); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); $("tourBack").click(); }
+  else if(e.key==="Tab"){
+    var items=Array.prototype.filter.call(
+      $("tourCard").querySelectorAll("button:not([disabled])"),
+      function(el){ return el.offsetParent!==null; });
+    if(!items.length) return;
+    var first=items[0], last=items[items.length-1];
+    e.preventDefault(); e.stopPropagation();
+    if(e.shiftKey&&document.activeElement===first) last.focus();
+    else if(!e.shiftKey&&document.activeElement===last) first.focus();
+    else{
+      var i=items.indexOf(document.activeElement);
+      items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+    }
+  }
+},true);
+var tourRaf=null;
+function queueTourPosition(){
+  if(!tourOpen||tourRaf) return;
+  tourRaf=requestAnimationFrame(function(){ tourRaf=null; positionTour(); });
+}
+window.addEventListener("resize",queueTourPosition);
+document.addEventListener("scroll",queueTourPosition,true);
 })();
 </script>
 
