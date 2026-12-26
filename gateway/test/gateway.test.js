@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Gateway} from '../src/gateway.js';
+const base={userId:'u1',connectionId:'c1',actor:{kind:'agent',id:'a1'},grantedScopes:['https://www.googleapis.com/auth/gmail.readonly','https://www.googleapis.com/auth/gmail.send']};
+test('read tool executes via adapter + audit hash chain',async()=>{const g=new Gateway({adapters:{gmail:async()=>({data:{messages:[]},citations:[{provider:'google',resourceId:'m1'}]})}});const r=await g.execute({...base,toolId:'google.gmail.search',arguments:{q:'hi'}});assert.equal(r.status,'succeeded');assert.equal(g.audit.length,1);assert.ok(g.audit[0].hash);});
+test('send requires approval',async()=>{const g=new Gateway({adapters:{gmail:async()=>({data:{}})}});const r=await g.execute({...base,toolId:'google.gmail.send_message',arguments:{}});assert.equal(r.status,'pending_approval');});
+test('scope + allowlist denial',async()=>{const g=new Gateway({});assert.equal((await g.execute({...base,grantedScopes:[],toolId:'google.gmail.search'})).status,'denied');assert.equal((await g.execute({...base,allowedTools:[],toolId:'google.gmail.search'})).status,'denied');});
