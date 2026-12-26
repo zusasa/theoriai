@@ -3662,6 +3662,137 @@ html{background:var(--bg)}
     max-height:var(--kb-vv-bottom,100dvh)}
 }
 
+/* =====================================================================
+   Integration Center connect bottom sheet
+   Tapping Connect / Manage (or the card itself) on any integration
+   opens this sheet: dimmed page behind, white sheet (black at
+   night) sliding up with large rounded top corners and a grab
+   handle, centered icon / name / tagline, three permission
+   sections, data-exchange text, blue Connect pill, Cancel below.
+   Desktop/pad get the same sheet as a bottom modal card. The
+   footer (legal + actions) stays pinned while the middle scrolls,
+   and a same-color filler extends below the sheet through the
+   safe area / browser-chrome zone so no white band can show.
+   ===================================================================== */
+.integ{cursor:pointer}
+.integ .toggle{display:inline-flex; align-items:center; gap:7px}
+.integ-head{display:flex; align-items:center; gap:12px; min-width:0}
+.integ-icon{flex:none; width:46px; height:46px; border-radius:12px;
+  background:#ffffff; border:1px solid var(--line);
+  display:grid; place-items:center; overflow:hidden;
+  box-shadow:0 4px 12px -6px rgba(2,32,54,.28)}
+.integ-icon svg{width:34px; height:34px}
+.integ-head .cat{display:block}
+.integ-head h3{margin-top:1px}
+.integ-scrim{position:fixed; inset:0; z-index:125;
+  background:rgba(15,23,32,.48); opacity:0; pointer-events:none;
+  transition:opacity .28s ease}
+html[data-theme="dark"] .integ-scrim{background:rgba(0,0,0,.68)}
+.integ-scrim.open{opacity:1; pointer-events:auto}
+.integ-sheet{position:fixed; left:50%; bottom:0; z-index:130;
+  width:min(560px,100%); max-height:94dvh;
+  display:flex; flex-direction:column;
+  background:#ffffff; color:#111318;
+  border-radius:28px 28px 0 0;
+  box-shadow:0 -24px 70px -18px rgba(2,32,54,.45);
+  transform:translate(-50%,105%);
+  transition:transform .38s cubic-bezier(.32,.72,.24,1);
+  --integ-gray:#5b6572; --integ-line:#e3e7ec; --integ-link:#0b57d0}
+html[data-theme="dark"] .integ-sheet{background:#000000; color:#ffffff;
+  border:1px solid rgba(125,211,252,.28); border-bottom:0;
+  box-shadow:0 -28px 80px -20px rgba(0,0,0,.95),0 0 34px rgba(14,165,233,.16);
+  --integ-gray:#a9b6c2; --integ-line:rgba(186,230,253,.18);
+  --integ-link:#7dd3fc}
+.integ-sheet[hidden]{display:none}
+.integ-sheet.open{transform:translate(-50%,0)}
+.integ-sheet.dragging{transition:none}
+.integ-sheet::after{content:""; position:absolute; left:0; right:0;
+  top:calc(100% - 1px); height:calc(var(--kb-below,0px) + 64px + var(--safe-bottom));
+  background:inherit; pointer-events:none}
+.integ-grab-wrap{flex:none; padding:10px 0 4px; cursor:grab;
+  touch-action:none; display:grid; place-items:center}
+.integ-grab-wrap:active{cursor:grabbing}
+.integ-grab{width:44px; height:5px; border-radius:99px; background:#c9ced6}
+html[data-theme="dark"] .integ-grab{background:#3a4652}
+.integ-sheet-scroll{flex:1 1 auto; min-height:0; overflow-y:auto;
+  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  padding:10px 26px 8px}
+.integ-sheet-headzone{text-align:center; touch-action:none; cursor:grab}
+.integ-sheet-headzone:active{cursor:grabbing}
+.integ-sheet-icon{width:54px; height:54px; margin:2px auto 10px;
+  border-radius:16px; background:#ffffff; border:1px solid var(--integ-line);
+  display:grid; place-items:center; overflow:hidden;
+  box-shadow:0 6px 18px -8px rgba(2,32,54,.30)}
+.integ-sheet-icon svg{width:40px; height:40px}
+.integ-sheet h2{font-size:1.62rem; font-weight:700; letter-spacing:-.02em;
+  line-height:1.18; text-wrap:balance}
+.integ-sheet-tag{margin-top:8px; font-size:.99rem; line-height:1.45;
+  color:inherit; text-wrap:balance}
+.integ-connected-pill{display:inline-flex; align-items:center; gap:7px;
+  margin-top:13px; padding:6px 14px; border-radius:999px;
+  background:var(--sky-soft); color:var(--sky-strong);
+  font-size:.85rem; font-weight:700}
+.integ-connected-pill::before{content:""; width:8px; height:8px;
+  border-radius:50%; background:var(--sky);
+  box-shadow:0 0 0 4px rgba(56,189,248,.20)}
+.integ-connected-pill[hidden]{display:none}
+.integ-secs{margin-top:19px; display:flex; flex-direction:column; gap:15px}
+.integ-sec{display:flex; gap:15px; align-items:flex-start; text-align:left}
+.integ-sec .ic{flex:none; width:26px; height:26px; margin-top:1px;
+  display:grid; place-items:center; color:inherit}
+.integ-sec h3{font-size:1.03rem; font-weight:700; letter-spacing:-.01em;
+  line-height:1.3}
+.integ-sec p{margin-top:3px; font-size:.92rem; line-height:1.47;
+  color:var(--integ-gray)}
+.integ-sheet-foot{flex:none; border-top:1px solid var(--integ-line);
+  padding:15px 26px calc(12px + var(--safe-bottom));
+  background:inherit}
+.integ-legal{font-size:.82rem; line-height:1.48; color:var(--integ-gray)}
+.integ-legal + .integ-legal{margin-top:11px}
+.integ-legal a{color:var(--integ-link); text-decoration:none; font-weight:550}
+.integ-legal a:hover{text-decoration:underline}
+.integ-connect{margin-top:15px; width:100%; min-height:52px;
+  border-radius:999px; display:flex; align-items:center; justify-content:center;
+  gap:10px; font-size:1.06rem; font-weight:650; color:#ffffff;
+  background:linear-gradient(92deg,#0284c7,#2563eb 58%,#3b4fe0);
+  box-shadow:0 16px 32px -14px rgba(2,99,235,.75),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease}
+.integ-connect:hover{transform:translateY(-1px);
+  box-shadow:0 20px 38px -14px rgba(2,99,235,.85),inset 0 1px 0 rgba(255,255,255,.35)}
+.integ-connect:active{transform:translateY(0)}
+.integ-connect:disabled{cursor:default; opacity:.92; transform:none}
+.integ-connect .btn-spinner .ring-loader{width:22px; height:22px}
+.integ-connect .btn-spinner .track{stroke:rgba(255,255,255,.35)}
+.integ-connect .btn-spinner .arc{stroke:#ffffff}
+.integ-connect.success{background:linear-gradient(92deg,#0284c7,#0ea5e9);
+  box-shadow:0 16px 32px -14px rgba(14,165,233,.8),inset 0 1px 0 rgba(255,255,255,.4)}
+.integ-connect.disconnect{background:#f1f3f6; color:#b3261e; box-shadow:none;
+  border:1px solid var(--integ-line)}
+html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.08);
+  color:#f2b8b5}
+.integ-connect.disconnect .btn-spinner .track{stroke:rgba(179,38,30,.25)}
+.integ-connect.disconnect .btn-spinner .arc{stroke:#b3261e}
+.integ-cancel{width:100%; min-height:44px; margin-top:4px;
+  font-size:1.02rem; font-weight:700; color:inherit; border-radius:999px}
+.integ-cancel:hover{background:rgba(2,132,199,.08)}
+.integ-cancel:disabled{opacity:.45; cursor:default; background:none}
+@media (min-width:641px){
+  .integ-sheet{bottom:24px; border-radius:28px; max-height:calc(100dvh - 48px)}
+  html[data-theme="dark"] .integ-sheet{border-bottom:1px solid rgba(125,211,252,.28)}
+  .integ-sheet::after{display:none}
+  .integ-sheet-foot{padding-bottom:20px; border-radius:0 0 28px 28px}
+  .integ-sheet-scroll{padding-left:34px; padding-right:34px}
+  .integ-sheet-foot{padding-left:34px; padding-right:34px}
+}
+@media (max-width:640px){
+  .integ-sheet-scroll{padding-left:22px; padding-right:22px}
+  .integ-sheet-foot{padding-left:22px; padding-right:22px}
+  .integ-sheet h2{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .integ-sheet,.integ-scrim,.integ-connect{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -4064,7 +4195,7 @@ html{background:var(--bg)}
       <div class="sec-head reveal">
         <p class="kicker">Integration center</p>
         <h2>Plugs into the systems you already use.</h2>
-        <p>Connect once, map the fields, run a test booking, publish. The agent reads real availability and writes real bookings — and every connector built for one client becomes reusable for the next. Tap to preview connecting.</p>
+        <p>Connect once, map the fields, run a test booking, publish. The agent reads real availability and writes real bookings — and every connector built for one client becomes reusable for the next. Tap Connect on any card to preview the connection.</p>
       </div>
       <div class="integ-grid" id="integGrid"></div>
       <div class="embed reveal">
@@ -5235,6 +5366,41 @@ html{background:var(--bg)}
   <p class="sheet-foot" id="sheetFoot"></p>
 </div>
 
+<!-- ===== Integration connect bottom sheet ===== -->
+<div class="integ-scrim" id="integScrim"></div>
+<div class="integ-sheet" id="integSheet" role="dialog" aria-modal="true"
+     aria-labelledby="integSheetName" aria-describedby="integSheetTag" hidden>
+  <div class="integ-grab-wrap" id="integGrab" aria-hidden="true"><span class="integ-grab"></span></div>
+  <div class="integ-sheet-scroll" id="integSheetScroll">
+    <div class="integ-sheet-headzone" id="integHeadZone">
+      <div class="integ-sheet-icon" id="integSheetIcon" aria-hidden="true"></div>
+      <h2 id="integSheetName">Integration</h2>
+      <p class="integ-sheet-tag" id="integSheetTag"></p>
+      <span class="integ-connected-pill" id="integConnectedPill" hidden>Connected</span>
+    </div>
+    <div class="integ-secs">
+      <div class="integ-sec">
+        <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-6M9.5 20V10M15 20v-8M20 20V7"/><path d="m15.5 2.6.7 1.7 1.8.2-1.3 1.3.3 1.8-1.5-.9-1.5.9.3-1.8-1.3-1.3 1.8-.2Z" fill="currentColor" stroke="none"/></svg></span>
+        <div><h3 id="integSec1Title"></h3><p id="integSec1Body"></p></div>
+      </div>
+      <div class="integ-sec">
+        <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="5.5" rx="2.75"/><circle cx="8" cy="8.25" r="1.4" fill="currentColor" stroke="none"/><rect x="3" y="13.5" width="18" height="5.5" rx="2.75"/><circle cx="16" cy="16.25" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+        <div><h3>You choose what Theories AI can do</h3><p id="integSec2Body"></p></div>
+      </div>
+      <div class="integ-sec">
+        <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+        <div><h3>Keep an eye on things</h3><p>The agent may take unexpected actions. Monitor it carefully — every action is in the audit log.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="integ-sheet-foot">
+    <p class="integ-legal">The info used for your tasks is part of your interactions with Theories AI. Manage this in Admin Studio. <a href="#privacy" data-integ-link>Learn more</a></p>
+    <p class="integ-legal">Theories AI will exchange info with <span id="integLegalName">this integration</span>. To learn more, view the <a href="#policy" data-integ-link>terms</a> and <a href="#privacy" data-integ-link>privacy policy</a>.</p>
+    <button class="integ-connect" id="integConnectBtn" type="button"><span id="integConnectLabel">Connect</span></button>
+    <button class="integ-cancel" id="integCancelBtn" type="button">Cancel</button>
+  </div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -5796,40 +5962,252 @@ $("publishBtn").addEventListener("click",function(){ openStudioDemo("publish",th
 $("previewBtn").addEventListener("click",function(){ openStudioDemo("preview",this); });
 
 /* ---------- integrations ---------- */
+/* Every card opens the connect bottom sheet (#integSheet). Each entry
+   carries its own icon, tagline and permission copy for that sheet. */
+var INTEG_ICONS={
+ widget:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="11" fill="#0284c7"/><path d="M14 15h20a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H22l-7 6v-6h-1a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3Z" fill="#fff"/><circle cx="18.5" cy="23" r="2" fill="#0284c7"/><circle cx="24" cy="23" r="2" fill="#0284c7"/><circle cx="29.5" cy="23" r="2" fill="#0284c7"/></svg>',
+ calendars:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="34" rx="7" fill="#fff" stroke="#0284c7" stroke-width="3"/><path d="M6 17h36" stroke="#0284c7" stroke-width="3"/><path d="M15 5v7M33 5v7" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/><path d="m16.5 30.5 5 5L32 25" fill="none" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ booking:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="36" rx="8" fill="#0369a1"/><rect x="5" y="7" width="38" height="11" rx="5.5" fill="#0ea5e9"/><circle cx="24" cy="30" r="8.5" fill="#fff"/><path d="M24 25v5.2l3.6 2.2" fill="none" stroke="#0369a1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ crm:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="11" fill="#0a1c2c"/><circle cx="18" cy="18" r="5" fill="#38bdf8"/><path d="M9 37c1.4-5.6 4.8-8.4 9-8.4s7.6 2.8 9 8.4Z" fill="#38bdf8"/><circle cx="33" cy="19" r="4" fill="#bae6fd"/><path d="M29.5 28.8c4.6-.4 8 2.4 9.3 7.2h-6.4c-.6-3-1.6-5.4-2.9-7.2Z" fill="#bae6fd"/></svg>',
+ phone:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="11" fill="#075985"/><path d="M15 12h4l2.2 7-3 2.4a24 24 0 0 0 8.4 8.4l2.4-3 7 2.2v4a3.5 3.5 0 0 1-3.8 3.5C21.6 35.4 12.6 26.4 11.5 15.8A3.5 3.5 0 0 1 15 12Z" fill="#fff"/></svg>',
+ social:'<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="integIg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9ce34"/><stop offset=".5" stop-color="#ee2a7b"/><stop offset="1" stop-color="#6228d7"/></linearGradient></defs><rect x="5" y="5" width="38" height="38" rx="11" fill="url(#integIg)"/><circle cx="24" cy="24" r="8" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="34.5" cy="13.5" r="2.4" fill="#fff"/></svg>',
+ payments:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="29" rx="6" fill="#635bff"/><rect x="4" y="16" width="40" height="6" fill="#0a2540"/><rect x="9" y="29" width="13" height="4" rx="2" fill="#fff"/><circle cx="36" cy="31" r="3.4" fill="#fff" opacity=".85"/></svg>',
+ reviews:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 5.6 12.3 13.4 1.6-9.9 9.2 2.6 13.2L24 34.7l-11.7 6.6 2.6-13.2-9.9-9.2 13.4-1.6Z" fill="#fbbc04" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/></svg>',
+ api:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="11" fill="#000"/><path d="m17 16-7 8 7 8M31 16l7 8-7 8" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 13l-6 22" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ outlook:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8 44 15v18L24 40 4 33V15Z" fill="#28a8ea"/><path d="M4 15l20 11L44 15v18L24 40 4 33Z" fill="#0364b8"/><path d="m4 15 20 11L44 15 24 8Z" fill="#50d9ff"/><path d="M4 15v18l13-7.5Z" fill="#0072c6"/><path d="M44 15v18l-13-7.5Z" fill="#14447d"/></svg>',
+ gmail:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40V14l8 6v20Z" fill="#4285f4"/><path d="M42 40V14l-8 6v20Z" fill="#34a853"/><path d="M34 10v10l-10 7.5L14 20V10l10 7.5Z" fill="#fbbc04"/><path d="M6 14l8-4v10Z" fill="#ea4335"/><path d="M42 14l-8-4v10Z" fill="#c5221f"/></svg>',
+ gcal:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="8" fill="#fff" stroke="#dadce0" stroke-width="2"/><path d="M6 14a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v3H6Z" fill="#4285f4"/><text x="24" y="36.5" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="17" font-weight="650" fill="#4285f4">31</text></svg>',
+ drive:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17.5 7h13L44 30.5H30.5Z" fill="#34a853"/><path d="M17.5 7 4 30.5l6.8 11.5L24.3 18.5Z" fill="#fbbc04"/><path d="M10.8 42h26.4L44 30.5H17.6Z" fill="#4285f4"/></svg>',
+ notion:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="5" fill="#fff" stroke="#111" stroke-width="2.6"/><text x="24" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="700" fill="#111">N</text></svg>'
+};
 var INTEG=[
- {cat:"Website", name:"Website widget", desc:"One-line embed for WordPress, Shopify, Wix, Squarespace, Webflow — branded chat, voice, or booking-first.", on:true},
- {cat:"Calendar", name:"Google Calendar & Outlook", desc:"Reads real availability, prevents double-booking, syncs reschedules and cancellations.", on:true},
- {cat:"Booking", name:"Calendly · Acuity · Square", desc:"Books into the system you already run, including deposits and waitlists.", on:false},
- {cat:"CRM", name:"HubSpot · Salesforce · Zoho", desc:"Every lead, conversation, and booking written to your CRM with full history.", on:false},
- {cat:"Messaging", name:"Phone, SMS & WhatsApp", desc:"Dedicated number or call forwarding, missed-call text-back, consent and opt-out handled.", on:true},
- {cat:"Social", name:"Instagram & Facebook", desc:"DMs and comments answered in the same inbox as calls and chats.", on:false},
- {cat:"Payments", name:"Stripe & Square", desc:"Deposits, payment links, and failed-payment follow-up without chasing anyone.", on:false},
- {cat:"Reviews", name:"Google reviews", desc:"Happy customers get a review request at the right moment, automatically.", on:false},
- {cat:"Open", name:"API · Webhooks · Zapier · MCP", desc:"For anything without a native connector — plus MCP tools other agents can call.", on:false}
+ {cat:"Website", icon:"widget", name:"Website widget", desc:"One-line embed for WordPress, Shopify, Wix, Squarespace, Webflow — branded chat, voice, or booking-first.", on:true,
+  tag:"Add the agent to your website in one line",
+  access:"Theories AI answers visitors with your services, hours, and rules — then books, captures leads, and escalates when it matters.",
+  review:"publishing changes to your website widget"},
+ {cat:"Calendar", icon:"calendars", name:"Google Calendar & Outlook", desc:"Reads real availability, prevents double-booking, syncs reschedules and cancellations.", on:true,
+  tag:"Sync availability across your calendars",
+  access:"Theories AI accesses your availability and stays updated, so it books and reschedules without double-booking you.",
+  review:"creating or moving calendar events"},
+ {cat:"Booking", icon:"booking", name:"Calendly · Acuity · Square", desc:"Books into the system you already run, including deposits and waitlists.", on:false,
+  tag:"Book into the scheduling system you already run",
+  access:"Theories AI reads real availability and writes real bookings — deposits, waitlists, reschedules, and cancellations included.",
+  review:"changing bookings, deposits, or waitlist rules"},
+ {cat:"CRM", icon:"crm", name:"HubSpot · Salesforce · Zoho", desc:"Every lead, conversation, and booking written to your CRM with full history.", on:false,
+  tag:"Write every lead and booking to your CRM",
+  access:"Theories AI creates and updates contacts, leads, and bookings in your CRM with full conversation history.",
+  review:"editing or merging CRM records"},
+ {cat:"Messaging", icon:"phone", name:"Phone, SMS & WhatsApp", desc:"Dedicated number or call forwarding, missed-call text-back, consent and opt-out handled.", on:true,
+  tag:"Answer calls and messages on every channel",
+  access:"Theories AI answers calls, texts, and WhatsApp, texts back missed calls, and handles consent and opt-outs.",
+  review:"sending messages or changing your phone setup"},
+ {cat:"Social", icon:"social", name:"Instagram & Facebook", desc:"DMs and comments answered in the same inbox as calls and chats.", on:false,
+  tag:"Answer DMs and comments from one inbox",
+  access:"Theories AI reads and replies to DMs and comments in the same inbox as calls and chats, in English and Spanish.",
+  review:"replying publicly or posting on your behalf"},
+ {cat:"Payments", icon:"payments", name:"Stripe & Square", desc:"Deposits, payment links, and failed-payment follow-up without chasing anyone.", on:false,
+  tag:"Take deposits and send payment links",
+  access:"Theories AI sends deposit requests and payment links and follows up failed payments — never handling card numbers.",
+  review:"charging, refunding, or changing payment amounts"},
+ {cat:"Reviews", icon:"reviews", name:"Google reviews", desc:"Happy customers get a review request at the right moment, automatically.", on:false,
+  tag:"Ask happy customers for reviews, automatically",
+  access:"Theories AI spots happy customers after a booking and sends a review request at the right moment.",
+  review:"sending review requests or replying to reviews"},
+ {cat:"Open", icon:"api", name:"API · Webhooks · Zapier · MCP", desc:"For anything without a native connector — plus MCP tools other agents can call.", on:false,
+  tag:"Connect anything without a native connector",
+  access:"Theories AI exchanges data with your tools via API, webhooks, Zapier, and MCP — no rebuilding the agent.",
+  review:"running custom actions in your other tools"},
+ {cat:"Productivity", icon:"outlook", name:"Outlook Mail", desc:"Read, send and organize email in your inbox — confirmations and follow-ups handled for you.", on:false,
+  tag:"Read, send and organize email in your inbox",
+  accessTitle:"Stay on top of your email",
+  access:"Theories AI will read new emails so you stay on top of what's important — and draft replies and follow-ups.",
+  review:"sending email on your behalf"},
+ {cat:"Productivity", icon:"gmail", name:"Gmail", desc:"Search, read and send email in your inbox — confirmations and follow-ups handled for you.", on:false,
+  tag:"Search, read and send email in your inbox",
+  accessTitle:"Stay on top of your email",
+  access:"Theories AI will read new emails so you stay on top of what's important — and draft replies and follow-ups.",
+  review:"sending email on your behalf"},
+ {cat:"Productivity", icon:"gcal", name:"Google Calendar", desc:"Manage calendar events and scheduling — real availability, no double-booking.", on:false,
+  tag:"Manage calendar events and scheduling",
+  access:"Theories AI accesses calendar data and stays updated with availability, so it books without double-booking you.",
+  review:"creating or moving calendar events"},
+ {cat:"Productivity", icon:"drive", name:"Google Drive", desc:"Search and manage your files and documents — price lists, menus, and policies the agent can quote.", on:false,
+  tag:"Search and manage your files and documents",
+  access:"Theories AI accesses file content, metadata, and folder permissions, so answers come from your real documents.",
+  review:"editing, sharing, or deleting files"},
+ {cat:"Productivity", icon:"notion", name:"Notion", desc:"Search and update your workspace pages — services, FAQs, and playbooks in one place.", on:false,
+  tag:"Search and update your workspace pages",
+  access:"Theories AI accesses the pages you share, so answers come from your services, FAQs, and playbooks.",
+  review:"editing or publishing workspace pages"}
 ];
 var grid=$("integGrid");
 INTEG.forEach(function(it){
   var card=document.createElement("article"); card.className="integ"+(it.on?" on":"");
-  card.innerHTML='<span class="cat"></span><h3></h3><p></p><div class="integ-foot"><span class="status"></span><button type="button" class="toggle"></button></div>';
+  card.setAttribute("data-integration",it.name);
+  card.innerHTML='<div class="integ-head"><span class="integ-icon" aria-hidden="true">'+(INTEG_ICONS[it.icon]||INTEG_ICONS.api)+'</span>'+
+    '<span><span class="cat"></span><h3></h3></span></div><p></p>'+
+    '<div class="integ-foot"><span class="status"></span><button type="button" class="toggle">'+
+    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/></svg>'+
+    '<span class="toggle-label"></span></button></div>';
   card.querySelector(".cat").textContent=it.cat;
   card.querySelector("h3").textContent=it.name;
   card.querySelector("p").textContent=it.desc;
   var st=card.querySelector(".status"), btn=card.querySelector(".toggle");
-  function paint(){ st.textContent=it.on?"Connected":"Not connected"; btn.textContent=it.on?"Disconnect":"Connect"; card.classList.toggle("on",it.on); }
-  btn.addEventListener("click",function(){
-    it.on=!it.on; paint(); updateEmbed();
-    if(window.__syncStudioDrawer) window.__syncStudioDrawer();
-    if(window.TAI) TAI.toast(it.on?"success":"info",
-      it.on?"Connected":"Disconnected",
-      it.name+(it.on?" is now connected to the agent (demo).":" was disconnected from the agent (demo)."));
-  });
-  paint(); grid.appendChild(card);
+  it.paint=function(){
+    st.textContent=it.on?"Connected":"Not connected";
+    btn.querySelector(".toggle-label").textContent=it.on?"Manage":"Connect";
+    btn.setAttribute("aria-label",(it.on?"Manage ":"Connect ")+it.name);
+    card.classList.toggle("on",it.on);
+  };
+  btn.addEventListener("click",function(e){ e.stopPropagation(); openIntegSheet(it,btn); });
+  card.addEventListener("click",function(){ openIntegSheet(it,btn); });
+  it.paint(); grid.appendChild(card);
 });
+
+/* ---------- integration connect bottom sheet ---------- */
+var integSheet=$("integSheet"), integScrim=$("integScrim"),
+    integConnectBtn=$("integConnectBtn"), integCancelBtn=$("integCancelBtn"),
+    integCurrent=null, integBusy=false, integLastFocus=null, integCloseTimer=null;
+function paintIntegSheet(){
+  var it=integCurrent; if(!it) return;
+  $("integSheetIcon").innerHTML=INTEG_ICONS[it.icon]||INTEG_ICONS.api;
+  $("integSheetName").textContent=it.name;
+  $("integSheetTag").textContent=it.tag;
+  $("integConnectedPill").hidden=!it.on;
+  $("integSec1Title").textContent=it.accessTitle||("Level up with "+it.name);
+  $("integSec1Body").textContent=it.access;
+  $("integSec2Body").textContent="Theories AI asks before actions that need review — like "+it.review+
+    ". Manage or disconnect anytime in Admin Studio.";
+  $("integLegalName").textContent=it.name;
+  integConnectBtn.classList.toggle("disconnect",it.on);
+  integConnectBtn.classList.remove("success");
+  $("integConnectLabel").textContent=it.on?"Disconnect":"Connect";
+}
+function openIntegSheet(it,opener){
+  if(integBusy) return;
+  clearTimeout(integCloseTimer);
+  integCurrent=it; integLastFocus=opener||document.activeElement;
+  paintIntegSheet();
+  integConnectBtn.disabled=false; integCancelBtn.disabled=false;
+  $("integSheetScroll").scrollTop=0;
+  integSheet.hidden=false;
+  integSheet.style.transform="";
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    integSheet.classList.add("open"); integScrim.classList.add("open");
+    document.body.classList.add("integ-sheet-open");
+    document.body.classList.remove("chrome-hidden");
+    lockScroll(true);
+    integConnectBtn.focus({preventScroll:true});
+  });});
+}
+function closeIntegSheet(){
+  if(integBusy||!integSheet.classList.contains("open")) return;
+  integSheet.classList.remove("open"); integScrim.classList.remove("open");
+  integSheet.style.transform="";
+  document.body.classList.remove("integ-sheet-open");
+  if(!document.body.classList.contains("menu-open")&&!$("sheet").classList.contains("open")) lockScroll(false);
+  clearTimeout(integCloseTimer);
+  integCloseTimer=setTimeout(function(){
+    if(!integSheet.classList.contains("open")) integSheet.hidden=true;
+  },400);
+  if(integLastFocus&&integLastFocus.focus) integLastFocus.focus({preventScroll:true});
+}
+function setIntegBusy(on,label){
+  integBusy=on;
+  integConnectBtn.disabled=on; integCancelBtn.disabled=on;
+  var old=integConnectBtn.querySelector(".btn-spinner"); if(old) old.remove();
+  if(on){
+    var sp=document.createElement("span"); sp.className="btn-spinner"; sp.setAttribute("aria-hidden","true");
+    sp.innerHTML='<svg class="ring-loader" viewBox="0 0 68 68"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>';
+    integConnectBtn.insertBefore(sp,integConnectBtn.firstChild);
+  }
+  if(label) $("integConnectLabel").textContent=label;
+}
+integConnectBtn.addEventListener("click",function(){
+  var it=integCurrent; if(!it||integBusy) return;
+  var connecting=!it.on;
+  setIntegBusy(true,connecting?"Connecting…":"Disconnecting…");
+  setTimeout(function(){
+    it.on=connecting; it.paint(); updateEmbed();
+    if(window.__syncStudioDrawer) window.__syncStudioDrawer();
+    if(connecting){
+      /* success state inside the sheet, then close and toast */
+      integConnectBtn.classList.add("success");
+      $("integConnectedPill").hidden=false;
+      setIntegBusy(false,"Connected");
+      integConnectBtn.disabled=true; integCancelBtn.disabled=true;
+      setTimeout(function(){
+        integBusy=false;
+        closeIntegSheet();
+        if(window.TAI) TAI.toast("success","Connected",
+          it.name+" is now connected to the agent (demo).");
+      },780);
+    }else{
+      setIntegBusy(false,"Connect");
+      closeIntegSheet();
+      if(window.TAI) TAI.toast("info","Disconnected",
+        it.name+" was disconnected from the agent (demo).");
+    }
+  },connecting?950:650);
+});
+integCancelBtn.addEventListener("click",closeIntegSheet);
+integScrim.addEventListener("click",closeIntegSheet);
+integSheet.querySelectorAll("[data-integ-link]").forEach(function(a){
+  a.addEventListener("click",function(){ closeIntegSheet(); });
+});
+document.addEventListener("keydown",function(e){
+  if(!integSheet.classList.contains("open")) return;
+  if(e.key==="Escape"){ e.stopImmediatePropagation(); closeIntegSheet(); }
+  if(e.key==="Tab"){
+    var focusables=Array.prototype.slice.call(
+      integSheet.querySelectorAll("a[href],button:not(:disabled)"));
+    if(!focusables.length) return;
+    var first=focusables[0], last=focusables[focusables.length-1];
+    if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+/* drag the sheet down by its handle / header to dismiss (snap back
+   below the threshold, flick down to close) */
+(function(){
+  var startY=null, dy=0, startT=0;
+  function down(e){
+    if(integBusy||!integSheet.classList.contains("open")) return;
+    if(e.target.closest&&e.target.closest("a,button")) return;
+    startY=e.clientY; dy=0; startT=Date.now();
+    integSheet.classList.add("dragging");
+    if(e.pointerId!==undefined&&e.currentTarget.setPointerCapture){
+      try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(err){}
+    }
+  }
+  function move(e){
+    if(startY===null) return;
+    dy=Math.max(0,e.clientY-startY);
+    integSheet.style.transform="translate(-50%,"+dy+"px)";
+    integScrim.style.opacity=String(Math.max(0,1-dy/420));
+  }
+  function up(){
+    if(startY===null) return;
+    var flick=Date.now()-startT<260&&dy>42;
+    integSheet.classList.remove("dragging"); startY=null;
+    integScrim.style.opacity="";
+    if(dy>110||flick){ integSheet.style.transform=""; closeIntegSheet(); }
+    else integSheet.style.transform="";
+    dy=0;
+  }
+  [$("integGrab"),$("integHeadZone")].forEach(function(zone){
+    zone.addEventListener("pointerdown",down);
+    zone.addEventListener("pointermove",move);
+    zone.addEventListener("pointerup",up);
+    zone.addEventListener("pointercancel",up);
+  });
+})();
 function updateEmbed(){
   var n=INTEG.filter(function(i){return i.on}).length;
   $("embedCount").textContent=" · "+n+" system"+(n===1?"":"s")+" connected";
   $("embedCode").textContent='<script src="https://cdn.theories.ai/widget.js" data-business="'+slug(cfg.biz)+'" data-color="'+cfg.color+'" async><\/script>';
 }
+updateEmbed();
 function copyText(text,msgEl,ok){
   function done(){
     if(msgEl) msgEl.textContent=ok;
@@ -8258,7 +8636,7 @@ document.querySelectorAll(".step").forEach(function(card,i){
 var CAT_ICONS={"Website":"globe","Calendar":"calendar","Booking":"calendar","CRM":"users",
   "Messaging":"chat","Social":"users","Payments":"card","Reviews":"star","Open":"plug"};
 document.querySelectorAll(".integ").forEach(function(card){
-  if(card.querySelector(".card-ic")) return;
+  if(card.querySelector(".card-ic")||card.querySelector(".integ-icon")) return;
   var cat=card.querySelector(".cat");
   var span=document.createElement("span"); span.className="card-ic";
   span.innerHTML=IC[CAT_ICONS[cat?cat.textContent.trim():""]||"plug"];
@@ -10753,8 +11131,10 @@ window.addEventListener("hashchange",function(){
     var b=document.body.classList;
     if(b.contains("menu-open")||b.contains("drawer-open")||
        b.contains("left-drawer-open")) return true;
-    var sheet=$("sheet"), login=$("loginScrim"), reader=$("readerScrim");
+    var sheet=$("sheet"), login=$("loginScrim"), reader=$("readerScrim"),
+        integSheet=$("integSheet");
     if(sheet&&sheet.classList.contains("open")) return true;
+    if(integSheet&&integSheet.classList.contains("open")) return true;
     if(login&&!login.hidden) return true;
     if(reader&&!reader.hidden) return true;
     if(streaming(".send-btn.streaming")) return true;
