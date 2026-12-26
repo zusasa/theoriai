@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script>(function(){var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.style.colorScheme=dark?"dark":"light";})();</script>
-<link rel="icon" href="data:,">
+<script>(function(){var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.style.colorScheme=dark?"dark":"light";try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}window.scrollTo(0,0);})();</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%230ea5e9' stroke-width='4' stroke-dasharray='112 39' stroke-linecap='round' transform='rotate(-45 32 32)'/%3E%3Cpath d='M20 22h24v7h-8.5v17h-7V29H20z' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%230ea5e9' stroke-width='4' stroke-dasharray='112 39' stroke-linecap='round' transform='rotate(-45 32 32)'/%3E%3Cpath d='M20 22h24v7h-8.5v17h-7V29H20z' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Theories AI">
+<meta name="application-name" content="Theories AI">
 <title>Theories AI — The configurable AI front desk</title>
 <meta name="description" content="Theories AI answers, qualifies, books, and follows up for your business — configured from an admin panel and connected to the systems you already use.">
 <style>
@@ -2214,9 +2221,122 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
   .sidebar .profile{min-height:52px}
 }
 
+
+/* ============ Mobile animated splash (initial load only) ============ */
+.splash{display:none}
+@media (max-width:640px){
+  .global-loader.initial{display:none}
+  .splash{position:fixed; inset:0; z-index:600; display:grid; place-items:center;
+    overflow:hidden; text-align:center; cursor:pointer;
+    padding:calc(28px + env(safe-area-inset-top,0px)) 28px calc(28px + var(--safe-bottom));
+    color:var(--ink);
+    background:
+      radial-gradient(560px 380px at 85% -6%, rgba(56,189,248,.34), transparent 64%),
+      radial-gradient(480px 360px at -18% 88%, rgba(125,211,252,.26), transparent 62%),
+      linear-gradient(180deg,var(--bg) 0%,var(--recess) 52%,var(--bg) 100%);
+    animation:splashFailsafe .55s ease 3.4s forwards}
+  .splash::before{content:""; position:absolute; width:150vw; height:150vw; max-width:760px; max-height:760px;
+    left:50%; top:-72%; transform:translateX(-50%); border-radius:50%;
+    border:1.5px solid rgba(56,189,248,.42);
+    box-shadow:0 0 70px rgba(14,165,233,.30), inset 0 0 70px rgba(56,189,248,.14);
+    animation:splashArc 2.6s var(--ease) both}
+  .splash::after{content:""; position:absolute; width:118vw; height:118vw; max-width:600px; max-height:600px;
+    left:50%; bottom:-78%; transform:translateX(-50%); border-radius:50%;
+    border:1px solid rgba(56,189,248,.26); animation:splashArc 3s var(--ease) .15s both}
+  /* splash is the mobile entrance: hero content sits fully visible beneath it */
+  body.motion-ready .hero h1,body.motion-ready .hero .lede,body.motion-ready .hero-ctas,
+  body.motion-ready .hero-note,body.motion-ready .thread{animation:none}
+  .splash.done{opacity:0; visibility:hidden; transform:translateY(-26px) scale(1.015);
+    transition:opacity .55s ease, transform .6s var(--ease), visibility 0s .6s; pointer-events:none}
+  .splash-card{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center;
+    width:min(340px,100%); padding:38px 28px 32px; border-radius:34px;
+    background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5);
+    box-shadow:0 38px 84px -30px rgba(2,32,54,.48),0 0 0 1px rgba(56,189,248,.10),inset 0 1px 0 rgba(255,255,255,.8);
+    animation:splashCard .85s var(--spring) both}
+  .splash-mark{position:relative; width:104px; height:104px; display:grid; place-items:center; margin-bottom:22px}
+  .splash-mark .ring-loader{position:absolute; inset:0; width:104px; height:104px}
+  .splash-mark .ring-loader .arc{stroke:url(#splashGrad)}
+  .splash-logo{width:72px; height:72px; border-radius:20px; display:grid; place-items:center;
+    background:linear-gradient(155deg,#262626,#000000 62%,#04263f); color:#ffffff;
+    font-size:2.15rem; font-weight:750; letter-spacing:-.03em;
+    box-shadow:0 20px 40px -14px rgba(0,0,0,.6),0 0 34px rgba(14,165,233,.38),inset 0 1px 0 rgba(255,255,255,.28);
+    animation:splashLogo 1.9s ease-in-out infinite}
+  .splash-logo i{font-style:normal; color:#38bdf8}
+  .splash h1{font-size:2.05rem; font-weight:720; letter-spacing:-.038em; line-height:1.05;
+    animation:splashRise .7s var(--ease) .14s both}
+  .splash h1 span{color:var(--sky-strong)}
+  .splash-tag{margin-top:10px; color:var(--muted); font-size:.95rem; font-weight:550;
+    animation:splashRise .7s var(--ease) .24s both}
+  .splash-bar{width:168px; height:5px; margin-top:28px; border-radius:99px; overflow:hidden;
+    background:rgba(56,189,248,.20); animation:splashRise .7s var(--ease) .34s both}
+  .splash-bar i{display:block; height:100%; width:100%; border-radius:99px; transform-origin:left;
+    background:linear-gradient(90deg,#7dd3fc,#0ea5e9,#0369a1);
+    box-shadow:0 0 16px rgba(14,165,233,.8); animation:splashProgress 1.55s var(--ease) .15s both}
+  .splash-status{margin-top:14px; color:var(--faint); font-size:.84rem; font-weight:600;
+    animation:splashRise .7s var(--ease) .42s both}
+  @keyframes splashCard{from{opacity:0; transform:translateY(26px) scale(.94)}to{opacity:1; transform:none}}
+  @keyframes splashRise{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:none}}
+  @keyframes splashLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes splashArc{from{opacity:0; transform:translateX(-50%) scale(.9)}to{opacity:1; transform:translateX(-50%) scale(1)}}
+  @keyframes splashProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes splashFailsafe{to{opacity:0; visibility:hidden; pointer-events:none}}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){
+  .splash,.splash::before,.splash::after,.splash-card,.splash-logo,.splash h1,
+  .splash-tag,.splash-bar,.splash-bar i,.splash-status{animation:none!important}
+  .splash .ring-loader{animation:none!important}
+  .splash.done{transform:none; transition:opacity .2s ease, visibility 0s .2s}
+}
+
 </style>
 </head>
 <body>
+
+<!-- Mobile-only animated splash: initial load only, tap to skip, auto-dismisses -->
+<div class="splash" id="splash" role="status" aria-label="Loading Theories AI">
+  <div class="splash-card">
+    <div class="splash-mark" aria-hidden="true">
+      <svg width="0" height="0" style="position:absolute"><defs>
+        <linearGradient id="splashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#0ea5e9"/>
+          <stop offset="100%" stop-color="#0369a1"/></linearGradient></defs></svg>
+      <svg class="ring-loader" viewBox="0 0 68 68"><circle class="track" cx="34" cy="34" r="30"/><circle class="arc" cx="34" cy="34" r="30"/></svg>
+      <span class="splash-logo">T<i>.</i></span>
+    </div>
+    <h1>Theories <span>AI</span></h1>
+    <p class="splash-tag">Answer · Qualify · Book · Follow up</p>
+    <span class="splash-bar" aria-hidden="true"><i></i></span>
+    <p class="splash-status">Warming up your AI front desk…</p>
+  </div>
+</div>
+<script>
+(function(){
+  var splash=document.getElementById("splash");
+  if(!splash) return;
+  var mobile=window.matchMedia&&window.matchMedia("(max-width: 640px)").matches;
+  if(!mobile){ splash.remove(); return; }
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var done=false, prevOverflow=document.body.style.overflow;
+  try{ if("scrollRestoration" in history) history.scrollRestoration="manual"; }catch(e){}
+  window.scrollTo(0,0);
+  document.body.style.overflow="hidden";
+  document.body.setAttribute("aria-busy","true");
+  function dismiss(){
+    if(done) return; done=true;
+    window.scrollTo(0,0);
+    splash.classList.add("done");
+    document.body.style.overflow=prevOverflow;
+    document.body.removeAttribute("aria-busy");
+    window.scrollTo(0,0);
+    setTimeout(function(){ if(splash.parentNode) splash.remove(); window.scrollTo(0,0); },reduced?220:650);
+  }
+  splash.addEventListener("click",dismiss);
+  /* dismiss on schedule, and never trap: hard failsafe regardless of load state */
+  setTimeout(dismiss,reduced?350:1750);
+  setTimeout(dismiss,3000);
+})();
+</script>
 
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 
@@ -3083,7 +3203,13 @@ body[data-route="live-chat"] .chat{max-height:min(58dvh,620px); min-height:340px
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-function goTo(id){ if(location.hash==="#"+id){ var el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); } else { location.hash=id; } }
+function goTo(id){
+  var pages=["blog","community","faq","donate","live-chat"];
+  if(location.hash==="#"+id){
+    if(pages.indexOf(id)>-1||id==="top"||id==="home") window.scrollTo({top:0,behavior:"smooth"});
+    else{ var el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+  }else{ location.hash=id; }
+}
 
 /* ---------- business presets (35) ---------- */
 /* [label, business, agent, greeting, service, offer, color, search keywords] */
@@ -4157,8 +4283,13 @@ function currentHash(){ return location.hash.replace(/^#/,""); }
 /* instant jumps must beat the page's smooth scroll-behavior */
 function jumpTop(){
   var de=document.documentElement, prev=de.style.scrollBehavior;
-  de.style.scrollBehavior="auto"; window.scrollTo(0,0); de.style.scrollBehavior=prev;
+  de.style.scrollBehavior="auto";
+  window.scrollTo(0,0);
+  de.scrollTop=0;
+  if(document.body) document.body.scrollTop=0;
+  de.style.scrollBehavior=prev;
 }
+try{ if("scrollRestoration" in history) history.scrollRestoration="manual"; }catch(e){}
 function jumpTo(el){
   var de=document.documentElement, prev=de.style.scrollBehavior;
   de.style.scrollBehavior="auto"; el.scrollIntoView({block:"start"}); de.style.scrollBehavior=prev;
@@ -4173,15 +4304,23 @@ function setActive(name){
 function applyRoute(smooth){
   var hash=currentHash();
   var route=PAGES[hash]?hash:"home";
+  var initial=prevRoute===null;
   var switched=prevRoute!==null&&prevRoute!==route;
   prevRoute=route;
   document.body.dataset.route=route;
   document.title=PAGES[route]?PAGES[route]+" — Theories AI":BASE_TITLE;
   if(PAGES[route]) setActive(route);
   else if(hash===""||hash==="top"||hash==="home") setActive("home");
-  if(PAGES[route]||hash===""||hash==="top"){
-    if(smooth&&!switched){ window.scrollTo({top:0,behavior:"smooth"}); }
-    else{ jumpTop(); }
+  if(PAGES[route]||hash===""||hash==="top"||hash==="home"){
+    if(smooth&&!switched&&!initial){ window.scrollTo({top:0,behavior:"smooth"}); }
+    else{
+      jumpTop();
+      /* re-assert after layout/loader paint so refresh, back/forward and
+         route changes always land at the very top of the page */
+      if(window.requestAnimationFrame) requestAnimationFrame(jumpTop);
+      setTimeout(jumpTop,60);
+      if(initial) setTimeout(jumpTop,320);
+    }
   }else{
     var el=document.getElementById(hash);
     if(el){
@@ -4214,6 +4353,15 @@ document.addEventListener("click",function(e){
   else location.hash=hash;
 });
 window.addEventListener("hashchange",function(){ applyRoute(false); });
+window.addEventListener("popstate",function(){ applyRoute(false); });
+window.addEventListener("pageshow",function(){
+  var hash=currentHash();
+  if(PAGES[hash]||hash===""||hash==="top"||hash==="home") jumpTop();
+});
+window.addEventListener("load",function(){
+  var hash=currentHash();
+  if(PAGES[hash]||hash===""||hash==="top"||hash==="home") jumpTop();
+});
 applyRoute(false);
 })();
 </script>
@@ -4429,7 +4577,12 @@ function completeLogin(newUser,via){
   if(dest){
     setTimeout(function(){
       showLoader("Loading "+ROUTE_LABEL[dest]+"…","Taking you where you left off",460);
-      location.hash=dest;
+      if(location.hash==="#"+dest){
+        var de=document.documentElement, prev=de.style.scrollBehavior;
+        de.style.scrollBehavior="auto"; window.scrollTo(0,0); de.scrollTop=0;
+        if(document.body) document.body.scrollTop=0;
+        de.style.scrollBehavior=prev;
+      }else{ location.hash=dest; }
     },reduced?0:360);
   }
 }
