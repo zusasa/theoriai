@@ -3152,6 +3152,189 @@ body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #site
   .lang-btn:hover,.legal-toc a:hover,.sitemap-links a:hover{transform:none}
 }
 
+/* =====================================================================
+   Mobile chat header repair + in-app Apple-style keyboard
+   The Hablar español / Speak English pill gets its own row in both
+   chats, so it can never overlap the agent title, the icon tools, or
+   the floating transparent nav — at 320–430px, English or Spanish.
+   On phones the device keyboard is disabled for the chat composers
+   (inputmode="none" + readonly, set by script) and this keyboard
+   attaches directly under the composer instead. Desktop/pad keep
+   the normal device keyboard; the tray never renders there.
+   ===================================================================== */
+.thread-lang-row{display:flex; align-items:center; flex:none; min-width:0}
+.drawer-chip-row{display:contents}
+.composer textarea,.drawer-composer textarea{caret-color:var(--sky)}
+
+@media (max-width:640px){
+  /* floating nav: fixed-size pills that always fit 320px */
+  .topbar{gap:4px;
+    padding-left:max(8px,env(safe-area-inset-left,0px));
+    padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .topbar .icon-btn,.topbar .theme-btn,.topbar .top-action{
+    width:40px; height:40px; min-height:40px; flex:none}
+  .topbar .model-btn{flex:0 1 auto; min-width:0; max-width:32vw; min-height:40px;
+    padding:8px 10px; font-size:.9rem; overflow:hidden; text-overflow:ellipsis}
+  .topbar .spacer{flex:1 1 0; min-width:0}
+
+  /* Live Test Chat header: title row, then language on its own row */
+  body[data-route="live-chat"] .hero .wrap{padding:0 12px}
+  .thread{padding:16px 14px; border-radius:22px}
+  .thread-head{display:grid; flex-wrap:nowrap; align-items:center;
+    grid-template-columns:36px minmax(0,1fr) auto;
+    grid-template-areas:"avatar id tools" "lang lang lang";
+    column-gap:9px; row-gap:10px; padding:2px 0 12px}
+  .thread-head .avatar{grid-area:avatar; width:36px; height:36px}
+  .thread-head .thread-id{grid-area:id; min-width:0}
+  .thread-head .thread-id b{font-size:.93rem; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .thread-head .thread-id small{display:block; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .thread-head .online,.thread-head .live-badge{display:none!important}
+  .thread-tools{grid-area:tools; margin:0; gap:6px; flex:none}
+  .thread-tool{width:38px; height:38px; flex:none}
+  .thread-lang-row{grid-area:lang; min-width:0}
+  .lang-btn{min-height:38px; padding:7px 13px; font-size:.84rem; max-width:100%}
+  .lang-btn-label{overflow:hidden; text-overflow:ellipsis}
+  .live-head .live-config{max-width:100%; margin-right:8px; vertical-align:middle}
+  .help-pill{margin:8px 0 0; vertical-align:middle}
+
+  /* Admin Studio drawer header + config: language row, then one
+     horizontally scrollable chip row — nothing wraps over anything */
+  .drawer-head{gap:4px;
+    padding-left:max(10px,env(safe-area-inset-left,0px));
+    padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .drawer-icon-btn{width:38px; height:38px; flex:none}
+  .drawer-identity{min-width:0}
+  .drawer-identity-text{min-width:0; flex:1}
+  .drawer-head-name,.drawer-head-sub{max-width:100%}
+  .drawer-config{display:flex; flex-direction:column; align-items:flex-start;
+    gap:8px; max-height:none; overflow:visible; padding:10px 14px 4px}
+  .drawer-config .lang-btn{flex:none}
+  .drawer-chip-row{display:flex; flex-wrap:nowrap; gap:7px; width:100%;
+    max-width:100%; overflow-x:auto; overflow-y:hidden; padding-bottom:4px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  .drawer-chip-row::-webkit-scrollbar{display:none}
+  .drawer-chip{flex:0 0 auto; min-width:0; max-width:82vw}
+  .drawer-chip span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* while typing, give the thread the room: chips/suggestions step aside */
+  body.ios-kb-open .quick{display:none}
+  body.ios-kb-open[data-route="live-chat"] .live-head{display:none}
+  body.ios-kb-open .drawer-suggestions{display:none!important}
+  body.ios-kb-open .drawer-chip-row{display:none}
+  /* toasts move to the top while typing, never over the keys */
+  body.ios-kb-open .toast-stack{top:calc(66px + env(safe-area-inset-top,0px)); bottom:auto}
+}
+@media (min-width:360px) and (max-width:640px){
+  /* room for the tools beside the language pill: title gets full width */
+  .thread-head{grid-template-areas:"avatar id id" "lang lang tools"}
+  .thread-tools{justify-self:end}
+  .thread-lang-row{align-self:center}
+}
+@media (max-width:400px){
+  /* Donate stays one tap away in the side menu and footer */
+  .topbar .top-action.donate{display:none}
+  .topbar .model-btn{max-width:30vw}
+}
+@media (max-width:640px) and (max-height:560px){
+  .drawer-config{display:none}
+}
+
+/* ---- the keyboard tray (iOS proportions, site day/night) ---- */
+.ios-kb{--kb-bg:#d3d6dd; --kb-key:#ffffff; --kb-special:#aeb4bf;
+  --kb-text:#000000; --kb-sub:rgba(0,0,0,.55); --kb-div:rgba(0,0,0,.16);
+  --kb-shadow:0 1px 0 rgba(0,0,0,.30);
+  position:relative; z-index:5;
+  margin:8px -12px calc(-10px - var(--safe-bottom));
+  padding:0 3px calc(3px + var(--safe-bottom));
+  background:var(--kb-bg); color:var(--kb-text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition:height .3s cubic-bezier(.32,.72,.24,1)}
+.drawer-composer-wrap .ios-kb{margin:8px -12px calc(-12px - var(--safe-bottom))}
+html[data-theme="dark"] .ios-kb{--kb-bg:#17181a; --kb-key:#3d3e42;
+  --kb-special:#26272b; --kb-text:#ffffff; --kb-sub:rgba(255,255,255,.62);
+  --kb-div:rgba(255,255,255,.16); --kb-shadow:0 1px 0 rgba(0,0,0,.85)}
+.ios-kb[hidden]{display:none!important}
+@media (min-width:641px){ .ios-kb{display:none!important} }
+
+.ios-kb-suggest{display:flex; align-items:center; height:45px}
+.ios-kb-sug{flex:1 1 0; min-width:0; height:100%; padding:0 8px;
+  font-size:1rem; color:var(--kb-text); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; border-radius:8px}
+.ios-kb-sug+.ios-kb-sug{border-left:1px solid var(--kb-div); border-radius:0}
+.ios-kb-sug:active{background:rgba(120,120,128,.28)}
+.ios-kb-hide{flex:none; width:38px; height:38px; display:grid;
+  place-items:center; color:var(--kb-sub); border-radius:50%}
+.ios-kb-hide:active{background:rgba(120,120,128,.28)}
+
+.ios-kb-keys{display:flex; flex-direction:column; gap:11px; padding:2px 0 4px}
+.ios-kb-row{display:flex; gap:6px; justify-content:center}
+.ios-kb-row.offset{padding:0 5.2%}
+.ios-kb-key{position:relative; flex:1 1 0; min-width:0; height:46px;
+  border-radius:6px; background:var(--kb-key); color:var(--kb-text);
+  font-size:1.32rem; font-weight:400; line-height:1; padding:0;
+  display:grid; place-items:center; box-shadow:var(--kb-shadow);
+  transition:transform .07s ease,background .07s ease}
+.ios-kb-key:active{transform:scale(.95)}
+.ios-kb-key.special{background:var(--kb-special); font-size:.98rem}
+.ios-kb-key.special:active{background:var(--kb-key)}
+.ios-kb-key.space{font-size:1rem; color:var(--kb-sub)}
+.ios-kb-key.return{font-size:1rem}
+.ios-kb-key.shift-on{background:var(--kb-key)}
+.ios-kb-key.caps::after{content:""; position:absolute; left:50%; bottom:5px;
+  width:18px; height:3px; border-radius:99px; background:currentColor;
+  transform:translateX(-50%)}
+.ios-kb-key.emoji{background:transparent; box-shadow:none; font-size:1.5rem; height:42px}
+.ios-kb-key.emoji:active{background:rgba(120,120,128,.28)}
+.ios-kb-key svg{pointer-events:none}
+@media (min-width:400px) and (max-width:640px){
+  .ios-kb-key{height:48px; font-size:1.4rem}
+  .ios-kb-key.special,.ios-kb-key.space,.ios-kb-key.return{font-size:1.02rem}
+  .ios-kb-key.emoji{height:44px}
+}
+@media (max-width:340px){
+  .ios-kb-keys{gap:9px}
+  .ios-kb-row{gap:5px}
+  .ios-kb-key{height:44px; font-size:1.22rem}
+  .ios-kb-key.special,.ios-kb-key.space,.ios-kb-key.return{font-size:.92rem}
+  .ios-kb-sug{font-size:.94rem}
+}
+
+/* iOS key-press pop-up preview */
+.ios-kb-pop{position:absolute; z-index:20; min-width:54px; height:58px;
+  padding:0 10px; border-radius:10px; background:var(--kb-key);
+  color:var(--kb-text); display:grid; place-items:center; font-size:1.7rem;
+  box-shadow:0 10px 26px rgba(0,0,0,.30),var(--kb-shadow);
+  pointer-events:none; transform:translate(-50%,-100%);
+  animation:kbPop .12s cubic-bezier(.32,.72,.24,1) both}
+.ios-kb-pop::after{content:""; position:absolute; left:50%; bottom:-7px;
+  width:22px; height:9px; background:inherit; transform:translateX(-50%);
+  clip-path:polygon(0 0,100% 0,72% 100%,28% 100%)}
+.ios-kb-pop[hidden]{display:none!important}
+@keyframes kbPop{from{opacity:0; transform:translate(-50%,-88%) scale(.8)}
+  to{opacity:1; transform:translate(-50%,-100%) scale(1)}}
+
+/* long-press accents popover */
+.ios-kb-accents{position:absolute; z-index:21; display:flex; gap:2px;
+  padding:6px; border-radius:12px; background:var(--kb-key);
+  box-shadow:0 14px 34px rgba(0,0,0,.32),var(--kb-shadow);
+  transform:translate(-50%,-100%);
+  animation:kbPop .14s cubic-bezier(.32,.72,.24,1) both}
+.ios-kb-accents[hidden]{display:none!important}
+.ios-kb-accents button{min-width:40px; height:48px; padding:0 6px;
+  font-size:1.35rem; border-radius:8px; color:var(--kb-text)}
+.ios-kb-accents button:active{background:#0a84ff; color:#ffffff}
+
+@media (prefers-reduced-motion:reduce){
+  .ios-kb{transition:none}
+  .ios-kb-pop,.ios-kb-accents{animation:none}
+  .ios-kb-key{transition:none}
+  .ios-kb-key:active{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -3434,8 +3617,10 @@ body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #site
           <span class="thread-id"><b id="pvAgent">Ava · Bright Dental Studio</b><small id="pvSub">AI front desk</small></span>
           <span class="online" id="pvOnline">Online</span>
           <span class="live-badge" id="pvBadge">Live demo</span>
-          <span class="thread-tools">
+          <span class="thread-lang-row">
             <button class="lang-btn" type="button" data-lang-btn aria-pressed="false" aria-label="Speak Spanish — switch all chat messaging to Spanish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-btn-label">Hablar español</span></button>
+          </span>
+          <span class="thread-tools">
             <button class="thread-tool help-tool" id="helpBtn" type="button" aria-label="Open guided help tour" aria-haspopup="dialog">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg>
             </button>
@@ -4459,6 +4644,7 @@ body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #site
 
   <div class="drawer-config" id="drawerConfig" aria-label="Current Admin Studio configuration">
     <button class="lang-btn" type="button" data-lang-btn aria-pressed="false" aria-label="Speak Spanish — switch all chat messaging to Spanish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-btn-label">Hablar español</span></button>
+    <span class="drawer-chip-row">
     <span class="drawer-chip">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>
       <span id="drawerServiceChip">New-patient exam &amp; cleaning</span>
@@ -4470,6 +4656,7 @@ body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #site
     <span class="drawer-chip">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
       <span id="drawerToneChip">Warm &amp; friendly</span>
+    </span>
     </span>
   </div>
 
@@ -4514,7 +4701,7 @@ body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #site
         <button class="drawer-plus" id="drawerPlusBtn" type="button" aria-label="Quick actions, opens the left drawer" aria-haspopup="dialog" title="Quick actions">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <textarea id="drawerInput" rows="1" placeholder="Message Ava" autocomplete="off" aria-label="Message Ava"></textarea>
+        <textarea id="drawerInput" rows="1" placeholder="Message Ava" autocomplete="off" autocorrect="off" inputmode="none" aria-label="Message Ava"></textarea>
         <button class="drawer-mic" id="drawerMicBtn" type="button" aria-label="Voice input" title="Voice input">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
@@ -4695,7 +4882,7 @@ body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #site
     <button class="plus-btn" id="plusBtn" type="button" aria-label="More options" aria-haspopup="dialog">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
-    <textarea id="composerInput" rows="1" placeholder="Message Theories AI" autocomplete="off" aria-label="Message Theories AI"></textarea>
+    <textarea id="composerInput" rows="1" placeholder="Message Theories AI" autocomplete="off" autocorrect="off" inputmode="none" aria-label="Message Theories AI"></textarea>
     <button class="mic-btn" id="micBtn" type="button" aria-label="Voice input">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
     </button>
@@ -8678,6 +8865,705 @@ if(!reduced&&window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fi
     card.style.setProperty("--my",(py*100).toFixed(1)+"%");
   });
 }
+})();
+</script>
+
+<script>
+/* =====================================================================
+   In-app Apple-style keyboard (mobile chat composers only)
+   Phones: the device keyboard is disabled for the Live Test Chat and
+   Admin Studio drawer inputs (inputmode="none" + readonly — caret and
+   selection still work, typing is programmatic) and this keyboard
+   attaches directly under the composer. The thread shrinks because
+   the keyboard lives inside the composer wrap, whose height already
+   drives --composer-space / the drawer flex layout.
+   Desktop and pad keep the normal device keyboard untouched.
+   ===================================================================== */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var mq=window.matchMedia?window.matchMedia("(max-width: 640px)"):null;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var mainInput=$("composerInput"), drawerInput=$("drawerInput");
+if(!mainInput||!drawerInput) return;
+var mainWrap=document.querySelector(".composer-wrap");
+var drawerWrap=document.querySelector(".drawer-composer-wrap");
+if(!mainWrap||!drawerWrap) return;
+
+function isEs(){ return document.body.dataset.chatLang==="es"; }
+function L(en,es){ return isEs()?es:en; }
+function mobile(){ return !!(mq&&mq.matches); }
+
+var state={open:false,target:null,layer:"alpha",shift:"off",autoCap:true,
+  lastSpaceAt:0,lastShiftAt:0,closeTimer:0,returnLong:false};
+var kb,suggestEl,keysEl,popEl,accentEl,hideBtn;
+var deleteTimer=0,deleteRepeat=0,longTimer=0,accentBase=null,lastEffShift=null;
+
+var ACCENTS={a:"áàäâãå",e:"éèëê",i:"íìïî",o:"óòöôõ",u:"úùüû",n:"ñ",c:"ç",
+  y:"ýÿ",s:"ß","!":"¡","?":"¿","'":"’",'"':"“”"};
+var DICT={
+ en:["hello","thanks","please","booking","book","appointment","tomorrow","today",
+  "openings","available","availability","price","pricing","cost","hours","spanish",
+  "english","reschedule","cancel","confirm","name","phone","number","service",
+  "offer","human","help","question","morning","afternoon","evening","want","need",
+  "would","like","have","does","what","when","where","much","your","this","that",
+  "with","from","about","there","their","could","should","really","great","perfect"],
+ es:["hola","gracias","quiero","reservar","reserva","cita","mañana","hoy",
+  "disponibilidad","disponible","precio","cuesta","costo","horarios","horario",
+  "español","inglés","reprogramar","cancelar","confirmar","nombre","teléfono",
+  "número","servicio","oferta","humano","persona","ayuda","pregunta","tarde",
+  "noche","necesito","puedo","tienen","cuánto","dónde","cuándo","para","una",
+  "con","por","favor","perfecto","genial","saber","abren","cierran"]
+};
+var NEXT={
+ en:{_def:["hello","thanks","I"],i:["want","need","would"],thanks:["so","for","again"],
+  hello:["there","I","thanks"],hi:["there","I","thanks"],
+  do:["you","we","they"],can:["you","I","we"],what:["is","does","time"],
+  how:["much","are","do"],book:["an","a","for"],booking:["an","for","tomorrow"],
+  want:["to","an","a"]},
+ es:{_def:["hola","quiero","gracias"],quiero:["reservar","una","saber"],
+  gracias:["por","mucho","de"],hola:["quiero","necesito","gracias"],
+  puedo:["reservar","saber","hablar"],tienen:["disponibilidad","horarios","ofertas"],
+  para:["mañana","hoy","una"],una:["cita","reserva","pregunta"]}
+};
+var EMOJI=[
+ ["😀","😂","😍","🤔","😊","🙏","👍","👏"],
+ ["❤️","🔥","✨","🎉","💯","✅","📅","📞"],
+ ["💬","📱","🏠","💼","💰","⭐","🙌","😎"],
+ ["🤝","👋","🌟","💡","📌","⏰","🚀","🎯"]
+];
+var ICON={
+ shift:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 4.5 11h4v8.5h7V11h4Z"/></svg>',
+ shiftOn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5 4.5 11h4v8.5h7V11h4Z"/></svg>',
+ del:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5h9A1.5 1.5 0 0 1 20 6.5v11A1.5 1.5 0 0 1 18.5 19h-9L4 12Z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg>',
+ globe:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>',
+ emoji:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.8 1.2 2 1.9 3.5 1.9s2.7-.7 3.5-1.9"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.4"/></svg>',
+ hide:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>'
+};
+
+/* ---------- device keyboard on/off by breakpoint ---------- */
+function applyInputMode(){
+  [mainInput,drawerInput].forEach(function(input){
+    if(mobile()){
+      input.setAttribute("inputmode","none");
+      input.readOnly=true;
+      input.dataset.iosKb="1";
+    }else{
+      input.removeAttribute("inputmode");
+      input.readOnly=false;
+      delete input.dataset.iosKb;
+    }
+  });
+  if(!mobile()&&state.open) closeKb(true);
+}
+
+/* ---------- build the tray once; it moves to the active composer ---------- */
+function buildKb(){
+  kb=document.createElement("div");
+  kb.className="ios-kb"; kb.id="iosKb"; kb.hidden=true;
+  kb.setAttribute("role","group");
+  suggestEl=document.createElement("div"); suggestEl.className="ios-kb-suggest";
+  keysEl=document.createElement("div"); keysEl.className="ios-kb-keys";
+  popEl=document.createElement("div"); popEl.className="ios-kb-pop";
+  popEl.hidden=true; popEl.setAttribute("aria-hidden","true");
+  accentEl=document.createElement("div"); accentEl.className="ios-kb-accents";
+  accentEl.hidden=true;
+  kb.appendChild(suggestEl); kb.appendChild(keysEl);
+  kb.appendChild(popEl); kb.appendChild(accentEl);
+  mainWrap.appendChild(kb);
+  kb.addEventListener("pointerdown",onKbPointerDown);
+  kb.addEventListener("click",onKbClick);
+  kb.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+}
+function effShift(){ return state.shift!=="off"||state.autoCap; }
+function keyBtn(label,opts){
+  opts=opts||{};
+  var b=document.createElement("button");
+  b.type="button"; b.tabIndex=-1;
+  b.className="ios-kb-key"+(opts.cls?" "+opts.cls:"");
+  if(opts.flex) b.style.flexGrow=String(opts.flex);
+  if(opts.action) b.dataset.kbAction=opts.action;
+  if(opts.char!=null) b.dataset.kbChar=opts.char;
+  if(opts.word!=null) b.dataset.kbWord=opts.word;
+  b.setAttribute("aria-label",opts.aria||label);
+  if(opts.html) b.innerHTML=opts.html; else b.textContent=label;
+  return b;
+}
+function charRow(chars,offset){
+  var row=document.createElement("div");
+  row.className="ios-kb-row"+(offset?" offset":"");
+  chars.split("").forEach(function(ch){
+    var shown=/[a-záéíóúñüç]/i.test(ch)&&effShift()?ch.toUpperCase():ch;
+    row.appendChild(keyBtn(shown,{char:ch,aria:shown}));
+  });
+  return row;
+}
+function bottomRow(modeLabel){
+  var row=document.createElement("div"); row.className="ios-kb-row";
+  row.appendChild(keyBtn(modeLabel,{cls:"special",flex:1.55,action:"mode",
+    aria:modeLabel==="ABC"?L("Letters keyboard","Teclado de letras")
+      :L("Numbers and symbols","Números y símbolos")}));
+  row.appendChild(keyBtn("",{cls:"special",flex:1.05,action:"emoji",
+    html:ICON.emoji,aria:L("Emoji keyboard","Teclado de emojis")}));
+  row.appendChild(keyBtn("",{cls:"special",flex:1.05,action:"globe",
+    html:ICON.globe,aria:isEs()?"Switch to English":"Cambiar a español"}));
+  row.appendChild(keyBtn(L("space","espacio"),{cls:"space",flex:4.6,action:"space",
+    aria:L("Space","Espacio")}));
+  row.appendChild(keyBtn(L("send","enviar"),{cls:"special return",flex:2.05,action:"return",
+    aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")}));
+  return row;
+}
+function renderKeys(){
+  lastEffShift=effShift();
+  kb.setAttribute("aria-label",L("In-app keyboard","Teclado en la aplicación"));
+  keysEl.innerHTML="";
+  var layer=state.layer;
+  if(layer==="alpha"){
+    keysEl.appendChild(charRow("qwertyuiop"));
+    keysEl.appendChild(charRow("asdfghjkl",true));
+    var row=document.createElement("div"); row.className="ios-kb-row";
+    var shiftCls="special"+(state.shift!=="off"?" shift-on":"")+(state.shift==="caps"?" caps":"");
+    row.appendChild(keyBtn("",{cls:shiftCls,flex:1.42,action:"shift",
+      html:state.shift!=="off"?ICON.shiftOn:ICON.shift,
+      aria:state.shift==="caps"?L("Caps lock on. Tap to turn off.","Mayúsculas fijas activadas. Toca para desactivar.")
+        :L("Shift. Double-tap for caps lock.","Mayúsculas. Toca dos veces para fijarlas.")}));
+    "zxcvbnm".split("").forEach(function(ch){
+      var shown=effShift()?ch.toUpperCase():ch;
+      row.appendChild(keyBtn(shown,{char:ch,aria:shown}));
+    });
+    row.appendChild(keyBtn("",{cls:"special",flex:1.42,action:"delete",
+      html:ICON.del,aria:L("Delete","Borrar")}));
+    keysEl.appendChild(row);
+    keysEl.appendChild(bottomRow("123"));
+  }else if(layer==="numbers"){
+    keysEl.appendChild(charRow("1234567890"));
+    keysEl.appendChild(charRow("-/:;()$&@\""));
+    var r3=document.createElement("div"); r3.className="ios-kb-row";
+    r3.appendChild(keyBtn("#+=",{cls:"special",flex:1.42,action:"symbols",
+      aria:L("More symbols","Más símbolos")}));
+    ".,?!'".split("").forEach(function(ch){
+      r3.appendChild(keyBtn(ch,{char:ch,aria:ch}));
+    });
+    r3.appendChild(keyBtn("",{cls:"special",flex:1.42,action:"delete",
+      html:ICON.del,aria:L("Delete","Borrar")}));
+    keysEl.appendChild(r3);
+    keysEl.appendChild(bottomRow("ABC"));
+  }else if(layer==="symbols"){
+    keysEl.appendChild(charRow("áéíóúñü¿¡",true));
+    keysEl.appendChild(charRow("[]{}#%^*+="));
+    keysEl.appendChild(charRow("_\\|~<>€£¥•"));
+    var s4=document.createElement("div"); s4.className="ios-kb-row";
+    s4.appendChild(keyBtn("123",{cls:"special",flex:1.42,action:"numbers",
+      aria:L("Numbers","Números")}));
+    ".,?!'".split("").forEach(function(ch){
+      s4.appendChild(keyBtn(ch,{char:ch,aria:ch}));
+    });
+    s4.appendChild(keyBtn("",{cls:"special",flex:1.42,action:"delete",
+      html:ICON.del,aria:L("Delete","Borrar")}));
+    keysEl.appendChild(s4);
+    keysEl.appendChild(bottomRow("ABC"));
+  }else{ /* emoji */
+    EMOJI.forEach(function(chars){
+      var row=document.createElement("div"); row.className="ios-kb-row";
+      chars.forEach(function(ch){
+        row.appendChild(keyBtn(ch,{cls:"emoji",char:ch,aria:"Emoji "+ch}));
+      });
+      keysEl.appendChild(row);
+    });
+    var er=document.createElement("div"); er.className="ios-kb-row";
+    er.appendChild(keyBtn("ABC",{cls:"special",flex:1.55,action:"mode",
+      aria:L("Letters keyboard","Teclado de letras")}));
+    er.appendChild(keyBtn("",{cls:"special",flex:1.42,action:"delete",
+      html:ICON.del,aria:L("Delete","Borrar")}));
+    er.appendChild(keyBtn(L("space","espacio"),{cls:"space",flex:4.6,action:"space",
+      aria:L("Space","Espacio")}));
+    er.appendChild(keyBtn(L("send","enviar"),{cls:"special return",flex:2.05,action:"return",
+      aria:L("Send message. Long-press for a new line.","Enviar mensaje. Mantén presionado para una línea nueva.")}));
+    keysEl.appendChild(er);
+  }
+}
+/* ---------- text editing at the caret (readonly-safe) ---------- */
+function target(){ return state.target; }
+function caretRange(input){
+  var s=input.selectionStart, e=input.selectionEnd;
+  if(s==null){ s=e=input.value.length; }
+  return [s,e];
+}
+function focusTarget(){
+  var input=target(); if(!input) return;
+  if(document.activeElement!==input){
+    try{ input.focus({preventScroll:true}); }catch(err){ input.focus(); }
+  }
+}
+function afterEdit(){
+  var input=target(); if(!input) return;
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  input.scrollTop=input.scrollHeight;
+  updateAutoCap();
+  renderSuggestions();
+  if(effShift()!==lastEffShift) renderKeys();
+}
+function insertText(text){
+  var input=target(); if(!input) return;
+  focusTarget();
+  var r=caretRange(input);
+  input.value=input.value.slice(0,r[0])+text+input.value.slice(r[1]);
+  var pos=r[0]+text.length;
+  try{ input.setSelectionRange(pos,pos); }catch(err){}
+  afterEdit();
+}
+function deleteBackward(){
+  var input=target(); if(!input) return;
+  focusTarget();
+  var r=caretRange(input);
+  if(r[0]!==r[1]){
+    input.value=input.value.slice(0,r[0])+input.value.slice(r[1]);
+    try{ input.setSelectionRange(r[0],r[0]); }catch(err){}
+  }else if(r[0]>0){
+    var before=input.value.slice(0,r[0]);
+    var cut=1, code=before.charCodeAt(before.length-1);
+    if(code>=0xDC00&&code<=0xDFFF&&before.length>1) cut=2; /* emoji pair */
+    if(code===0xFE0F&&before.length>1) cut=2; /* emoji + variation selector */
+    if(window.Intl&&Intl.Segmenter){
+      var parts=Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(before));
+      if(parts.length) cut=parts[parts.length-1].segment.length;
+    }
+    input.value=before.slice(0,before.length-cut)+input.value.slice(r[0]);
+    var pos=r[0]-cut;
+    try{ input.setSelectionRange(pos,pos); }catch(err){}
+  }else return;
+  afterEdit();
+}
+function updateAutoCap(){
+  var input=target(); if(!input) return;
+  var r=caretRange(input);
+  var before=input.value.slice(0,r[0]);
+  state.autoCap=/(^|[.!?…]\s|\n)\s*$/.test(before);
+}
+function currentWord(){
+  var input=target(); if(!input) return {word:"",start:0,end:0};
+  var r=caretRange(input);
+  var before=input.value.slice(0,r[0]);
+  var m=before.match(/[A-Za-zÀ-ÿ']+$/);
+  if(!m) return {word:"",start:r[0],end:r[0]};
+  return {word:m[0],start:r[0]-m[0].length,end:r[0]};
+}
+function lastWord(){
+  var input=target(); if(!input) return "";
+  var r=caretRange(input);
+  var words=input.value.slice(0,r[0]).trim().split(/\s+/);
+  return (words[words.length-1]||"").toLowerCase().replace(/[^a-zà-ÿ']/g,"");
+}
+function capWord(w){
+  if(w==="I") return "I";
+  return w.charAt(0).toUpperCase()+w.slice(1);
+}
+function suggestions(){
+  var lang=isEs()?"es":"en", cw=currentWord(), out=[];
+  if(cw.word){
+    var partial=cw.word.toLowerCase();
+    var norm=function(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,""); };
+    DICT[lang].forEach(function(w){
+      if(out.length<3&&norm(w).indexOf(norm(partial))===0&&w!==partial) out.push(w);
+    });
+    if(out.length<3){
+      (NEXT[lang]._def).forEach(function(w){
+        if(out.length<3&&out.indexOf(w)<0&&w!==partial) out.push(w);
+      });
+    }
+  }else{
+    var next=NEXT[lang][lastWord()]||NEXT[lang]._def;
+    out=next.slice(0,3);
+  }
+  return out.slice(0,3);
+}
+function renderSuggestions(){
+  suggestEl.innerHTML="";
+  var cw=currentWord();
+  var cap=effShift()||/^[A-ZÀ-Þ]/.test(cw.word);
+  suggestions().forEach(function(w){
+    var shown=cap?capWord(w):w;
+    var b=document.createElement("button");
+    b.type="button"; b.tabIndex=-1; b.className="ios-kb-sug";
+    b.dataset.kbAction="suggestion"; b.dataset.kbWord=w;
+    b.textContent=shown;
+    b.setAttribute("aria-label",L("Insert suggestion ","Insertar sugerencia ")+shown);
+    suggestEl.appendChild(b);
+  });
+  hideBtn=document.createElement("button");
+  hideBtn.type="button"; hideBtn.tabIndex=-1; hideBtn.className="ios-kb-hide";
+  hideBtn.dataset.kbAction="hide"; hideBtn.innerHTML=ICON.hide;
+  hideBtn.setAttribute("aria-label",L("Hide keyboard","Ocultar el teclado"));
+  suggestEl.appendChild(hideBtn);
+}
+function insertSuggestion(word){
+  var input=target(); if(!input) return;
+  focusTarget();
+  var cw=currentWord();
+  var cap=effShift()||/^[A-ZÀ-Þ]/.test(cw.word);
+  var text=(cap?capWord(word):word)+" ";
+  var r=caretRange(input);
+  var start=cw.word?cw.start:r[0];
+  input.value=input.value.slice(0,start)+text+input.value.slice(r[1]);
+  var pos=start+text.length;
+  try{ input.setSelectionRange(pos,pos); }catch(err){}
+  if(state.shift==="on") state.shift="off";
+  afterEdit();
+}
+function vibrate(ms){
+  try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(err){}
+}
+function insertChar(ch){
+  var shown=/[a-záéíóúñüç]/i.test(ch)&&effShift()?ch.toUpperCase():ch;
+  insertText(shown);
+  if(state.shift==="on"){ state.shift="off"; renderKeys(); }
+}
+function pressSpace(){
+  var input=target(); if(!input) return;
+  var now=Date.now(), r=caretRange(input);
+  var before=input.value.slice(0,r[0]);
+  /* iOS double-space inserts a period and capitalizes the next word */
+  if(now-state.lastSpaceAt<420&&/[^.\s]\s$/.test(before)){
+    input.value=before.slice(0,-1)+". "+input.value.slice(r[1]);
+    var pos=r[0]+1;
+    focusTarget();
+    try{ input.setSelectionRange(pos,pos); }catch(err){}
+    state.lastSpaceAt=0;
+    afterEdit();
+    return;
+  }
+  state.lastSpaceAt=now;
+  insertText(" ");
+}
+function pressShift(){
+  var now=Date.now();
+  if(state.shift==="caps"){ state.shift="off"; state.autoCap=false; }
+  else if(state.shift==="on"){
+    state.shift=(now-state.lastShiftAt<380)?"caps":"off";
+    if(state.shift==="off") state.autoCap=false;
+  }
+  else if(state.autoCap){ state.autoCap=false; }
+  else state.shift="on";
+  state.lastShiftAt=now;
+  renderKeys(); renderSuggestions();
+}
+function pressReturn(){
+  var input=target(); if(!input) return;
+  var form=input===drawerInput?$("drawerComposer"):$("composer");
+  focusTarget();
+  if(form.requestSubmit) form.requestSubmit();
+  else form.dispatchEvent(new Event("submit",{cancelable:true}));
+  setTimeout(function(){
+    updateAutoCap(); renderSuggestions();
+    if(effShift()!==lastEffShift) renderKeys();
+    scrollThreadBottom();
+  },30);
+}
+function pressGlobe(){
+  var btn=state.target===drawerInput
+    ? document.querySelector(".drawer-config [data-lang-btn]")
+    : document.querySelector(".thread-lang-row [data-lang-btn]");
+  if(btn) btn.click();
+  setTimeout(function(){ focusTarget(); renderKeys(); renderSuggestions(); },30);
+}
+function runAction(action,btn){
+  vibrate(action==="delete"||action==="shift"?10:5);
+  if(action==="shift") pressShift();
+  else if(action==="delete") deleteBackward();
+  else if(action==="space") pressSpace();
+  else if(action==="return") pressReturn();
+  else if(action==="mode"){
+    state.layer=state.layer==="alpha"?"numbers":"alpha"; renderKeys();
+  }
+  else if(action==="symbols"){ state.layer="symbols"; renderKeys(); }
+  else if(action==="numbers"){ state.layer="numbers"; renderKeys(); }
+  else if(action==="emoji"){ state.layer="emoji"; renderKeys(); }
+  else if(action==="globe") pressGlobe();
+  else if(action==="hide") closeKb(false,true);
+  else if(action==="suggestion") insertSuggestion(btn.dataset.kbWord||"");
+  else if(action==="accent"){
+    var ch=btn.dataset.kbChar||"";
+    /* replace the base letter the long-press already typed */
+    var input=target();
+    if(input&&accentBase){
+      var r=caretRange(input);
+      var prev=input.value.charAt(r[0]-1);
+      if(prev&&prev.toLowerCase()===accentBase.toLowerCase()){
+        input.value=input.value.slice(0,r[0]-1)+input.value.slice(r[0]);
+        try{ input.setSelectionRange(r[0]-1,r[0]-1); }catch(err){}
+      }
+    }
+    accentBase=null; hideAccents();
+    insertChar(ch);
+  }
+}
+/* ---------- key press pop-up, long-press accents, delete repeat ---------- */
+function showPop(btn){
+  var ch=btn.dataset.kbChar;
+  if(!ch||state.layer==="emoji") return;
+  popEl.textContent=/[a-záéíóúñüç]/i.test(ch)&&effShift()?ch.toUpperCase():ch;
+  popEl.hidden=false;
+  var kbRect=kb.getBoundingClientRect(), r=btn.getBoundingClientRect();
+  var half=Math.max(30,popEl.offsetWidth/2);
+  var x=r.left-kbRect.left+r.width/2;
+  x=Math.max(half+2,Math.min(kbRect.width-half-2,x));
+  popEl.style.left=x+"px";
+  popEl.style.top=(r.top-kbRect.top-8)+"px";
+}
+function hidePop(){ popEl.hidden=true; }
+function showAccents(btn){
+  var base=(btn.dataset.kbChar||"").toLowerCase();
+  var variants=ACCENTS[base];
+  if(!variants) return;
+  accentBase=base;
+  accentEl.innerHTML="";
+  variants.split("").forEach(function(ch){
+    var shown=effShift()&&/[a-zà-ÿ]/i.test(ch)?ch.toUpperCase():ch;
+    var b=document.createElement("button");
+    b.type="button"; b.tabIndex=-1;
+    b.dataset.kbAction="accent"; b.dataset.kbChar=ch;
+    b.textContent=shown; b.setAttribute("aria-label",shown);
+    accentEl.appendChild(b);
+  });
+  accentEl.hidden=false; hidePop(); vibrate(12);
+  var kbRect=kb.getBoundingClientRect(), r=btn.getBoundingClientRect();
+  var half=accentEl.offsetWidth/2;
+  var x=r.left-kbRect.left+r.width/2;
+  x=Math.max(half+4,Math.min(kbRect.width-half-4,x));
+  accentEl.style.left=x+"px";
+  accentEl.style.top=(r.top-kbRect.top-8)+"px";
+}
+function hideAccents(){ accentEl.hidden=true; }
+function stopDeleteRepeat(){
+  clearTimeout(deleteTimer); clearInterval(deleteRepeat);
+  deleteTimer=deleteRepeat=0;
+}
+function onKbPointerDown(e){
+  var btn=e.target.closest?e.target.closest("button"):null;
+  e.preventDefault(); /* keep caret + focus in the composer */
+  if(!btn) return;
+  var action=btn.dataset.kbAction, ch=btn.dataset.kbChar;
+  if(action!=="accent"&&!accentEl.hidden&&!accentEl.contains(btn)){
+    hideAccents(); accentBase=null;
+  }
+  if(action==="return"){
+    /* tap sends (composer Enter behavior); long-press = new line */
+    state.returnLong=false;
+    clearTimeout(longTimer);
+    longTimer=setTimeout(function(){
+      state.returnLong=true; vibrate(12); insertText("\n");
+    },520);
+    return;
+  }
+  if(action){ runAction(action,btn); }
+  else if(ch!=null){
+    showPop(btn);
+    insertChar(ch);
+    var base=ch.toLowerCase();
+    if(ACCENTS[base]){
+      clearTimeout(longTimer);
+      longTimer=setTimeout(function(){ showAccents(btn); },460);
+    }
+  }
+  if(action==="delete"){
+    stopDeleteRepeat();
+    deleteTimer=setTimeout(function(){
+      deleteRepeat=setInterval(deleteBackward,58);
+    },420);
+  }
+}
+function onKbClick(e){
+  /* pointer taps already acted on pointerdown; this is the
+     keyboard / assistive-technology activation path */
+  if(e.detail!==0) return;
+  var btn=e.target.closest?e.target.closest("button"):null;
+  if(!btn) return;
+  if(btn.dataset.kbAction) runAction(btn.dataset.kbAction,btn);
+  else if(btn.dataset.kbChar!=null) insertChar(btn.dataset.kbChar);
+}
+document.addEventListener("pointerup",function(e){
+  hidePop(); stopDeleteRepeat(); clearTimeout(longTimer);
+  if(state.open&&state.layer!=null){
+    var btn=e.target&&e.target.closest?e.target.closest(".ios-kb-key"):null;
+    if(btn&&btn.dataset.kbAction==="return"&&!state.returnLong) pressReturn();
+  }
+  state.returnLong=false;
+});
+document.addEventListener("pointercancel",function(){
+  hidePop(); stopDeleteRepeat(); clearTimeout(longTimer);
+  state.returnLong=false;
+});
+
+/* ---------- open / close, attached to the active composer ---------- */
+function scrollThreadBottom(){
+  var el=state.target===drawerInput?$("drawerThread"):$("chat");
+  if(el) el.scrollTop=el.scrollHeight;
+}
+function openKb(input){
+  if(!mobile()) return;
+  var wrap=input===drawerInput?drawerWrap:mainWrap;
+  var wasOpen=state.open;
+  state.target=input;
+  if(kb.parentNode!==wrap) wrap.appendChild(kb);
+  clearTimeout(state.closeTimer);
+  kb.style.height=""; kb.style.overflow="";
+  if(!wasOpen){
+    state.layer="alpha"; state.shift="off";
+    updateAutoCap();
+  }
+  state.open=true;
+  document.body.classList.add("ios-kb-open");
+  kb.hidden=false;
+  renderKeys(); renderSuggestions();
+  if(!wasOpen&&!reduced){
+    kb.style.height="0px"; kb.style.overflow="hidden";
+    requestAnimationFrame(function(){
+      kb.style.height=kb.scrollHeight+"px";
+      setTimeout(function(){
+        if(state.open){ kb.style.height=""; kb.style.overflow=""; }
+        scrollThreadBottom();
+      },330);
+    });
+  }
+  requestAnimationFrame(scrollThreadBottom);
+}
+function closeKb(instant,blur){
+  if(!state.open) return;
+  state.open=false;
+  document.body.classList.remove("ios-kb-open");
+  hidePop(); hideAccents(); stopDeleteRepeat(); clearTimeout(longTimer);
+  if(blur&&state.target&&document.activeElement===state.target) state.target.blur();
+  if(instant||reduced){
+    kb.hidden=true; kb.style.height=""; kb.style.overflow="";
+    return;
+  }
+  kb.style.height=kb.offsetHeight+"px"; kb.style.overflow="hidden";
+  requestAnimationFrame(function(){
+    kb.style.height="0px";
+    state.closeTimer=setTimeout(function(){
+      if(!state.open){ kb.hidden=true; kb.style.height=""; kb.style.overflow=""; }
+    },300);
+  });
+}
+/* ---------- wiring ---------- */
+[mainInput,drawerInput].forEach(function(input){
+  /* a real tap opens the in-app keyboard; programmatic focus (page
+     arrival, drawer opening, new chat) never pops it up uninvited */
+  input.addEventListener("pointerdown",function(){
+    if(mobile()) openKb(input);
+  });
+  input.addEventListener("click",function(){
+    if(mobile()&&!state.open) openKb(input);
+    if(state.open&&state.target===input){
+      updateAutoCap(); renderSuggestions();
+      if(effShift()!==lastEffShift) renderKeys();
+    }
+  });
+  input.addEventListener("input",function(){
+    if(state.open&&state.target===input) renderSuggestions();
+  });
+  /* hardware keyboards at phone widths still type, readonly or not */
+  input.addEventListener("keydown",function(e){
+    if(!mobile()||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key==="Enter"&&e.shiftKey){
+      e.preventDefault(); state.target=input; insertText("\n");
+    }else if(e.key==="Backspace"){
+      e.preventDefault(); state.target=input; deleteBackward();
+    }else if(e.key==="Delete"){
+      e.preventDefault(); state.target=input;
+      var r=caretRange(input);
+      if(r[0]===r[1]&&r[0]<input.value.length){
+        input.value=input.value.slice(0,r[0])+input.value.slice(r[0]+1);
+        try{ input.setSelectionRange(r[0],r[0]); }catch(err){}
+        afterEdit();
+      }else if(r[0]!==r[1]) deleteBackward();
+    }else if(e.key&&e.key.length===1){
+      e.preventDefault(); state.target=input; insertText(e.key);
+    }
+  });
+  input.addEventListener("paste",function(e){
+    if(!mobile()) return;
+    var text=e.clipboardData&&e.clipboardData.getData("text");
+    if(text){ e.preventDefault(); state.target=input; insertText(text); }
+  });
+});
+/* send / language / suggestion chips keep the caret while tapped */
+document.addEventListener("pointerdown",function(e){
+  if(!state.open||!e.target.closest) return;
+  if(e.target.closest(".ios-kb")) return;
+  if(e.target===state.target) return;
+  if(e.target.closest("#sendBtn,#drawerSend,[data-lang-btn],.quick button,.drawer-suggestion")){
+    e.preventDefault();
+    return;
+  }
+  /* any other button/link keeps the keyboard (its own flow may close
+     it via the observer below); tapping the thread/background hides it */
+  if(e.target.closest("button,a,input,textarea,select,label,[role='button']")) return;
+  closeKb(false,true);
+},true);
+/* drawers, sheet, login and the side menu take over from the keyboard */
+function syncOverlays(){
+  if(!state.open) return;
+  var drawer=$("appDrawer"), left=$("leftDrawer"), sheet=$("sheet"),
+      login=$("loginScrim");
+  if(left&&left.classList.contains("open")) closeKb(true);
+  else if(sheet&&sheet.classList.contains("open")) closeKb(true);
+  else if(login&&!login.hidden) closeKb(true);
+  else if(document.body.classList.contains("menu-open")) closeKb(true);
+  else if(state.target===drawerInput&&drawer&&!drawer.classList.contains("open")) closeKb(true);
+}
+if("MutationObserver" in window){
+  var mo=new MutationObserver(syncOverlays);
+  mo.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  ["appDrawer","leftDrawer","sheet"].forEach(function(id){
+    var el=$(id);
+    if(el) mo.observe(el,{attributes:true,attributeFilter:["class"]});
+  });
+  var loginEl=$("loginScrim");
+  if(loginEl) mo.observe(loginEl,{attributes:true,attributeFilter:["hidden"]});
+}
+document.addEventListener("tai:chat-lang",function(){
+  if(state.open){ renderKeys(); renderSuggestions(); }
+});
+["composer","drawerComposer"].forEach(function(id){
+  var form=$(id);
+  if(form) form.addEventListener("submit",function(){
+    setTimeout(function(){
+      if(state.open){ updateAutoCap(); renderSuggestions(); scrollThreadBottom(); }
+    },40);
+  });
+});
+var selRaf=0;
+document.addEventListener("selectionchange",function(){
+  if(!state.open||document.activeElement!==state.target||selRaf) return;
+  selRaf=requestAnimationFrame(function(){
+    selRaf=0;
+    if(!state.open) return;
+    updateAutoCap(); renderSuggestions();
+    if(effShift()!==lastEffShift) renderKeys();
+  });
+});
+if(mq){
+  if(mq.addEventListener) mq.addEventListener("change",applyInputMode);
+  else if(mq.addListener) mq.addListener(applyInputMode);
+}
+window.addEventListener("orientationchange",function(){
+  setTimeout(function(){ applyInputMode(); if(state.open) scrollThreadBottom(); },140);
+});
+window.addEventListener("hashchange",function(){
+  /* leaving the chat views dismisses the keyboard; arriving at the
+     Live Test Chat keeps it attached to the same composer */
+  if(state.open&&state.target===mainInput&&location.hash!=="#live-chat"&&
+     location.hash!=="#top"&&location.hash!=="") closeKb(true);
+});
+
+buildKb();
+applyInputMode();
+window.TAIKeyboard={
+  open:function(which){ openKb(which==="drawer"?drawerInput:mainInput); },
+  close:function(){ closeKb(false,true); },
+  isOpen:function(){ return state.open; }
+};
 })();
 </script>
 
