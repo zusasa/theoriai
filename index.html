@@ -7,6 +7,7 @@
 <script>(function(){var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.style.colorScheme=dark?"dark":"light";try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}window.scrollTo(0,0);})();</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%230ea5e9' stroke-width='4' stroke-dasharray='112 39' stroke-linecap='round' transform='rotate(-45 32 32)'/%3E%3Cpath d='M20 22h24v7h-8.5v17h-7V29H20z' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%230ea5e9' stroke-width='4' stroke-dasharray='112 39' stroke-linecap='round' transform='rotate(-45 32 32)'/%3E%3Cpath d='M20 22h24v7h-8.5v17h-7V29H20z' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4544,7 +4545,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
       <div class="contact-wrap">
       <div class="card reveal">
         <h3>Book a demo</h3>
-        <p class="sub">Tell us about your business and we'll prepare a demo using your services and wording. This form prepares a summary you can copy and send — nothing is submitted from this page.</p>
+        <p class="sub">Tell us about your business and we'll prepare a demo using your services and wording. Your request saves to our Firebase project (Firestore <b>demoLeads</b>) when available — and you always get a copyable summary as a backup.</p>
         <form id="demoForm">
           <div class="two">
             <div class="field"><label for="dName">Your name</label><input id="dName" required autocomplete="name"></div>
@@ -4566,7 +4567,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
           <button class="btn btn-primary" type="submit" style="width:100%">Prepare my demo request</button>
           <p class="feedback" id="formMsg" role="status"></p>
           <div class="field" id="summaryWrap" hidden>
-            <label for="dSummary">Your request summary — copy and send it to us</label>
+            <label for="dSummary">Your request summary — keep a copy</label>
             <textarea id="dSummary" readonly style="min-height:150px"></textarea>
             <button class="btn btn-outline" id="copySummary" type="button" style="margin-top:10px">Copy summary</button>
           </div>
@@ -4605,7 +4606,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
         <div class="legal-summary">
           <h3>The short version</h3>
           <ul>
-            <li><b>This demo stores nothing about you.</b> The login, donate form, live chat, and Admin Studio on this page run entirely in your browser. No real passwords or payments are collected, stored, or sent anywhere.</li>
+            <li><b>Firebase powers sign-in and demo requests.</b> Accounts use Firebase Authentication and Book-a-demo requests save to Firestore (project sheszo). The donate form, live chat, and Admin Studio remain in-browser demonstrations — no payments are collected.</li>
             <li><b>In the real service,</b> the agent processes calls, texts, chats, and bookings only to answer, book, follow up, and escalate for the business you contacted.</li>
             <li><b>We do not sell personal data.</b> Data is shared only with the systems the business connects (calendar, CRM, payments) and the providers needed to run the service.</li>
             <li><b>You can ask</b> what we hold, correct it, or have it deleted — see <a href="#privacy-rights" style="color:#7dd3fc">Your rights</a> below.</li>
@@ -4617,14 +4618,15 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
 
         <div class="legal-sec" id="privacy-demo">
           <h3>1. This demo website</h3>
-          <p>Everything you try on this page is a front-end demonstration. Specifically:</p>
+          <p>Most of this page is a front-end demonstration — with two live exceptions, Firebase sign-in and Book-a-demo requests. Specifically:</p>
           <ul>
-            <li><b>Demo login:</b> no real account is created. Your password is never stored or sent anywhere, and signing in lasts only for this visit.</li>
+            <li><b>Login:</b> sign-in and account creation run through Firebase Authentication; your password goes to Firebase, never to this page's own storage. If Firebase is unavailable, a clearly-labelled demo session lasts only for this visit.</li>
+            <li><b>Book a demo:</b> your request (name, business, email, website, systems, goal) saves to Firestore in Firebase project sheszo, in the demoLeads collection, so we can prepare your demo. You also get a copyable summary.</li>
             <li><b>Demo donate form:</b> no payment is processed and no card details are collected or stored.</li>
             <li><b>Live chat and Admin Studio:</b> messages and settings stay on this page, in your browser, for this visit. Refreshing clears them.</li>
-            <li><b>Cookies and local storage:</b> this demo does not use advertising or tracking cookies and does not save your chat, login, or settings to local storage. Your day/night theme follows your device setting.</li>
+            <li><b>Cookies and local storage:</b> Firebase Authentication keeps you signed in on this device and Firebase Analytics measures visits. We do not use advertising cookies. Your day/night theme follows your device setting.</li>
           </ul>
-          <div class="legal-note"><p><b>Plainly:</b> if you only use this demo, there is nothing for us to delete, sell, or leak — because nothing leaves your device.</p></div>
+          <div class="legal-note"><p><b>Plainly:</b> chat, Admin Studio, and donate demos never leave your device. Only Firebase sign-in, Analytics measurement, and a Book-a-demo request you submit reach Firebase (project sheszo) — and you can ask us to delete those.</p></div>
         </div>
 
         <div class="legal-sec" id="privacy-collect">
@@ -4697,7 +4699,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
 
         <div class="legal-qa">
           <h3>Privacy questions, answered</h3>
-          <details><summary>Does the demo login store my password?</summary><p>No. The login on this site is a front-end demo only: no real account is created, your password is never stored or sent anywhere, and signing in lasts for this visit.</p></details>
+          <details><summary>Does the login store my password?</summary><p>Sign-in runs through Firebase Authentication (project sheszo): your password is sent to Firebase over an encrypted connection and is never stored by this page. If Firebase is unavailable, the fallback demo session lasts only for this visit.</p></details>
           <details><summary>Does the donate form charge my card?</summary><p>No. The donate form is a demonstration. No payment is processed and no card details are collected or stored.</p></details>
           <details><summary>Who sees my conversation with the agent?</summary><p>The business you contacted and its team. Sensitive conversations are escalated to a human with a summary and the full transcript. Theories AI does not sell personal data.</p></details>
           <details><summary>Can I get my data deleted?</summary><p>Yes. Contact us through the Book a demo form, mention “Privacy”, and we will work with the business you contacted to access, correct, or delete your data, subject to legal retention duties.</p></details>
@@ -4723,7 +4725,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
             <li><b>The agent is AI, and says so.</b> Anyone can ask for a human at any time, and sensitive topics escalate automatically.</li>
             <li><b>Businesses own their words.</b> Prices, offers, policies, and wording come from the admin panel — the agent stays inside them.</li>
             <li><b>Bookings are real or clearly held.</b> The agent never invents open times; deposits, cancellations, and refunds follow the business's stated policy.</li>
-            <li><b>This page is a demo.</b> Nothing here creates an account, a booking, or a charge.</li>
+            <li><b>This page is mostly a demo.</b> Firebase sign-in can create a real account and Book-a-demo saves a real request — but nothing here creates a booking or a charge.</li>
           </ul>
         </div>
         <nav class="legal-toc" aria-label="Terms and Policies contents">
@@ -4797,7 +4799,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
           <details><summary>Will customers know they are talking to AI?</summary><p>Yes. The agent identifies itself as an AI front desk for the business, and any customer can ask for a human at any time.</p></details>
           <details><summary>Who sets prices, offers, and cancellation rules?</summary><p>The business, in its admin panel. The agent quotes and applies exactly what the business published — it never invents prices or open times.</p></details>
           <details><summary>What happens with a refund request?</summary><p>Refund requests are always escalated to a human for approval, under the policy the business published when the booking was made.</p></details>
-          <details><summary>Does using this demo create any obligation?</summary><p>No. The login, donate form, live chat, and Admin Studio on this site are demonstrations. Nothing creates an account, a booking, or a charge.</p></details>
+          <details><summary>Does using this demo create any obligation?</summary><p>No. Creating a Firebase account or sending a demo request creates no booking and no charge. The donate form, live chat, and Admin Studio are demonstrations.</p></details>
         </div>
       </div>
     </div>
@@ -5054,7 +5056,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.38 2.1 2.94 3.6 2.88 1.44-.06 1.99-.93 3.73-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.06-4.6ZM14.15 4.06c.8-.96 1.33-2.3 1.18-3.63-1.15.05-2.53.76-3.35 1.72-.74.85-1.38 2.21-1.21 3.51 1.28.1 2.59-.65 3.38-1.6Z"/></svg>
           Apple</button>
       </div>
-      <p class="login-note">Front-end demo login only. No real account is created, your password is never stored or sent anywhere, and signing in lasts for this visit.</p>
+      <p class="login-note" id="loginNote">Secure sign-in by Firebase Authentication (project sheszo). If the provider is not enabled yet, the demo login keeps working for this visit.</p>
     </div>
 
     <div class="signed-panel" id="signedPanel" hidden>
@@ -5068,7 +5070,7 @@ html[data-theme="dark"] .integ-connect.disconnect{background:rgba(255,255,255,.0
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m14 8 4 4-4 4M18 12H8"/></svg>
           Log out</button>
       </div>
-      <p class="login-note">Demo session — signing out clears it from this page.</p>
+      <p class="login-note" id="signedNote">Signing out clears this session and returns you to Home.</p>
     </div>
   </div>
 </div>
@@ -5978,7 +5980,8 @@ var INTEG_ICONS={
  gmail:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40V14l8 6v20Z" fill="#4285f4"/><path d="M42 40V14l-8 6v20Z" fill="#34a853"/><path d="M34 10v10l-10 7.5L14 20V10l10 7.5Z" fill="#fbbc04"/><path d="M6 14l8-4v10Z" fill="#ea4335"/><path d="M42 14l-8-4v10Z" fill="#c5221f"/></svg>',
  gcal:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="8" fill="#fff" stroke="#dadce0" stroke-width="2"/><path d="M6 14a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v3H6Z" fill="#4285f4"/><text x="24" y="36.5" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="17" font-weight="650" fill="#4285f4">31</text></svg>',
  drive:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17.5 7h13L44 30.5H30.5Z" fill="#34a853"/><path d="M17.5 7 4 30.5l6.8 11.5L24.3 18.5Z" fill="#fbbc04"/><path d="M10.8 42h26.4L44 30.5H17.6Z" fill="#4285f4"/></svg>',
- notion:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="5" fill="#fff" stroke="#111" stroke-width="2.6"/><text x="24" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="700" fill="#111">N</text></svg>'
+ notion:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="5" fill="#fff" stroke="#111" stroke-width="2.6"/><text x="24" y="36" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="700" fill="#111">N</text></svg>',
+ firebase:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 15.5 8.5a1.6 1.6 0 0 1 2.8-.8L26 16 12.6 39.4A1.5 1.5 0 0 1 10 38Z" fill="#ffc24a"/><path d="m26 16 4.2-4.6a1.6 1.6 0 0 1 2.7.7L38.5 38a1.5 1.5 0 0 1-2.6 1.4L26 16Z" fill="#f6820c"/><path d="M12.6 39.4 26 24l9.9 15.4a1.5 1.5 0 0 1-1.3 2.3H13.9a1.5 1.5 0 0 1-1.3-2.3Z" fill="#fde068"/><path d="m26 24 4.5-5a1.6 1.6 0 0 1 2.6.3l2.8 20.1L26 24Z" fill="#ffa712"/></svg>'
 };
 var INTEG=[
  {cat:"Website", icon:"widget", name:"Website widget", desc:"One-line embed for WordPress, Shopify, Wix, Squarespace, Webflow — branded chat, voice, or booking-first.", on:true,
@@ -6038,7 +6041,13 @@ var INTEG=[
  {cat:"Productivity", icon:"notion", name:"Notion", desc:"Search and update your workspace pages — services, FAQs, and playbooks in one place.", on:false,
   tag:"Search and update your workspace pages",
   access:"Theories AI accesses the pages you share, so answers come from your services, FAQs, and playbooks.",
-  review:"editing or publishing workspace pages"}
+  review:"editing or publishing workspace pages"},
+ {cat:"Platform", icon:"firebase", name:"Firebase", desc:"Auth, Firestore and Analytics bootstrapped for project sheszo — real sign-in and saved demo leads once enabled in the Console.", on:false,
+  firebase:true, statusText:"Checking Firebase…",
+  tag:"Authentication, Firestore & Analytics · project sheszo",
+  accessTitle:"Bootstrapped in this page",
+  access:"Firebase App, Analytics, Authentication and Firestore initialize from the sheszo web config. Sign-in uses Firebase Auth, and Book-a-demo requests save to the demoLeads collection in Firestore.",
+  review:"enabling Email/Password sign-in, the Firestore database and rules, and authorized domains in the Firebase Console"}
 ];
 var grid=$("integGrid");
 INTEG.forEach(function(it){
@@ -6054,15 +6063,33 @@ INTEG.forEach(function(it){
   card.querySelector("p").textContent=it.desc;
   var st=card.querySelector(".status"), btn=card.querySelector(".toggle");
   it.paint=function(){
-    st.textContent=it.on?"Connected":"Not connected";
-    btn.querySelector(".toggle-label").textContent=it.on?"Manage":"Connect";
-    btn.setAttribute("aria-label",(it.on?"Manage ":"Connect ")+it.name);
+    st.textContent=it.statusText||(it.on?"Connected":"Not connected");
+    btn.querySelector(".toggle-label").textContent=it.firebase?"Manage":(it.on?"Manage":"Connect");
+    btn.setAttribute("aria-label",(it.firebase||it.on?"Manage ":"Connect ")+it.name);
     card.classList.toggle("on",it.on);
   };
   btn.addEventListener("click",function(e){ e.stopPropagation(); openIntegSheet(it,btn); });
   card.addEventListener("click",function(){ openIntegSheet(it,btn); });
   it.paint(); grid.appendChild(card);
 });
+
+/* Firebase card status is driven by the bootstrap script at the end of
+   the page (window.TheoriesFirebase); this hook repaints card + sheet. */
+var firebaseInteg=INTEG.filter(function(i){return i.firebase;})[0];
+window.__setFirebaseInteg=function(state){
+  if(!firebaseInteg) return;
+  if(state&&state.status==="bootstrapped"){
+    firebaseInteg.on=true;
+    firebaseInteg.statusText="Bootstrapped · sheszo";
+  }else if(state&&state.status==="unavailable"){
+    firebaseInteg.on=false;
+    firebaseInteg.statusText="Demo fallback";
+  }else{
+    firebaseInteg.statusText="Checking Firebase…";
+  }
+  firebaseInteg.paint(); updateEmbed();
+  if(integCurrent===firebaseInteg&&integSheet.classList.contains("open")) paintIntegSheet();
+};
 
 /* ---------- integration connect bottom sheet ---------- */
 var integSheet=$("integSheet"), integScrim=$("integScrim"),
@@ -6074,14 +6101,17 @@ function paintIntegSheet(){
   $("integSheetName").textContent=it.name;
   $("integSheetTag").textContent=it.tag;
   $("integConnectedPill").hidden=!it.on;
+  $("integConnectedPill").textContent=it.firebase?"Bootstrapped · sheszo":"Connected";
   $("integSec1Title").textContent=it.accessTitle||("Level up with "+it.name);
   $("integSec1Body").textContent=it.access;
-  $("integSec2Body").textContent="Theories AI asks before actions that need review — like "+it.review+
-    ". Manage or disconnect anytime in Admin Studio.";
+  $("integSec2Body").textContent=it.firebase
+    ? "One-time setup in the Firebase Console: enable Authentication \u2192 Sign-in method \u2192 Email/Password, create the Firestore database and publish rules for the demoLeads collection, and add this site's domain under Authentication \u2192 Settings \u2192 Authorized domains. Until then, the demo login and copyable summary keep working."
+    : "Theories AI asks before actions that need review — like "+it.review+
+      ". Manage or disconnect anytime in Admin Studio.";
   $("integLegalName").textContent=it.name;
-  integConnectBtn.classList.toggle("disconnect",it.on);
+  integConnectBtn.classList.toggle("disconnect",!!it.on&&!it.firebase);
   integConnectBtn.classList.remove("success");
-  $("integConnectLabel").textContent=it.on?"Disconnect":"Connect";
+  $("integConnectLabel").textContent=it.firebase?"Check connection":(it.on?"Disconnect":"Connect");
 }
 function openIntegSheet(it,opener){
   if(integBusy) return;
@@ -6125,6 +6155,21 @@ function setIntegBusy(on,label){
 }
 integConnectBtn.addEventListener("click",function(){
   var it=integCurrent; if(!it||integBusy) return;
+  if(it.firebase){
+    setIntegBusy(true,"Checking Firebase…");
+    var done=function(){
+      var fb=window.TheoriesFirebase, ok=fb&&fb.status==="bootstrapped";
+      setIntegBusy(false,"Check connection");
+      paintIntegSheet();
+      if(window.TAI) TAI.toast(ok?"success":"warning",
+        ok?"Firebase is bootstrapped":"Firebase unavailable",
+        ok?"Project sheszo is initialized — App, Analytics, Auth and Firestore. Enable Email/Password and Firestore rules in the Console for live sign-in and saved leads."
+          :"The Firebase SDK could not load, so the demo login and copyable summary are active. Check your connection and try again.");
+    };
+    if(window.TheoriesFirebase&&TheoriesFirebase.ready) TheoriesFirebase.ready.then(done,done);
+    else setTimeout(done,400);
+    return;
+  }
   var connecting=!it.on;
   setIntegBusy(true,connecting?"Connecting…":"Disconnecting…");
   setTimeout(function(){
@@ -6241,27 +6286,57 @@ function calc(){
 ["cInq","cMiss","cVal","cConv"].forEach(function(id){ $(id).addEventListener("input",calc); });
 calc();
 
-/* ---------- demo form ---------- */
+/* ---------- demo form: Firestore lead + copyable summary ---------- */
 $("demoForm").addEventListener("submit",function(e){
   e.preventDefault();
+  var lead={
+    name:$("dName").value.trim(),
+    business:$("dBiz").value.trim(),
+    email:$("dEmail").value.trim(),
+    website:$("dSite").value.trim(),
+    systems:$("dSystems").value,
+    goal:$("dGoal").value.trim(),
+    interest:"30-day pilot",
+    source:"theories-ai-landing"
+  };
   var lines=[
     "Theories AI — demo request","",
-    "Name: "+$("dName").value.trim(),
-    "Business: "+$("dBiz").value.trim(),
-    "Email: "+$("dEmail").value.trim(),
-    "Website: "+($("dSite").value.trim()||"—"),
-    "Current systems: "+$("dSystems").value,
-    "First job for the agent: "+($("dGoal").value.trim()||"—"),
+    "Name: "+lead.name,
+    "Business: "+lead.business,
+    "Email: "+lead.email,
+    "Website: "+(lead.website||"—"),
+    "Current systems: "+lead.systems,
+    "First job for the agent: "+(lead.goal||"—"),
     "","Interested in: 30-day pilot"
   ];
   $("dSummary").value=lines.join("\n");
-  if(window.TAI) TAI.showLoader("Preparing your demo…","Building a summary around your business",760);
+  if(window.TAI) TAI.showLoader("Preparing your demo…","Saving your request and building your summary",760);
   $("summaryWrap").hidden=false;
-  $("formMsg").textContent="Your summary is ready below ✓";
+  $("formMsg").textContent="Saving your request…";
   setTimeout(function(){
     $("summaryWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
-    if(window.TAI) TAI.toast("success","Demo request ready","Your summary is below — copy it and send it to us.");
   },800);
+  var fb=window.TheoriesFirebase;
+  function fallback(reason){
+    $("formMsg").textContent="Your summary is ready below ✓ Copy it and send it to us.";
+    if(window.TAI) TAI.toast("warning","Summary ready — copy and send",
+      reason+" Your copyable summary is below, so nothing is lost.");
+  }
+  if(fb&&fb.submitDemoLead){
+    fb.submitDemoLead(lead).then(function(){
+      $("formMsg").textContent="Saved ✓ We'll prepare your demo — your summary is below as a backup.";
+      if(fb.logEvent) fb.logEvent("demo_lead_saved",{systems:lead.systems});
+      if(window.TAI) TAI.toast("success","Demo request saved",
+        "Saved to Firestore (demoLeads). We'll prepare a demo around "+(lead.business||"your business")+".");
+    }).catch(function(err){
+      var code=(err&&err.code)||"";
+      fallback(code==="permission-denied"
+        ? "Firestore rules are not published yet, so the lead could not be saved."
+        : "Firebase could not save the lead just now.");
+    });
+  }else{
+    fallback("Firebase is still loading.");
+  }
 });
 $("copySummary").addEventListener("click",function(){ copyText($("dSummary").value,$("formMsg"),"Summary copied ✓ Send it to us and we'll prepare your demo."); });
 
@@ -7251,8 +7326,8 @@ function buttonLoading(btn,on){
   }
 }
 
-/* ================= Animated login (front-end demo only) ================= */
-var user=null, intendedRoute=null, loginMode="login", loginLastFocus=null, loggingOut=false;
+/* ================= Animated login (Firebase Auth + demo fallback) ================= */
+var user=null, intendedRoute=null, loginMode="login", loginLastFocus=null, loggingOut=false, loginInProgress=false;
 var ROUTE_LABEL={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat",privacy:"Privacy Policy",policy:"Terms & Policies",accessibility:"Accessibility",sitemap:"Sitemap"};
 function initials(name){
   return (name||"?").split(/\s+/).slice(0,2).map(function(w){return w[0]||"";}).join("").toUpperCase()||"?";
@@ -7328,7 +7403,7 @@ function openLogin(route){
   if(signed){
     $("signedAvatar").textContent=initials(user.name);
     $("signedName").textContent=user.name;
-    $("signedEmail").textContent=user.email+" · demo session";
+    $("signedEmail").textContent=user.email+(user.firebase?" · Firebase account":" · demo session");
   }else{
     $("loginSub").textContent=intendedRoute
       ? "Log in to open the "+ROUTE_LABEL[intendedRoute]+", then we will take you straight there."
@@ -7362,7 +7437,7 @@ function requireAuth(route,silent){
   intendedRoute=route;
   openLogin(route);
   if(!silent) toast("info","Log in to continue",
-    "The "+ROUTE_LABEL[route]+" is for signed-in members. This demo login takes a few seconds.");
+    "The "+ROUTE_LABEL[route]+" is for signed-in members. Signing in takes a few seconds.");
   return false;
 }
 function completeLogin(newUser,via){
@@ -7370,7 +7445,8 @@ function completeLogin(newUser,via){
   var dest=intendedRoute; intendedRoute=null;
   closeLogin();
   toast("success","Welcome, "+user.name.split(" ")[0]+"!",
-    via?("Signed in with "+via+" (demo session).")
+    user.firebase?"Signed in securely with Firebase Auth. Community and Blog are open."
+    :via?("Signed in with "+via+" (demo session).")
        :(dest?("You are signed in — opening the "+ROUTE_LABEL[dest]+" now.")
              :"You are signed in for this visit. Community and Blog are open."));
   if(dest){
@@ -7385,6 +7461,65 @@ function completeLogin(newUser,via){
     },reduced?0:360);
   }
 }
+/* ---- Firebase Auth bridge ----
+   window.TheoriesFirebase (bootstrap at end of page) drives this via
+   onAuthStateChanged; demo sessions are never clobbered by it. */
+function nameFromEmail(email){
+  return (email||"Member").split("@")[0].replace(/[._-]+/g," ")
+    .replace(/\b\w/g,function(c){return c.toUpperCase();})||"Member";
+}
+function firebaseToLocal(fbUser,fallbackName){
+  return {name:(fbUser&&fbUser.displayName)||fallbackName||nameFromEmail(fbUser&&fbUser.email),
+          email:(fbUser&&fbUser.email)||"", uid:fbUser&&fbUser.uid, firebase:true};
+}
+function setExternalUser(newUser,opts){
+  if(loggingOut) return;
+  if(newUser){
+    var same=user&&user.uid&&newUser.uid&&user.uid===newUser.uid;
+    user=newUser; syncAuthUI();
+    if(opts&&opts.announce&&!same&&!loginInProgress)
+      toast("success","Welcome back, "+user.name.split(" ")[0]+"!",
+        "Your Firebase session was restored. Community and Blog are open.");
+  }else if(user&&user.firebase){
+    user=null; syncAuthUI();
+  }
+}
+function demoLoginUser(name,email){
+  return {name:name||(email.toLowerCase()==="maria@example.com"?"Maria Gonzalez":nameFromEmail(email)),
+          email:email};
+}
+/* Maps Firebase Auth errors: provider/network problems fall back to the
+   demo session with a clear toast; real credential errors stay errors. */
+function firebaseAuthError(err,name,email){
+  var code=(err&&err.code)||"";
+  if(code==="auth/operation-not-allowed"||code==="auth/configuration-not-found"||
+     code==="auth/unauthorized-domain"||code==="auth/admin-restricted-operation"){
+    toast("warning","Firebase sign-in isn't enabled yet",
+      "Enable Authentication \u2192 Email/Password (and this domain) in the Firebase Console. Continuing with a demo session for now.");
+    completeLogin(demoLoginUser(name,email));
+  }else if(code==="auth/network-request-failed"||code==="auth/firebase-unavailable"||
+           code==="auth/timeout"||code==="auth/internal-error"){
+    toast("warning","Couldn't reach Firebase",
+      "Check your connection — continuing with a demo session for this visit.");
+    completeLogin(demoLoginUser(name,email));
+  }else if(code==="auth/invalid-credential"||code==="auth/wrong-password"||
+           code==="auth/user-not-found"||code==="auth/invalid-email"){
+    loginError(loginMode==="signup"
+      ? "That email can't be used — check it and try again."
+      : "That email and password don't match an account. New here? Tap Create account.","loginPassword");
+  }else if(code==="auth/email-already-in-use"){
+    loginError("An account with this email already exists — tap Log in instead.","loginEmail");
+  }else if(code==="auth/weak-password"){
+    loginError("Your password needs at least 6 characters.","loginPassword");
+  }else if(code==="auth/too-many-requests"){
+    loginError("Too many attempts — wait a moment, then try again.");
+  }else if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request"){
+    toast("info","Sign-in cancelled","The sign-in window was closed. Try again when you're ready.");
+  }else{
+    loginError("Sign-in didn't go through"+(code?" ("+code+")":"")+" — please try again.");
+  }
+}
+
 /* Logout sequence, in strict order:
    1) toast appears first — no loader yet
    2) wait until that toast fully clears (auto-dismiss, close tap, or hover-pause end)
@@ -7393,7 +7528,7 @@ function completeLogin(newUser,via){
 function logout(){
   if(loggingOut||!user) return;
   loggingOut=true;
-  var name=user.name.split(" ")[0], fullName=user.name, email=user.email;
+  var name=user.name.split(" ")[0], fullName=user.name, email=user.email, wasFirebase=!!user.firebase;
   var btn=$("logoutBtn");
   btn.disabled=true;
   btn.setAttribute("aria-disabled","true");
@@ -7403,6 +7538,9 @@ function logout(){
     if(loaderShown) return;
     loaderShown=true;
     /* sign out for real now: avatar/login reset, Blog & Community gated again */
+    if(wasFirebase&&window.TheoriesFirebase&&TheoriesFirebase.signOut){
+      try{ TheoriesFirebase.signOut().catch(function(){}); }catch(e){}
+    }
     user=null; intendedRoute=null;
     syncAuthUI();
     if($("donorName").value===fullName) $("donorName").value="";
@@ -7432,7 +7570,7 @@ function logout(){
   }
   /* 1) toast first, while the account panel closes behind it */
   toast("success","You've been signed out",
-    "See you soon"+(name?", "+name:"")+". Your demo session was cleared — reloading Home in a moment.",
+    "See you soon"+(name?", "+name:"")+". Your session was cleared — reloading Home in a moment.",
     3400,afterToastClears);
   closeLogin();
 }
@@ -7466,15 +7604,53 @@ $("forgotBtn").addEventListener("click",function(){
     loginError("Enter your email first, then tap Forgot password.","loginEmail");
     return;
   }
-  toast("info","Reset link sent (demo)","In a live account, a password reset link would go to "+email+".");
+  var fb=window.TheoriesFirebase;
+  if(fb&&fb.resetPassword&&email.toLowerCase()!=="maria@example.com"){
+    fb.resetPassword(email).then(function(){
+      toast("success","Reset link sent","Firebase sent a password reset link to "+email+".");
+    }).catch(function(err){
+      var code=(err&&err.code)||"";
+      if(code==="auth/operation-not-allowed"||code==="auth/configuration-not-found"||
+         code==="auth/network-request-failed"||code==="auth/firebase-unavailable"){
+        toast("warning","Firebase reset isn't available yet",
+          "Enable Email/Password in the Firebase Console — in a live account, a reset link would go to "+email+".");
+      }else{
+        toast("info","Reset link sent","If an account exists for "+email+", a reset link is on its way.");
+      }
+    });
+  }else{
+    toast("info","Reset link sent (demo)","In a live account, a password reset link would go to "+email+".");
+  }
 });
 document.querySelectorAll("[data-social]").forEach(function(btn){
   btn.addEventListener("click",function(){
-    var provider=btn.dataset.social;
-    buttonLoading(btn,true);
+    var provider=btn.dataset.social, fb=window.TheoriesFirebase;
+    buttonLoading(btn,true); loginInProgress=true;
+    if(provider==="Google"&&fb&&fb.signInWithGoogle){
+      showLoader("Connecting to Google…","Secure sign-in with Firebase Auth",1200);
+      fb.signInWithGoogle().then(function(fbUser){
+        buttonLoading(btn,false); loginInProgress=false;
+        completeLogin(firebaseToLocal(fbUser),"Google");
+      }).catch(function(err){
+        buttonLoading(btn,false); loginInProgress=false;
+        var code=(err&&err.code)||"";
+        if(code==="auth/popup-closed-by-user"||code==="auth/cancelled-popup-request"){
+          toast("info","Sign-in cancelled","The Google window was closed. Try again when you're ready.");
+        }else if(code==="auth/operation-not-allowed"||code==="auth/configuration-not-found"||
+                 code==="auth/unauthorized-domain"||code==="auth/network-request-failed"||
+                 code==="auth/firebase-unavailable"||code==="auth/popup-blocked"){
+          toast("warning","Google sign-in isn't enabled yet",
+            "Enable the Google provider in the Firebase Console. Continuing with a demo session.");
+          completeLogin({name:"Google Demo",email:"demo@theories.ai"},"Google");
+        }else{
+          firebaseAuthError(err,"Google Demo","demo@theories.ai");
+        }
+      });
+      return;
+    }
     showLoader("Connecting to "+provider+"…","Demo sign-in, no real account needed",820);
     setTimeout(function(){
-      buttonLoading(btn,false);
+      buttonLoading(btn,false); loginInProgress=false;
       completeLogin({name:provider+" Demo",email:"demo@theories.ai"},provider);
     },860);
   });
@@ -7494,16 +7670,28 @@ $("loginForm").addEventListener("submit",function(e){
   if(password.length<6){
     loginError("Your password needs at least 6 characters for this demo.","loginPassword"); return;
   }
-  var submit=$("loginSubmit");
-  buttonLoading(submit,true);
+  var submit=$("loginSubmit"), fb=window.TheoriesFirebase;
+  var isDemoAccount=email.toLowerCase()==="maria@example.com"&&loginMode==="login";
+  buttonLoading(submit,true); loginInProgress=true;
+  if(fb&&(fb.signIn||fb.signUp)&&!isDemoAccount){
+    showLoader(loginMode==="signup"?"Creating your account…":"Signing you in…",
+      "Checking your details with Firebase Auth",1200);
+    var attempt=loginMode==="signup"?fb.signUp(email,password,name):fb.signIn(email,password);
+    attempt.then(function(fbUser){
+      buttonLoading(submit,false); loginInProgress=false;
+      if(fb.logEvent) fb.logEvent(loginMode==="signup"?"sign_up":"login",{method:"email"});
+      completeLogin(firebaseToLocal(fbUser,loginMode==="signup"?name:null));
+    }).catch(function(err){
+      buttonLoading(submit,false); loginInProgress=false;
+      firebaseAuthError(err,loginMode==="signup"?name:null,email);
+    });
+    return;
+  }
   showLoader(loginMode==="signup"?"Creating your account…":"Signing you in…",
-    "Checking your details securely (demo)",880);
+    isDemoAccount?"Demo account — no real account needed":"Checking your details securely (demo)",880);
   setTimeout(function(){
-    buttonLoading(submit,false);
-    var displayName=loginMode==="signup"?name
-      :(email.toLowerCase()==="maria@example.com"?"Maria Gonzalez"
-        :email.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,function(c){return c.toUpperCase();}));
-    completeLogin({name:displayName,email:email});
+    buttonLoading(submit,false); loginInProgress=false;
+    completeLogin(demoLoginUser(loginMode==="signup"?name:null,email));
   },920);
 });
 $("logoutBtn").addEventListener("click",logout);
@@ -8841,6 +9029,8 @@ window.TAI={
   get user(){ return user; },
   toast:toast, showLoader:showLoader, hideLoader:hideLoader,
   openLogin:openLogin, closeLogin:closeLogin, requireAuth:requireAuth,
+  setExternalUser:setExternalUser,
+  get loginInProgress(){ return loginInProgress; },
   logout:logout, openDrawer:openDrawer, closeDrawer:closeDrawer,
   openStudioDrawer:openStudioDrawer, syncStudioDrawer:syncStudioDrawer,
   buttonLoading:buttonLoading
@@ -11239,6 +11429,208 @@ window.TAIKeyboard={
   isOpen:function(){ return state.open; },
   target:function(){ return state.target; }
 };
+})();
+</script>
+
+<!-- ===== Firebase bootstrap (project sheszo) =====
+     App + Analytics + Auth + Firestore, loaded as classic compat scripts
+     from Google's CDN so this single file needs no build step. The web
+     config below is a client identifier, not a secret. If the CDN is
+     blocked or offline, the page keeps working: demo login and the
+     copyable demo summary take over, with a clear toast. -->
+<script>
+(function(){
+"use strict";
+var firebaseConfig = {
+  apiKey: "AIzaSyBs3WW6MuVkYLdD6sdKYU7MaSa_vmPkBaE",
+  authDomain: "sheszo.firebaseapp.com",
+  projectId: "sheszo",
+  storageBucket: "sheszo.firebasestorage.app",
+  messagingSenderId: "68576379392",
+  appId: "1:68576379392:web:f20e0166bea4daad270ee5",
+  measurementId: "G-D23HGQ596W"
+};
+var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+var state = {status:"loading", app:null, auth:null, db:null, analytics:null, error:null};
+var resolveReady;
+var ready = new Promise(function(res){ resolveReady = res; });
+
+function paint(){
+  document.documentElement.dataset.firebase = state.status;
+  if(window.__setFirebaseInteg) window.__setFirebaseInteg(state);
+  var note = document.getElementById("loginNote");
+  if(note){
+    note.textContent = state.status === "bootstrapped"
+      ? "Secure sign-in by Firebase Authentication · project sheszo. Your password goes to Firebase, never to this page."
+      : state.status === "unavailable"
+        ? "Firebase couldn't load, so the demo login is on for this visit. Reconnect and reload for real sign-in."
+        : "Secure sign-in by Firebase Authentication (project sheszo). If the provider is not enabled yet, the demo login keeps working for this visit.";
+  }
+}
+function fbError(code, message){
+  var e = new Error(message || code); e.code = code; return e;
+}
+function withTimeout(promise, ms, code){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if(!done){ done = true; reject(fbError(code, "Timed out waiting for Firebase.")); }
+    }, ms);
+    Promise.resolve(promise).then(function(v){
+      if(!done){ done = true; clearTimeout(timer); resolve(v); }
+    }, function(err){
+      if(!done){ done = true; clearTimeout(timer); reject(err); }
+    });
+  });
+}
+function ensureReady(){
+  return withTimeout(ready, 9000, "auth/timeout").then(function(){
+    if(state.status !== "bootstrapped" || !state.auth)
+      throw fbError("auth/firebase-unavailable", "Firebase is unavailable.");
+    return state;
+  });
+}
+function nameFromEmail(email){
+  return (email || "Member").split("@")[0].replace(/[._-]+/g, " ")
+    .replace(/\b\w/g, function(c){ return c.toUpperCase(); }) || "Member";
+}
+
+/* Small data layer for the rest of the page. Defined synchronously so
+   login / demo-form handlers can call it before the SDK finishes
+   loading; every method waits for `ready` and rejects with a mapped
+   error code the UI turns into a toast + demo fallback. */
+window.TheoriesFirebase = {
+  config: firebaseConfig,
+  ready: ready,
+  get status(){ return state.status; },
+  get app(){ return state.app; },
+  get auth(){ return state.auth; },
+  get db(){ return state.db; },
+  get analytics(){ return state.analytics; },
+  signIn: function(email, password){
+    return ensureReady().then(function(){
+      return state.auth.signInWithEmailAndPassword(email, password);
+    }).then(function(cred){ return cred.user; });
+  },
+  signUp: function(email, password, name){
+    return ensureReady().then(function(){
+      return state.auth.createUserWithEmailAndPassword(email, password);
+    }).then(function(cred){
+      var user = cred.user;
+      if(name && user.updateProfile){
+        return user.updateProfile({displayName:name})
+          .then(function(){ return user; }, function(){ return user; });
+      }
+      return user;
+    });
+  },
+  signOut: function(){
+    if(state.auth) return state.auth.signOut();
+    return Promise.resolve();
+  },
+  resetPassword: function(email){
+    return ensureReady().then(function(){
+      return state.auth.sendPasswordResetEmail(email);
+    });
+  },
+  signInWithGoogle: function(){
+    return ensureReady().then(function(){
+      var provider = new window.firebase.auth.GoogleAuthProvider();
+      return state.auth.signInWithPopup(provider);
+    }).then(function(cred){ return cred.user; });
+  },
+  submitDemoLead: function(lead){
+    return ensureReady().then(function(){
+      var data = {};
+      Object.keys(lead || {}).forEach(function(k){ data[k] = lead[k]; });
+      data.status = "new";
+      data.projectId = firebaseConfig.projectId;
+      data.createdAt = window.firebase.firestore.FieldValue.serverTimestamp();
+      return withTimeout(state.db.collection("demoLeads").add(data), 10000, "firestore/timeout");
+    }).then(function(ref){ return {id: ref && ref.id}; });
+  },
+  logEvent: function(name, params){
+    try{
+      if(state.analytics && state.analytics.logEvent)
+        state.analytics.logEvent(name, params || {});
+    }catch(e){ /* analytics must never break the page */ }
+  }
+};
+
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    var done = false;
+    var timer = setTimeout(function(){
+      if(!done){ done = true; reject(fbError("auth/firebase-unavailable", "Firebase SDK timed out.")); }
+    }, 9000);
+    s.src = src; s.async = true;
+    s.onload = function(){ if(!done){ done = true; clearTimeout(timer); resolve(); } };
+    s.onerror = function(){
+      if(!done){ done = true; clearTimeout(timer);
+        reject(fbError("auth/firebase-unavailable", "Firebase SDK could not load.")); }
+    };
+    document.head.appendChild(s);
+  });
+}
+
+paint();
+loadScript(SDK + "firebase-app-compat.js")
+  .then(function(){
+    return Promise.all([
+      loadScript(SDK + "firebase-auth-compat.js"),
+      loadScript(SDK + "firebase-firestore-compat.js"),
+      loadScript(SDK + "firebase-analytics-compat.js").catch(function(){ return null; })
+    ]);
+  })
+  .then(function(){
+    var firebase = window.firebase;
+    if(!firebase) throw fbError("auth/firebase-unavailable", "Firebase namespace missing.");
+    /* initialize once, guard duplicate init */
+    state.app = (firebase.apps && firebase.apps.length)
+      ? firebase.app()
+      : firebase.initializeApp(firebaseConfig);
+    state.auth = firebase.auth();
+    state.db = firebase.firestore();
+    if(state.auth.setPersistence && firebase.auth.Auth && firebase.auth.Auth.Persistence){
+      state.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+    }
+    /* Auth state -> existing login UI (avatar, Blog/Community gating) */
+    var firstAuthEvent = true;
+    state.auth.onAuthStateChanged(function(fbUser){
+      var announce = firstAuthEvent && !!fbUser;
+      firstAuthEvent = false;
+      if(window.TAI && TAI.setExternalUser){
+        TAI.setExternalUser(fbUser ? {
+          name: fbUser.displayName || nameFromEmail(fbUser.email),
+          email: fbUser.email || "",
+          uid: fbUser.uid,
+          firebase: true
+        } : null, {announce: announce});
+      }
+    }, function(){ /* listener errors never break the page */ });
+    /* Analytics only where supported; never crash when blocked */
+    try{
+      if(firebase.analytics && typeof firebase.analytics.isSupported === "function"){
+        Promise.resolve(firebase.analytics.isSupported()).then(function(supported){
+          if(supported){
+            try{ state.analytics = firebase.analytics(); }catch(e){ state.analytics = null; }
+            paint();
+          }
+        }).catch(function(){ state.analytics = null; });
+      }
+    }catch(e){ state.analytics = null; }
+    state.status = "bootstrapped";
+    paint();
+    resolveReady(state);
+  })
+  .catch(function(err){
+    /* Offline / CDN blocked: demo login + copyable summary take over. */
+    state.status = "unavailable";
+    state.error = (err && err.code) || "auth/firebase-unavailable";
+    paint();
+    resolveReady(state);
+  });
 })();
 </script>
 
