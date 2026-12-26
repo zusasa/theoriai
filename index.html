@@ -11,10 +11,60 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Transparent status bar: page content runs edge-to-edge under it and the
+     floating nav buttons respect the safe-area inset. theme-color matches
+     the page top so the bar blends seamlessly in browser chrome. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Theories AI">
 <meta name="application-name" content="Theories AI">
 <title>Theories AI — The configurable AI front desk</title>
-<meta name="description" content="Theories AI answers, qualifies, books, and follows up for your business — configured from an admin panel and connected to the systems you already use.">
+<meta name="description" content="Theories AI is a configurable AI front desk that answers calls, texts, chats, and messages in English and Spanish — then qualifies, books, follows up, and escalates to a human. You configure the words, services, and rules from an admin panel. No rebuilding, ever.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Theories AI">
+<!-- Canonical + og:url: add the production URL here once the final domain is
+     chosen, e.g. <link rel="canonical" href="https://YOUR-DOMAIN/"> and
+     <meta property="og:url" content="https://YOUR-DOMAIN/">. No domain is
+     invented here, so search engines use the URL they crawl. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Theories AI">
+<meta property="og:title" content="Theories AI — Your business, answered around the clock">
+<meta property="og:description" content="Answers calls, texts, chats, and messages in English and Spanish — then qualifies, books, follows up, and escalates to a human when it matters. Configure everything from an admin panel.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Theories AI — Your business, answered around the clock">
+<meta name="twitter:description" content="A configurable AI front desk for calls, texts, chats, and messages in English and Spanish. Qualifies, books, follows up, escalates to a human.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"#organization","name":"Theories AI","description":"Theories AI builds a configurable AI front desk that answers, qualifies, books, and follows up for businesses in English and Spanish.","knowsLanguage":["en","es"],"slogan":"Your business, answered around the clock."},
+{"@type":"WebSite","@id":"#website","name":"Theories AI","publisher":{"@id":"#organization"},"inLanguage":["en","es"],"description":"Theories AI answers calls, texts, chats, and messages in English and Spanish, then qualifies, books, follows up, and escalates to a human when it matters."},
+{"@type":"SoftwareApplication","@id":"#software","name":"Theories AI","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":["en","es"],"publisher":{"@id":"#organization"},"description":"An open, admin-editable AI front desk. Change the words, services, rules, and workflows from an admin panel and connect it to your website, booking system, calendar, CRM, phone, and payments — no rebuilding for every customer or industry.","featureList":["Answers calls, texts, chats, and messages 24/7","English and Spanish messaging","Qualifies inquiries and captures contact details","Books appointments from real availability","Follow-ups, reminders, and no-show recovery","Escalates sensitive conversations to a human with a summary and transcript","Admin panel for words, services, offers, tone, and rules","Integrations for website, booking, calendar, CRM, phone, messaging, and payments"]},
+{"@type":"FAQPage","@id":"#faq-schema","inLanguage":"en","mainEntity":[
+{"@type":"Question","name":"What is Theories AI?","acceptedAnswer":{"@type":"Answer","text":"Theories AI is a configurable AI front desk for your business. It answers calls, texts, chats, and messages in English and Spanish around the clock, then qualifies the customer, books the appointment, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel — no rebuilding, ever."}},
+{"@type":"Question","name":"Who is Theories AI for?","acceptedAnswer":{"@type":"Answer","text":"Any business that loses customers to slow replies: dental and medical clinics, salons, law offices, restaurants, hotels, home services, auto repair, real estate, and 35 configurable business types in the live demo. If customers call, text, or message you to book, Theories AI can answer for you."}},
+{"@type":"Question","name":"How does booking work with Theories AI?","acceptedAnswer":{"@type":"Answer","text":"The agent reads real availability from your calendar or booking system, offers open times, holds a slot while the customer confirms, writes the booking, and sends confirmations and reminders. It never invents open times, and double-booking checks run on every reservation."}},
+{"@type":"Question","name":"Does Theories AI speak Spanish?","acceptedAnswer":{"@type":"Answer","text":"Yes. Tap Hablar español in the live chat and every message switches to Spanish — greeting, suggestions, booking questions, confirmations, and escalation. In the real service the agent detects the customer's language and replies in kind, with English and Spanish wording managed side by side in the admin panel."}},
+{"@type":"Question","name":"Do I have to replace my website or booking system?","acceptedAnswer":{"@type":"Answer","text":"No. The agent embeds into your existing site with one line of code and connects to your calendar, booking system, and CRM. If you can't edit your site, we provide a hosted booking page and QR code instead."}},
+{"@type":"Question","name":"What happens when the agent doesn't know something?","acceptedAnswer":{"@type":"Answer","text":"It says so honestly, captures the question, and routes it to your team with the full conversation. Unknown questions land in a review queue so you can approve an answer once and the agent uses it from then on."}},
+{"@type":"Question","name":"Can it really book appointments?","acceptedAnswer":{"@type":"Answer","text":"Yes — it reads live availability, holds a slot while the customer confirms, writes the booking, and sends confirmations and reminders. It never invents open times, and double-booking checks run on every reservation."}},
+{"@type":"Question","name":"How do I change prices, offers, or wording?","acceptedAnswer":{"@type":"Answer","text":"From the admin panel, in minutes. Edit, test the agent in preview, publish a new version — and roll back if you don't like it. That's the whole point of the platform: no rebuilds."}},
+{"@type":"Question","name":"Does it work in Spanish?","acceptedAnswer":{"@type":"Answer","text":"Yes. The agent detects the customer's language and replies in kind, with English and Spanish wording managed side by side in the admin panel."}},
+{"@type":"Question","name":"What is MCP, and do I need it?","acceptedAnswer":{"@type":"Answer","text":"MCP (Model Context Protocol) is a standard plug between AI agents and outside tools. You don't need to think about it — it means new systems connect faster and, later, other authorized agents can plug into Theories AI tools."}}
+]},
+{"@type":"BreadcrumbList","@id":"#breadcrumb","itemListElement":[
+{"@type":"ListItem","position":1,"name":"Home","item":"#top"},
+{"@type":"ListItem","position":2,"name":"Live Test Chat","item":"#live-chat"},
+{"@type":"ListItem","position":3,"name":"Admin Studio","item":"#studio"},
+{"@type":"ListItem","position":4,"name":"Blog","item":"#blog"},
+{"@type":"ListItem","position":5,"name":"Community","item":"#community"},
+{"@type":"ListItem","position":6,"name":"FAQ","item":"#faq"},
+{"@type":"ListItem","position":7,"name":"Privacy Policy","item":"#privacy"},
+{"@type":"ListItem","position":8,"name":"Terms & Policies","item":"#policy"},
+{"@type":"ListItem","position":9,"name":"Accessibility","item":"#accessibility"},
+{"@type":"ListItem","position":10,"name":"Sitemap","item":"#sitemap"}
+]}
+]}
+</script>
 <style>
 /* ============ ChatGPT-style design tokens ============ */
 :root{
@@ -2962,6 +3012,146 @@ body[data-route="live-chat"] .hero-slider{display:none!important}
 }
 button#logoutBtn:disabled{opacity:.55; cursor:wait}
 
+/* =====================================================================
+   Spanish live-chat mode · transparent mobile nav · legal + sitemap
+   ===================================================================== */
+/* ---- language pill: clear Speak Spanish / Speak English control ---- */
+.lang-btn{display:inline-flex; align-items:center; gap:7px; min-height:40px;
+  padding:8px 15px; border-radius:999px; font-weight:680; font-size:.88rem;
+  white-space:nowrap; color:#ffffff; border:1px solid rgba(186,230,253,.55);
+  background:linear-gradient(150deg,#38bdf8,#0369a1);
+  box-shadow:0 12px 26px -12px rgba(2,132,199,.85),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .2s var(--spring),box-shadow .2s,filter .2s}
+.lang-btn:hover{transform:translateY(-2px); filter:brightness(1.07);
+  box-shadow:0 16px 32px -12px rgba(2,132,199,.9),inset 0 1px 0 rgba(255,255,255,.5)}
+.lang-btn:active{transform:scale(.96)}
+.lang-btn svg{flex:none}
+body[data-chat-lang="es"] .lang-btn{background:linear-gradient(160deg,#262626,#000000 62%);
+  border-color:rgba(125,211,252,.5)}
+html[data-theme="dark"] body[data-chat-lang="es"] .lang-btn{background:linear-gradient(160deg,#ffffff,#d9f1fe); color:#000000}
+.thread-head{flex-wrap:wrap; row-gap:10px}
+.thread-head .thread-id{min-width:0}
+.thread-head .thread-id b{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.drawer-lang-row{display:none; flex-wrap:wrap; gap:8px; margin-top:16px}
+@media (max-height:560px){ .drawer-lang-row{display:flex} }
+@media (max-width:640px){
+  .lang-btn{min-height:38px; padding:7px 12px; font-size:.82rem}
+  .thread-head .online{display:none}
+}
+
+/* ---- Mobile: 100% transparent status/nav bar, floating buttons only ----
+   The bar itself has no background, blur, border, or shadow. Content
+   scrolls underneath it; each control floats as its own glass pill. */
+@media (max-width:640px){
+  .topbar{position:fixed; top:0; left:0; right:0; z-index:60; height:auto;
+    min-height:calc(58px + env(safe-area-inset-top,0px));
+    padding:calc(7px + env(safe-area-inset-top,0px)) 10px 7px;
+    background:transparent!important; backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important; border:0!important;
+    box-shadow:none!important; pointer-events:none}
+  .topbar>*{pointer-events:auto}
+  .main{padding-top:calc(58px + env(safe-area-inset-top,0px))}
+  body[data-route="live-chat"] .main{padding-top:0}
+  body[data-route="live-chat"] .hero{padding-top:calc(66px + env(safe-area-inset-top,0px))}
+  .topbar .icon-btn,.topbar .theme-btn,.topbar .top-action{
+    width:44px; height:44px; min-height:44px; padding:0; border-radius:50%;
+    display:grid; place-items:center; color:var(--ink);
+    background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(16px) saturate(1.6); -webkit-backdrop-filter:blur(16px) saturate(1.6);
+    box-shadow:0 14px 30px -12px rgba(2,32,54,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+  html[data-theme="dark"] .topbar .icon-btn,html[data-theme="dark"] .topbar .theme-btn,
+  html[data-theme="dark"] .topbar .top-action{
+    box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(186,230,253,.18)}
+  .topbar .theme-btn{color:var(--sky-strong)}
+  html[data-theme="dark"] .topbar .theme-btn{color:#7dd3fc}
+  .topbar .top-action.donate{color:#ffffff; border-color:rgba(186,230,253,.55);
+    background:linear-gradient(150deg,#38bdf8,#0369a1)}
+  .topbar{gap:5px}
+  .topbar .model-btn{min-height:44px; padding:9px 13px; border-radius:999px;
+    white-space:nowrap; font-size:.94rem; gap:3px;
+    color:var(--ink); background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(16px) saturate(1.6); -webkit-backdrop-filter:blur(16px) saturate(1.6);
+    box-shadow:0 14px 30px -12px rgba(2,32,54,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+  html[data-theme="dark"] .topbar .model-btn{
+    box-shadow:0 14px 30px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(186,230,253,.18)}
+  .topbar .model-btn:hover{background:var(--glass)}
+  .topbar .icon-btn:hover,.topbar .theme-btn:hover,.topbar .top-action:hover{background:var(--glass)}
+  .topbar .top-action.donate:hover{background:linear-gradient(150deg,#5cc8fb,#0284c7)}
+  .scroll-progress{top:env(safe-area-inset-top,0px)}
+}
+
+/* ---- Privacy / Policy / Accessibility / Sitemap: their own pages ---- */
+#privacy,#policy,#accessibility,#sitemap{display:none}
+body[data-route="privacy"] main>*:not(#privacy),
+body[data-route="policy"] main>*:not(#policy),
+body[data-route="accessibility"] main>*:not(#accessibility),
+body[data-route="sitemap"] main>*:not(#sitemap){display:none}
+body[data-route="privacy"] #privacy,body[data-route="policy"] #policy,
+body[data-route="accessibility"] #accessibility,body[data-route="sitemap"] #sitemap{display:block}
+#privacy,#policy,#accessibility,#sitemap{padding-top:64px}
+#privacy::before,#policy::before,#accessibility::before,#sitemap::before{display:none}
+.legal-wrap{max-width:840px; margin:0 auto}
+.legal-hero{margin:6px 0 30px}
+.legal-hero h2{font-size:clamp(2.4rem,5vw,3.6rem); font-weight:620;
+  letter-spacing:-.04em; line-height:1.05; margin:12px 0 16px; max-width:18ch}
+.legal-hero .lede{color:var(--muted); font-size:1.13rem; line-height:1.62; max-width:42rem}
+.legal-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px;
+  color:var(--faint); font-size:.9rem; font-weight:600}
+.legal-summary{border-radius:26px; padding:28px; color:#ffffff; margin:0 0 30px;
+  background:radial-gradient(520px 240px at 12% -20%,rgba(56,189,248,.42),transparent 65%),
+    linear-gradient(155deg,#141414,#000000 55%,#04263f);
+  border:1px solid rgba(125,211,252,.38);
+  box-shadow:0 34px 74px -28px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.16)}
+.legal-summary h3{font-size:1.25rem; letter-spacing:-.02em; margin-bottom:12px}
+.legal-summary ul{margin:0; padding-left:20px; display:grid; gap:8px}
+.legal-summary li{color:#d7ecfa; line-height:1.55}
+.legal-summary li::marker{color:#38bdf8}
+.legal-summary b{color:#ffffff}
+.legal-toc{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 38px}
+.legal-toc a{display:inline-flex; align-items:center; min-height:44px; padding:9px 16px;
+  border-radius:999px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); font-weight:600; font-size:.9rem; text-decoration:none;
+  box-shadow:var(--card-shadow); transition:transform .18s var(--ease),background .18s}
+.legal-toc a:hover{background:var(--sky-soft); transform:translateY(-1px)}
+.legal-sec{padding:30px 0 6px; border-top:1px solid var(--line); scroll-margin-top:96px}
+.legal-sec h3{font-size:1.45rem; font-weight:650; letter-spacing:-.025em; margin-bottom:12px}
+.legal-sec p{color:var(--muted); line-height:1.68; margin-bottom:14px; max-width:46rem}
+.legal-sec ul{margin:0 0 16px; padding-left:22px; display:grid; gap:8px; max-width:46rem}
+.legal-sec li{color:var(--muted); line-height:1.6}
+.legal-sec li::marker{color:var(--sky)}
+.legal-sec b,.legal-sec strong{color:var(--ink)}
+.legal-sec a{color:var(--sky-strong); font-weight:600}
+.legal-note{background:var(--tile2); border:1px solid var(--line); border-radius:18px;
+  padding:18px 20px; margin:0 0 16px}
+.legal-note p{margin:0}
+.legal-qa{margin-top:44px}
+.legal-qa>h3{font-size:1.7rem; font-weight:650; letter-spacing:-.03em; margin-bottom:18px}
+.answer-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 38px}
+.answer-card{background:linear-gradient(180deg,var(--surface),var(--recess));
+  border:1px solid var(--line); border-radius:22px; padding:24px; box-shadow:var(--card-shadow)}
+.answer-card h3{font-size:1.18rem; letter-spacing:-.02em; margin-bottom:9px}
+.answer-card p{color:var(--muted); line-height:1.62; font-size:.97rem}
+.sitemap-group{margin:0 0 34px}
+.sitemap-group>h3{font-size:1.35rem; font-weight:650; letter-spacing:-.025em; margin-bottom:14px}
+.sitemap-links{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.sitemap-links a{display:block; text-decoration:none; color:var(--ink);
+  background:linear-gradient(180deg,var(--surface),var(--recess));
+  border:1px solid var(--line); border-radius:20px; padding:19px 21px;
+  box-shadow:var(--card-shadow); transition:transform .18s var(--ease),border-color .18s}
+.sitemap-links a:hover{transform:translateY(-2px); border-color:var(--sky)}
+.sitemap-links b{display:block; font-size:1.02rem; letter-spacing:-.01em; margin-bottom:4px}
+.sitemap-links span{color:var(--muted); font-size:.92rem; line-height:1.5; display:block}
+@media (max-width:640px){
+  #privacy,#policy,#accessibility,#sitemap{padding-top:36px}
+  .legal-summary{padding:22px; border-radius:22px}
+  .answer-grid,.sitemap-links{grid-template-columns:1fr}
+  .legal-sec{scroll-margin-top:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lang-btn,.legal-toc a,.sitemap-links a{transition:none}
+  .lang-btn:hover,.legal-toc a:hover,.sitemap-links a:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -3052,6 +3242,10 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
       <a class="side-item" href="#community" data-nav data-section="community"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/></svg><span class="grow">Community</span></a>
       <a class="side-item" href="#faq" data-nav data-section="faq"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg><span class="grow">FAQ</span></a>
       <a class="side-item" href="#donate" data-nav data-section="donate"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0 1 8.1 5c1.6 0 3 .8 3.9 2A4.9 4.9 0 0 1 15.9 5a4.6 4.6 0 0 1 4.6 4.6c0 3.7-3.5 6.9-8.5 10.9Z"/></svg><span class="grow">Donate</span></a>
+      <a class="side-item" href="#privacy" data-nav data-section="privacy"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6Z"/><path d="m9 12 2 2 4-4.5"/></svg><span class="grow">Privacy Policy</span></a>
+      <a class="side-item" href="#policy" data-nav data-section="policy"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span class="grow">Terms &amp; Policies</span></a>
+      <a class="side-item" href="#accessibility" data-nav data-section="accessibility"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8"/><path d="M4 9.5h16M12 9.5v5l-3 6M12 14.5l3 6"/></svg><span class="grow">Accessibility</span></a>
+      <a class="side-item" href="#sitemap" data-nav data-section="sitemap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg><span class="grow">Sitemap</span></a>
       <button class="side-item" id="sideLoginBtn" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.4 3.7-5.2 7-5.2s6.1 1.8 7 5.2"/></svg><span class="grow" id="sideLoginLabel">Log in</span></button>
     </div>
 
@@ -3223,24 +3417,25 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
       </div>
 
       <div class="live-head">
-        <p class="kicker">Live Test Chat</p>
-        <h2>Test the agent, live.</h2>
-        <p>This is the ChatGPT-style live demo. Ask about booking, pricing, hours, or Spanish — the agent answers from your selected business configuration, and your conversation stays right here.</p>
+        <p class="kicker" id="liveKicker">Live Test Chat</p>
+        <h2 id="liveTitle">Test the agent, live.</h2>
+        <p id="liveSub">This is the ChatGPT-style live demo. Ask about booking, pricing, hours, or Spanish — the agent answers from your selected business configuration, and your conversation stays right here.</p>
         <span class="live-config">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
           <span id="liveConfig">Ava · Bright Dental Studio</span>
         </span>
         <button class="help-pill" id="liveHelpBtn" type="button" aria-haspopup="dialog">
-          <span class="help-q" aria-hidden="true">?</span>Guided help
+          <span class="help-q" aria-hidden="true">?</span><span id="liveHelpLabel">Guided help</span>
         </button>
       </div>
       <div class="thread" aria-label="Live agent preview">
         <div class="thread-head">
           <span class="avatar" id="pvAvatar">A</span>
-          <span><b id="pvAgent">Ava · Bright Dental Studio</b><small>AI front desk</small></span>
-          <span class="online">Online</span>
-          <span class="live-badge">Live demo</span>
+          <span class="thread-id"><b id="pvAgent">Ava · Bright Dental Studio</b><small id="pvSub">AI front desk</small></span>
+          <span class="online" id="pvOnline">Online</span>
+          <span class="live-badge" id="pvBadge">Live demo</span>
           <span class="thread-tools">
+            <button class="lang-btn" type="button" data-lang-btn aria-pressed="false" aria-label="Speak Spanish — switch all chat messaging to Spanish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-btn-label">Hablar español</span></button>
             <button class="thread-tool help-tool" id="helpBtn" type="button" aria-label="Open guided help tour" aria-haspopup="dialog">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.3 0 1.7-2.5 2-2.5 3.7"/><path d="M12 17.5h.01"/></svg>
             </button>
@@ -3255,7 +3450,7 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
         <div class="chat-shell">
           <div class="chat" id="chat" aria-live="polite" aria-label="Conversation with the live agent. Scroll to read earlier messages."></div>
           <button class="scroll-latest" id="chatLatest" type="button" hidden aria-label="Scroll to latest message">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>Latest
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg><span class="latest-label">Latest</span>
           </button>
         </div>
         <div class="quick" id="quick"></div>
@@ -3678,6 +3873,10 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
           <h2>Before you ask.</h2>
           <p>Straight answers about setup, booking, languages, and control — the questions owners ask us most.</p>
         </div>
+        <details><summary>What is Theories AI?</summary><p>Theories AI is a configurable AI front desk for your business. It answers calls, texts, chats, and messages in English and Spanish around the clock, then qualifies the customer, books the appointment, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel — no rebuilding, ever.</p></details>
+        <details><summary>Who is Theories AI for?</summary><p>Any business that loses customers to slow replies: dental and medical clinics, salons, law offices, restaurants, hotels, home services, auto repair, real estate, and 35 configurable business types in the live demo. If customers call, text, or message you to book, Theories AI can answer for you.</p></details>
+        <details><summary>How does booking work with Theories AI?</summary><p>The agent reads real availability from your calendar or booking system, offers open times, holds a slot while the customer confirms, writes the booking, and sends confirmations and reminders. It never invents open times, and double-booking checks run on every reservation.</p></details>
+        <details><summary>Does Theories AI speak Spanish?</summary><p>Yes. Tap Hablar español in the live chat and every message switches to Spanish — greeting, suggestions, booking questions, confirmations, and escalation. In the real service the agent detects the customer's language and replies in kind, with English and Spanish wording managed side by side in the admin panel.</p></details>
         <details><summary>Do I have to replace my website or booking system?</summary><p>No. The agent embeds into your existing site with one line of code and connects to your calendar, booking system, and CRM. If you can't edit your site, we provide a hosted booking page and QR code instead.</p></details>
         <details><summary>What happens when the agent doesn't know something?</summary><p>It says so honestly, captures the question, and routes it to your team with the full conversation. Unknown questions land in a review queue so you can approve an answer once and the agent uses it from then on.</p></details>
         <details><summary>Can it really book appointments?</summary><p>Yes — it reads live availability, holds a slot while the customer confirms, writes the booking, and sends confirmations and reminders. It never invents open times, and double-booking checks run on every reservation.</p></details>
@@ -3749,13 +3948,356 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
       </div>
     </div>
   </section>
+  <!-- ===== Privacy Policy (its own page) ===== -->
+  <section id="privacy" aria-labelledby="privacyTitle">
+    <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
+      <div class="legal-wrap">
+        <div class="legal-hero">
+          <p class="kicker">Privacy Policy</p>
+          <h2 id="privacyTitle">Your data, handled in the open.</h2>
+          <p class="lede">Theories AI answers for businesses, so it touches real conversations. This page explains, in plain language, what the demo on this site does, what the real service would collect, and the choices you keep either way.</p>
+          <p class="legal-meta"><span>Last updated: December 26, 2026</span><span>Applies to: this website and the Theories AI service</span></p>
+        </div>
+        <div class="legal-summary">
+          <h3>The short version</h3>
+          <ul>
+            <li><b>This demo stores nothing about you.</b> The login, donate form, live chat, and Admin Studio on this page run entirely in your browser. No real passwords or payments are collected, stored, or sent anywhere.</li>
+            <li><b>In the real service,</b> the agent processes calls, texts, chats, and bookings only to answer, book, follow up, and escalate for the business you contacted.</li>
+            <li><b>We do not sell personal data.</b> Data is shared only with the systems the business connects (calendar, CRM, payments) and the providers needed to run the service.</li>
+            <li><b>You can ask</b> what we hold, correct it, or have it deleted — see <a href="#privacy-rights" style="color:#7dd3fc">Your rights</a> below.</li>
+          </ul>
+        </div>
+        <nav class="legal-toc" aria-label="Privacy Policy contents">
+          <a href="#privacy-demo">This demo</a><a href="#privacy-collect">What we collect</a><a href="#privacy-use">How we use it</a><a href="#privacy-sharing">Sharing &amp; subprocessors</a><a href="#privacy-retention">Retention</a><a href="#privacy-security">Security</a><a href="#privacy-rights">Your rights</a><a href="#privacy-contact">Contact</a>
+        </nav>
+
+        <div class="legal-sec" id="privacy-demo">
+          <h3>1. This demo website</h3>
+          <p>Everything you try on this page is a front-end demonstration. Specifically:</p>
+          <ul>
+            <li><b>Demo login:</b> no real account is created. Your password is never stored or sent anywhere, and signing in lasts only for this visit.</li>
+            <li><b>Demo donate form:</b> no payment is processed and no card details are collected or stored.</li>
+            <li><b>Live chat and Admin Studio:</b> messages and settings stay on this page, in your browser, for this visit. Refreshing clears them.</li>
+            <li><b>Cookies and local storage:</b> this demo does not use advertising or tracking cookies and does not save your chat, login, or settings to local storage. Your day/night theme follows your device setting.</li>
+          </ul>
+          <div class="legal-note"><p><b>Plainly:</b> if you only use this demo, there is nothing for us to delete, sell, or leak — because nothing leaves your device.</p></div>
+        </div>
+
+        <div class="legal-sec" id="privacy-collect">
+          <h3>2. What the real service collects</h3>
+          <p>When a business runs Theories AI for real, the agent processes the information needed to do its job:</p>
+          <ul>
+            <li><b>Conversation content:</b> call recordings and transcripts, text messages, web chats, social DMs, and emails the agent handles, in English and Spanish.</li>
+            <li><b>Booking details:</b> name, phone, email, service requested, appointment times, and notes you share while booking.</li>
+            <li><b>Business configuration:</b> the words, services, offers, rules, and workflows an admin sets in the panel.</li>
+            <li><b>Technical data:</b> device and browser information, IP address, and logs needed to keep the service secure and working.</li>
+            <li><b>Payment data:</b> deposits and payments are handled by the business's payment provider (for example Stripe or Square). Theories AI receives confirmation that a payment succeeded — not your full card number.</li>
+          </ul>
+          <p>Please do not share sensitive information the agent does not need — for example full card numbers, passwords, or medical details beyond what a booking requires. Sensitive topics are escalated to a human.</p>
+        </div>
+
+        <div class="legal-sec" id="privacy-use">
+          <h3>3. How we use it</h3>
+          <ul>
+            <li>To answer, qualify, book, reschedule, and follow up with you on behalf of the business you contacted.</li>
+            <li>To escalate complaints, refunds, and sensitive requests to a human, with a summary and the full transcript so you never repeat yourself.</li>
+            <li>To let the business review, correct, and approve agent answers in its admin panel.</li>
+            <li>To operate, secure, and improve the service — including quality review of transcripts by the business that owns them.</li>
+          </ul>
+          <p>Conversation data belongs to the business you contacted. Theories AI processes it on that business's behalf and does not use it to advertise to you.</p>
+        </div>
+
+        <div class="legal-sec" id="privacy-sharing">
+          <h3>4. Sharing and subprocessors</h3>
+          <p>We do not sell personal data. Data is shared only with:</p>
+          <ul>
+            <li><b>The business you contacted</b> and its team, who receive your messages, bookings, and escalations.</li>
+            <li><b>Systems the business connects</b> — for example its calendar or booking system, CRM, phone and messaging providers, and payment provider — so bookings and follow-ups land where the business already works.</li>
+            <li><b>Subprocessors that run the service</b> — such as cloud hosting, telephony, messaging, and AI model providers — bound by contract to process data only on our instructions.</li>
+            <li><b>Authorities</b>, only where the law requires it.</li>
+          </ul>
+          <p>A current subprocessor list will be published here before the service launches commercially, and material changes will be announced on this page.</p>
+        </div>
+
+        <div class="legal-sec" id="privacy-retention">
+          <h3>5. Retention</h3>
+          <p>Transcripts and booking records are kept for as long as the business needs them to serve you and meet its legal obligations, under retention settings the business controls in its admin panel. When data is no longer needed, it is deleted or anonymized. Demo data on this website is not retained at all — it never leaves your browser.</p>
+        </div>
+
+        <div class="legal-sec" id="privacy-security">
+          <h3>6. Security</h3>
+          <ul>
+            <li>Encryption in transit, access controls, and least-privilege access for our team.</li>
+            <li>Admin actions, approvals, and escalations are logged so businesses can audit what the agent said and did.</li>
+            <li>Guardrails keep the agent inside the business's approved words, prices, and policies, and route sensitive conversations to humans.</li>
+          </ul>
+          <p>No system is perfectly secure. If a breach affects your data, we will notify affected businesses and users as the law requires.</p>
+        </div>
+
+        <div class="legal-sec" id="privacy-rights">
+          <h3>7. Your rights and choices</h3>
+          <ul>
+            <li><b>Access and correction:</b> ask what personal data we hold about you and have inaccuracies fixed.</li>
+            <li><b>Deletion:</b> ask us to delete your personal data, subject to legal retention duties.</li>
+            <li><b>Opt out of messages:</b> reply STOP to texts, or tell the agent you want a human or no further follow-ups — consent and opt-out are honored across channels.</li>
+            <li><b>Language:</b> choose English or Spanish at any point; in the live chat, tap <b>Hablar español</b> and every message switches.</li>
+          </ul>
+          <p>Because the business you contacted owns its customer data, we may route your request to that business and support them in answering it.</p>
+        </div>
+
+        <div class="legal-sec" id="privacy-contact">
+          <h3>8. Contact</h3>
+          <p>Questions about privacy? Use the <a href="#contact">Book a demo</a> form and mention “Privacy” in your message, and we will reply to the email you provide. A dedicated privacy contact address will be published here before commercial launch.</p>
+          <p>We may update this policy as the service grows. The “Last updated” date at the top always shows the current version, and material changes will be highlighted here.</p>
+        </div>
+
+        <div class="legal-qa">
+          <h3>Privacy questions, answered</h3>
+          <details><summary>Does the demo login store my password?</summary><p>No. The login on this site is a front-end demo only: no real account is created, your password is never stored or sent anywhere, and signing in lasts for this visit.</p></details>
+          <details><summary>Does the donate form charge my card?</summary><p>No. The donate form is a demonstration. No payment is processed and no card details are collected or stored.</p></details>
+          <details><summary>Who sees my conversation with the agent?</summary><p>The business you contacted and its team. Sensitive conversations are escalated to a human with a summary and the full transcript. Theories AI does not sell personal data.</p></details>
+          <details><summary>Can I get my data deleted?</summary><p>Yes. Contact us through the Book a demo form, mention “Privacy”, and we will work with the business you contacted to access, correct, or delete your data, subject to legal retention duties.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Terms & Policies (its own page) ===== -->
+  <section id="policy" aria-labelledby="policyTitle">
+    <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
+      <div class="legal-wrap">
+        <div class="legal-hero">
+          <p class="kicker">Terms &amp; Policies</p>
+          <h2 id="policyTitle">Clear rules for a front desk that never sleeps.</h2>
+          <p class="lede">How Theories AI may be used, how the AI identifies itself, how bookings and payments are handled, and what businesses and customers can expect from each other.</p>
+          <p class="legal-meta"><span>Last updated: December 26, 2026</span><span>Applies to: this website, the demo, and the Theories AI service</span></p>
+        </div>
+        <div class="legal-summary">
+          <h3>The short version</h3>
+          <ul>
+            <li><b>The agent is AI, and says so.</b> Anyone can ask for a human at any time, and sensitive topics escalate automatically.</li>
+            <li><b>Businesses own their words.</b> Prices, offers, policies, and wording come from the admin panel — the agent stays inside them.</li>
+            <li><b>Bookings are real or clearly held.</b> The agent never invents open times; deposits, cancellations, and refunds follow the business's stated policy.</li>
+            <li><b>This page is a demo.</b> Nothing here creates an account, a booking, or a charge.</li>
+          </ul>
+        </div>
+        <nav class="legal-toc" aria-label="Terms and Policies contents">
+          <a href="#policy-use">Acceptable use</a><a href="#policy-ai">AI disclosure</a><a href="#policy-booking">Booking &amp; payments</a><a href="#policy-refunds">Cancellations &amp; refunds</a><a href="#policy-availability">Availability</a><a href="#policy-admin">Admin responsibilities</a><a href="#policy-prohibited">Prohibited use</a><a href="#policy-liability">Liability &amp; changes</a>
+        </nav>
+
+        <div class="legal-sec" id="policy-use">
+          <h3>1. Acceptable use</h3>
+          <p>Theories AI is provided to help businesses answer, qualify, book, follow up, and escalate customer inquiries in English and Spanish. You agree to use it lawfully, to provide accurate business and booking information, and to respect customers' consent and opt-out choices on every channel — calls, texts, chats, and messages.</p>
+        </div>
+
+        <div class="legal-sec" id="policy-ai">
+          <h3>2. AI disclosure and human escalation</h3>
+          <ul>
+            <li>The agent identifies itself as an AI front desk for the business it answers for.</li>
+            <li>Any customer can ask for a human at any time; the conversation is handed over with a summary and full transcript.</li>
+            <li>Complaints, refunds, emergencies, and anything outside the business's approved words and policies escalate to a human automatically.</li>
+            <li>The agent does not give medical, legal, or financial advice beyond the business's approved information; it books, informs, and escalates.</li>
+          </ul>
+        </div>
+
+        <div class="legal-sec" id="policy-booking">
+          <h3>3. Booking and payment policy</h3>
+          <p>The agent reads real availability from the business's calendar or booking system, holds a slot while the customer confirms, and writes the booking only on confirmation. Prices, deposits, and offers quoted by the agent are those the business published in its admin panel at the time of the conversation.</p>
+          <ul>
+            <li><b>Deposits and payments</b> are processed by the business's payment provider through secure payment links. Nothing is charged without the customer's confirmation.</li>
+            <li><b>Confirmations and reminders</b> are sent on the channel the customer chose, in the language they used.</li>
+            <li>Each business sets its own booking windows, deposits, and no-show rules in the admin panel; the agent applies them as written. <i>Placeholder: final commercial booking terms will be confirmed in each customer's service agreement.</i></li>
+          </ul>
+        </div>
+
+        <div class="legal-sec" id="policy-refunds">
+          <h3>4. Cancellations and refunds</h3>
+          <p>Customers may cancel or reschedule through the agent, subject to the business's stated cancellation window. Refunds — for deposits, services, or subscriptions — follow the policy the business published when the booking was made, and refund requests are always escalated to a human for approval. <i>Placeholder: pilot and subscription refund terms will be stated in the service agreement before any charge.</i></p>
+        </div>
+
+        <div class="legal-sec" id="policy-availability">
+          <h3>5. Service availability</h3>
+          <p>The agent answers around the clock, but no service is uninterrupted. Maintenance, provider outages, or channel failures (for example a carrier or social platform outage) can delay replies. When the agent cannot complete a booking or reach a connected system, it says so honestly, captures the request, and routes it to the business rather than guessing.</p>
+        </div>
+
+        <div class="legal-sec" id="policy-admin">
+          <h3>6. Admin responsibilities</h3>
+          <ul>
+            <li>Keep words, services, prices, offers, hours, and policies current in the admin panel — the agent is only as accurate as its configuration.</li>
+            <li>Review escalations, unknown questions, and transcripts promptly, and approve new answers before the agent uses them.</li>
+            <li>Connect only systems you are authorized to connect, and honor customer consent, opt-outs, and privacy requests.</li>
+            <li>Test changes in preview (including the Spanish flow) before publishing them to customers.</li>
+          </ul>
+        </div>
+
+        <div class="legal-sec" id="policy-prohibited">
+          <h3>7. Prohibited use</h3>
+          <ul>
+            <li>Spam, unsolicited bulk messaging, or contacting people who have opted out.</li>
+            <li>Impersonation, deception about the agent being human, or hiding AI involvement where disclosure is required.</li>
+            <li>Illegal goods or services, harassment, discrimination, or collecting sensitive data the service does not need.</li>
+            <li>Attempting to extract other customers' data, bypass guardrails, or disrupt the service.</li>
+          </ul>
+          <p>We may suspend configurations or accounts that violate these rules, with notice where practical.</p>
+        </div>
+
+        <div class="legal-sec" id="policy-liability">
+          <h3>8. Liability, changes, and contact</h3>
+          <p>Theories AI is provided “as is” during the pilot and demo period. To the extent the law allows, our liability is limited to the fees paid for the service in the period giving rise to the claim, and neither party is liable for indirect or consequential losses. Businesses remain responsible for the services they sell and the policies they publish.</p>
+          <p>We may update these policies as the service grows. The “Last updated” date at the top shows the current version; material changes will be highlighted here and, for paying customers, communicated in advance. Questions? Use the <a href="#contact">Book a demo</a> form and mention “Policy”.</p>
+        </div>
+
+        <div class="legal-qa">
+          <h3>Policy questions, answered</h3>
+          <details><summary>Will customers know they are talking to AI?</summary><p>Yes. The agent identifies itself as an AI front desk for the business, and any customer can ask for a human at any time.</p></details>
+          <details><summary>Who sets prices, offers, and cancellation rules?</summary><p>The business, in its admin panel. The agent quotes and applies exactly what the business published — it never invents prices or open times.</p></details>
+          <details><summary>What happens with a refund request?</summary><p>Refund requests are always escalated to a human for approval, under the policy the business published when the booking was made.</p></details>
+          <details><summary>Does using this demo create any obligation?</summary><p>No. The login, donate form, live chat, and Admin Studio on this site are demonstrations. Nothing creates an account, a booking, or a charge.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Accessibility (its own page) ===== -->
+  <section id="accessibility" aria-labelledby="accessibilityTitle">
+    <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
+      <div class="legal-wrap">
+        <div class="legal-hero">
+          <p class="kicker">Accessibility</p>
+          <h2 id="accessibilityTitle">Answered around the clock means answered for everyone.</h2>
+          <p class="lede">Theories AI is built so every customer can reach the business — by keyboard, by screen reader, in day or night theme, and in English or Spanish.</p>
+          <p class="legal-meta"><span>Last updated: December 26, 2026</span><span>Target: WCAG 2.2 AA</span></p>
+        </div>
+        <div class="legal-summary">
+          <h3>Our commitment</h3>
+          <ul>
+            <li><b>We target WCAG 2.2 AA</b> for this website and the customer-facing chat experience.</li>
+            <li><b>Every action works by keyboard,</b> with a visible focus indicator and logical tab order.</li>
+            <li><b>Spanish is one tap away:</b> Hablar español switches all chat messaging, help, and confirmations.</li>
+            <li><b>Found a barrier?</b> Tell us — feedback goes straight into the fix list. See <a href="#accessibility-feedback" style="color:#7dd3fc">Feedback</a>.</li>
+          </ul>
+        </div>
+        <nav class="legal-toc" aria-label="Accessibility contents">
+          <a href="#accessibility-features">Features</a><a href="#accessibility-language">Language</a><a href="#accessibility-limitations">Known limitations</a><a href="#accessibility-feedback">Feedback</a>
+        </nav>
+
+        <div class="legal-sec" id="accessibility-features">
+          <h3>Accessibility features</h3>
+          <ul>
+            <li><b>Keyboard operation:</b> menus, drawers, chat, suggestions, copy/regenerate, and the guided help tour are fully operable by keyboard, including arrow keys in the tour and Escape to close panels.</li>
+            <li><b>Visible focus:</b> a clear sky-blue focus outline on interactive elements, with tooltips that also appear on keyboard focus — not only on hover.</li>
+            <li><b>Guided help:</b> a step-by-step tour in the live chat and the Admin Studio demo explains sending, suggestions, stop/copy/regenerate, new chat, quick actions, and publishing.</li>
+            <li><b>Contrast and themes:</b> day (white, black, sky blue) and night themes designed for readable contrast, following your device setting with a manual toggle.</li>
+            <li><b>Reduced motion:</b> animations, streaming effects, and the splash respect your <i>prefers-reduced-motion</i> setting.</li>
+            <li><b>Screen readers:</b> semantic landmarks and headings, labelled controls, live regions for chat replies and toasts, and status text for thinking, booking confirmations, and escalation.</li>
+            <li><b>Touch targets and layout:</b> minimum 44px targets, no sideways scrolling on phones, safe-area-aware floating navigation, and text that reflows instead of clipping.</li>
+            <li><b>Scroll control:</b> streaming replies never yank you away from older messages; a “Latest” button returns you to the newest message when you choose.</li>
+          </ul>
+        </div>
+
+        <div class="legal-sec" id="accessibility-language">
+          <h3>Language access</h3>
+          <p>Tap <b>Hablar español</b> in the Live Test Chat or the Admin Studio live demo and all messaging switches to Spanish — greeting, suggestion chips, composer, thinking status, booking questions and confirmations, quick actions, help tour, tooltips, and agent replies. Tap <b>Speak English</b> to switch fully back. Your own messages always stay exactly as you typed them, and your language choice is kept while you move between the chat and the demo drawer.</p>
+        </div>
+
+        <div class="legal-sec" id="accessibility-limitations">
+          <h3>Known limitations</h3>
+          <ul>
+            <li>Voice input in the demo is not yet live; typing is fully supported, and voice will be announced here when it ships.</li>
+            <li>Some third-party systems a business connects (booking pages, payment links, social apps) have their own accessibility, which we do not control.</li>
+            <li>Business-configured wording — greetings, service names, offers — is written by each business; we encourage plain language and review it during setup.</li>
+          </ul>
+          <p>We test with keyboard-only navigation and screen readers as features ship, and we fix reported barriers in priority order.</p>
+        </div>
+
+        <div class="legal-sec" id="accessibility-feedback">
+          <h3>Feedback and contact</h3>
+          <p>If any part of Theories AI is hard to use with your assistive technology, tell us through the <a href="#contact">Book a demo</a> form — mention “Accessibility”, the page or chat you were using, and what happened. We will reply to the email you provide and prioritize a fix or a workaround. A dedicated accessibility contact address will be published here before commercial launch.</p>
+        </div>
+
+        <div class="legal-qa">
+          <h3>Accessibility questions, answered</h3>
+          <details><summary>What standard does Theories AI target?</summary><p>WCAG 2.2 AA for this website and the customer-facing chat, including keyboard operation, visible focus, contrast in day and night themes, and reduced-motion support.</p></details>
+          <details><summary>Can I use the live chat with only a keyboard?</summary><p>Yes. Suggestions, the composer, send/stop, copy, regenerate, new chat, quick actions, and the guided help tour all work by keyboard, with tooltips on focus.</p></details>
+          <details><summary>Is the chat available in Spanish?</summary><p>Yes. Tap Hablar español and the greeting, suggestions, booking flow, confirmations, help, and agent replies all switch to Spanish. Speak English switches everything back.</p></details>
+          <details><summary>How do I report an accessibility barrier?</summary><p>Use the Book a demo form, mention “Accessibility”, and describe the page and problem. We reply by email and prioritize fixes.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Sitemap (its own page, for people, search, and answer engines) ===== -->
+  <section id="sitemap" aria-labelledby="sitemapTitle">
+    <div class="wrap">
+      <a class="page-back" href="#top">&larr;&nbsp;Home</a>
+      <div class="legal-wrap">
+        <div class="legal-hero">
+          <p class="kicker">Sitemap</p>
+          <h2 id="sitemapTitle">Every page, one map.</h2>
+          <p class="lede">The complete Theories AI site — the live demo, Admin Studio, integrations, plans, community, and the policies behind the front desk.</p>
+          <p class="legal-meta"><span>Last updated: December 26, 2026</span></p>
+        </div>
+
+        <div class="answer-grid" aria-label="Theories AI, answered">
+          <article class="answer-card"><h3>What is Theories AI?</h3><p>Theories AI is a configurable AI front desk for your business. It answers calls, texts, chats, and messages in English and Spanish around the clock, then qualifies the customer, books the appointment, follows up, and escalates to a human when it matters. You configure the words, services, and rules from an admin panel — no rebuilding, ever.</p></article>
+          <article class="answer-card"><h3>Who is it for?</h3><p>Any business that loses customers to slow replies: dental and medical clinics, salons, law offices, restaurants, hotels, home services, auto repair, real estate, and 35 configurable business types in the live demo. If customers call, text, or message you to book, Theories AI can answer for you.</p></article>
+          <article class="answer-card"><h3>How does booking work?</h3><p>The agent reads real availability from your calendar or booking system, offers open times, holds a slot while the customer confirms, writes the booking, and sends confirmations and reminders. It never invents open times, and double-booking checks run on every reservation.</p></article>
+          <article class="answer-card"><h3>Does it speak Spanish?</h3><p>Yes. Tap <b>Hablar español</b> in the live chat and every message switches to Spanish — greeting, suggestions, booking questions, confirmations, and escalation. In the real service the agent detects the customer's language and replies in kind, with English and Spanish wording managed side by side in the admin panel.</p></article>
+        </div>
+
+        <div class="sitemap-group">
+          <h3>Start here</h3>
+          <div class="sitemap-links">
+            <a href="#top"><b>Home</b><span>Your business, answered around the clock — overview, live thread, and the 10-message feature slider.</span></a>
+            <a href="#live-chat"><b>Live Test Chat</b><span>Chat with the agent on its own page. Try booking, pricing, hours — or tap Hablar español for the full Spanish flow.</span></a>
+            <a href="#studio"><b>Admin Studio · live demo</b><span>Pick from 35 business types, edit words, service, offer, and tone, then publish or preview in the right app drawer.</span></a>
+            <a href="#contact"><b>Book a demo</b><span>Tell us about your business and prepare a demo request around your services and wording.</span></a>
+          </div>
+        </div>
+
+        <div class="sitemap-group">
+          <h3>Platform</h3>
+          <div class="sitemap-links">
+            <a href="#platform"><b>What the agent does</b><span>Five jobs — answer, qualify, book, follow up, escalate — with zero missed inquiries.</span></a>
+            <a href="#integrations"><b>Integration center</b><span>Website widget, calendar, booking, CRM, phone, SMS, WhatsApp, social, payments, reviews, API and MCP.</span></a>
+            <a href="#how"><b>How it works</b><span>Configure, connect, test, and measure — from setup to the first answered customer.</span></a>
+            <a href="#calculator"><b>Missed-inquiry calculator</b><span>Estimate the revenue slow replies may be costing your business each month.</span></a>
+            <a href="#pilot"><b>30-day pilot &amp; plans</b><span>Prove it on your real inquiries first, then keep it only if the numbers say so.</span></a>
+            <a href="#faq"><b>FAQ</b><span>Straight answers about setup, booking, languages, MCP, and control.</span></a>
+          </div>
+        </div>
+
+        <div class="sitemap-group">
+          <h3>Community</h3>
+          <div class="sitemap-links">
+            <a href="#blog"><b>Blog</b><span>Playbooks for a front desk that never sleeps — bilingual answering, booking, and follow-up.</span></a>
+            <a href="#community"><b>Community</b><span>Owners helping owners: threads, replies, and shared workflows from businesses running their agent.</span></a>
+            <a href="#donate"><b>Donate</b><span>Support bilingual, open front-desk tools so every business can answer like the big ones.</span></a>
+          </div>
+        </div>
+
+        <div class="sitemap-group">
+          <h3>Policies &amp; access</h3>
+          <div class="sitemap-links">
+            <a href="#privacy"><b>Privacy Policy</b><span>What the demo does (nothing leaves your browser), what the real service collects, sharing, retention, security, and your rights.</span></a>
+            <a href="#policy"><b>Terms &amp; Policies</b><span>Acceptable use, AI disclosure, booking and payment policy, cancellations and refunds, admin responsibilities.</span></a>
+            <a href="#accessibility"><b>Accessibility</b><span>WCAG 2.2 AA target, keyboard and screen-reader support, Spanish language access, known limitations, feedback.</span></a>
+            <a href="#sitemap"><b>Sitemap</b><span>This page — every Theories AI page and section, with answer-first summaries for search and answer engines.</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
   </main>
 
   <footer>
     <div class="wrap foot">
       <a class="brand" href="#top" style="color:var(--ink)"><span class="dot">T</span>Theories&nbsp;AI</a>
       <nav aria-label="Footer">
-        <a href="#platform">Platform</a><a href="#live-chat">Live Test Chat</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#faq">FAQ</a><a href="#pilot">Pilot</a><a href="#donate">Donate</a><a href="#contact">Book a demo</a>
+        <a href="#platform">Platform</a><a href="#live-chat">Live Test Chat</a><a href="#integrations">Integrations</a><a href="#blog">Blog</a><a href="#community">Community</a><a href="#faq">FAQ</a><a href="#pilot">Pilot</a><a href="#donate">Donate</a><a href="#contact">Book a demo</a><a href="#privacy">Privacy Policy</a><a href="#policy">Terms &amp; Policies</a><a href="#accessibility">Accessibility</a><a href="#sitemap">Sitemap</a>
       </nav>
       <span>Answer · Qualify · Book · Follow up · Escalate</span>
     </div>
@@ -3915,7 +4457,8 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
     </button>
   </div>
 
-  <div class="drawer-config" aria-label="Current Admin Studio configuration">
+  <div class="drawer-config" id="drawerConfig" aria-label="Current Admin Studio configuration">
+    <button class="lang-btn" type="button" data-lang-btn aria-pressed="false" aria-label="Speak Spanish — switch all chat messaging to Spanish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-btn-label">Hablar español</span></button>
     <span class="drawer-chip">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>
       <span id="drawerServiceChip">New-patient exam &amp; cleaning</span>
@@ -3938,11 +4481,12 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
         <h3 id="drawerWelcomeTitle">Hi, I’m Ava.</h3>
         <p id="drawerGreeting">Hi, thanks for reaching out to Bright Dental Studio! I can help you book a visit or answer questions. What do you need?</p>
         <p class="drawer-welcome-meta" id="drawerWelcomeMeta">Bright Dental Studio · AI front desk</p>
+        <div class="drawer-lang-row"><button class="lang-btn" type="button" data-lang-btn aria-pressed="false" aria-label="Speak Spanish — switch all chat messaging to Spanish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-btn-label">Hablar español</span></button></div>
       </div>
       <div class="drawer-messages" id="drawerMessages" aria-live="polite" aria-label="Live demo conversation"></div>
     </div>
     <button class="scroll-latest" id="drawerLatest" type="button" hidden aria-label="Scroll to latest message">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>Latest
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg><span class="latest-label">Latest</span>
     </button>
     </div>
 
@@ -3979,7 +4523,7 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
           <svg class="icon-stop" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
         </button>
       </form>
-      <p class="drawer-composer-note">Live demo — replies use your current Admin Studio configuration. Enter to send · Shift+Enter for a new line.</p>
+      <p class="drawer-composer-note" id="drawerComposerNote">Live demo — replies use your current Admin Studio configuration. Enter to send · Shift+Enter for a new line.</p>
     </div>
   </div>
 </aside>
@@ -4009,11 +4553,11 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
       <div class="left-intro">
         <span class="avatar" id="drawerAvatar" aria-hidden="true">A</span>
         <span><b id="drawerAgent">Ava · Bright Dental Studio</b>
-        <small>AI front desk · Admin Studio live demo</small></span>
-        <span class="left-online">Online</span>
+        <small id="leftIntroSub">AI front desk · Admin Studio live demo</small></span>
+        <span class="left-online" id="leftOnline">Online</span>
       </div>
-      <p class="left-note">Quick actions open here, in the left drawer — your live demo conversation on the right stays exactly as you left it.</p>
-      <p class="left-sec-label">Quick actions</p>
+      <p class="left-note" id="leftQuickNote">Quick actions open here, in the left drawer — your live demo conversation on the right stays exactly as you left it.</p>
+      <p class="left-sec-label" id="leftQuickLabel">Quick actions</p>
       <div class="left-cards">
         <button class="left-card" type="button" data-left-section="configure">
           <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
@@ -4060,7 +4604,7 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
 
     <!-- Configure this agent: cards live only in this left drawer -->
     <section class="left-section" id="leftConfigure" aria-label="Configure this agent" hidden>
-      <p class="left-note">These configuration cards live only in this left drawer. Every edit updates the agent in the right-drawer live demo instantly — your conversation is kept.</p>
+      <p class="left-note" id="leftConfigureNote">These configuration cards live only in this left drawer. Every edit updates the agent in the right-drawer live demo instantly — your conversation is kept.</p>
 
       <div class="left-config-card">
         <h3>Business type</h3>
@@ -4160,7 +4704,7 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
       <svg class="icon-stop" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
     </button>
   </form>
-  <p class="composer-note">Live demo — messages stay on this page. Enter to send · Shift+Enter for a new line. Try “Do you have openings tomorrow?”</p>
+  <p class="composer-note" id="composerNote">Live demo — messages stay on this page. Enter to send · Shift+Enter for a new line. Try “Do you have openings tomorrow?”</p>
 </div>
 
 <!-- ===== Bottom sheet ===== -->
@@ -4182,7 +4726,7 @@ button#logoutBtn:disabled{opacity:.55; cursor:wait}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 function goTo(id){
-  var pages=["blog","community","faq","donate","live-chat"];
+  var pages=["blog","community","faq","donate","live-chat","privacy","policy","accessibility","sitemap"];
   if(location.hash==="#"+id){
     if(pages.indexOf(id)>-1||id==="top"||id==="home") window.scrollTo({top:0,behavior:"smooth"});
     else{ var el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -4232,6 +4776,152 @@ var PRESETS=RAW.map(function(r){return{label:r[0],biz:r[1],agent:r[2],greet:r[3]
 var cfg=Object.assign({},PRESETS[0]);
 var chat=$("chat");
 
+/* ---------- Chat language: English / Spanish, all messaging switches ----------
+   One language state drives the Live Test Chat and the Admin Studio live
+   demo drawer. In Spanish mode every chat surface is Spanish — greeting,
+   chips, composer, status, confirmations, quick actions, help, toasts and
+   every agent reply. Only proper names and admin-configured service/offer
+   wording stay as configured. User messages always stay as typed. */
+var chatLang="en", bookingStage=null, bookingTime=null;
+function isEs(){ return chatLang==="es"; }
+function L(en,es){ return isEs()?es:en; }
+function greetText(){
+  return isEs()
+    ? "¡Hola! Gracias por comunicarte con "+cfg.biz+". Soy "+cfg.agent+", tu recepción con IA. Puedo ayudarte a reservar una cita, responder tus preguntas o pasar un mensaje al equipo. ¿Qué necesitas?"
+    : cfg.greet;
+}
+function switchText(){
+  return isEs()
+    ? "¡Perfecto! A partir de ahora te respondo solo en español. Puedo reservar tu cita, contarte los precios y horarios, o pasar un mensaje al equipo de "+cfg.biz+". ¿Qué necesitas?"
+    : "Perfect — I'll reply in English from now on. I can book your appointment, share pricing and hours, or pass a message to the "+cfg.biz+" team. What do you need?";
+}
+function promptQ(p){ return L(p.q,p.qEs||p.q); }
+var promptBtns=[];
+function applyChatLanguage(){
+  document.body.dataset.chatLang=chatLang;
+  chat.setAttribute("lang",chatLang);
+  document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+    var label=b.querySelector(".lang-btn-label");
+    if(label) label.textContent=isEs()?"Speak English":"Hablar español";
+    b.setAttribute("aria-pressed",isEs()?"true":"false");
+    b.setAttribute("aria-label",isEs()
+      ? "Speak English — cambiar todos los mensajes del chat al inglés"
+      : "Speak Spanish — switch all chat messaging to Spanish");
+    b.dataset.tip=isEs()?"Speak English":"Hablar español";
+    b.dataset.tipDetail=isEs()
+      ? "Cambiar todos los mensajes del chat al inglés"
+      : "Switch every chat message to Spanish";
+    b.removeAttribute("title");
+  });
+  var set=function(id,en,es){ var el=$(id); if(el) el.textContent=L(en,es); };
+  set("liveKicker","Live Test Chat","Chat de prueba en vivo");
+  set("liveTitle","Test the agent, live.","Prueba el agente, en vivo.");
+  set("liveSub","This is the ChatGPT-style live demo. Ask about booking, pricing, hours, or Spanish — the agent answers from your selected business configuration, and your conversation stays right here.",
+      "Esta es la demostración en vivo estilo ChatGPT. Pregunta por reservas, precios u horarios — el agente responde según la configuración de tu negocio y tu conversación se queda aquí.");
+  set("liveHelpLabel","Guided help","Ayuda guiada");
+  set("pvSub","AI front desk","Recepción con IA");
+  set("pvOnline","Online","En línea");
+  set("pvBadge","Live demo","Demostración en vivo");
+  set("composerNote","Live demo — messages stay on this page. Enter to send · Shift+Enter for a new line. Try “Do you have openings tomorrow?”",
+      "Demostración en vivo — los mensajes se quedan en esta página. Enter para enviar · Shift+Enter para una línea nueva. Prueba: «¿Tienen disponibilidad mañana?»");
+  var aria=function(id,en,es){ var el=$(id); if(el) el.setAttribute("aria-label",L(en,es)); };
+  aria("liveHelpBtn","Open guided help tour","Abrir la guía de ayuda");
+  aria("helpBtn","Open guided help tour","Abrir la guía de ayuda");
+  aria("threadNewChat","New chat","Chat nuevo");
+  aria("drawerBtn","Open live demo in right app drawer","Abrir la demostración en vivo en el panel derecho");
+  aria("chatLatest","Scroll to latest message","Ir al mensaje más reciente");
+  aria("plusBtn","More options","Más opciones");
+  aria("micBtn","Voice input","Entrada de voz");
+  aria("sheetClose","Close","Cerrar");
+  chat.setAttribute("aria-label",L(
+    "Conversation with the live agent. Scroll to read earlier messages.",
+    "Conversación con el agente en vivo. Desplázate para leer mensajes anteriores."));
+  document.querySelectorAll("#chatLatest .latest-label").forEach(function(el){
+    el.textContent=L("Latest","Último");
+  });
+  var input=$("composerInput");
+  if(input){
+    input.placeholder=L("Message Theories AI","Mensaje para Theories AI");
+    input.setAttribute("aria-label",input.placeholder);
+  }
+  promptBtns.forEach(function(pb){
+    if(pb.chipText) pb.chipText.textContent=promptQ(pb.p);
+    if(pb.sideText) pb.sideText.textContent=promptQ(pb.p);
+    if(pb.chip){
+      pb.chip.dataset.tip=L("Try this prompt","Prueba este mensaje");
+      pb.chip.dataset.tipDetail=L("Send it to the agent with one tap","Envíalo al agente con un toque");
+    }
+    if(pb.side){
+      pb.side.dataset.tip=L("Try asking","Prueba preguntar");
+      pb.side.dataset.tipDetail=promptQ(pb.p);
+      pb.side.dataset.search=(pb.p.q+" "+(pb.p.qEs||"")).toLowerCase();
+    }
+  });
+  document.querySelectorAll("#chat .msg-action").forEach(function(b){
+    var regen=b.classList.contains("regen-action");
+    b.lastChild.textContent=regen?L("Regenerate","Regenerar"):L("Copy","Copiar");
+    b.dataset.tip=regen?L("Regenerate","Regenerar"):L("Copy response","Copiar respuesta");
+    b.dataset.tipDetail=regen
+      ? L("Ask the agent to answer again","Pide al agente que responda otra vez")
+      : L("Copy this answer to your clipboard","Copia esta respuesta al portapapeles");
+  });
+  var thinking=chat.querySelector(".msg.thinking span:not(.loader-dots)");
+  if(thinking) thinking.textContent=L(cfg.agent+" is thinking",cfg.agent+" está pensando…");
+  updateSendBtn();
+  renderChatHistory();
+}
+function retranslateMainThread(){
+  var c=currentConvo; if(!c) return;
+  var bubbles=chat.querySelectorAll(".msg:not(.thinking)");
+  var lastUser=null, seenUser=false;
+  c.messages.forEach(function(m,i){
+    if(m.who==="user"){ lastUser=m.text; seenUser=true; return; }
+    var r;
+    if(!seenUser){ r={a:greetText(),booked:null}; }
+    else if(/español|espanol|speak english/i.test(lastUser||"")){ r={a:switchText(),booked:null}; }
+    else if(m.booked&&/Booked|Cita confirmada/.test(m.booked)){
+      var bt=(m.booked.match(/\d+:\d+ [AP]M/)||["10:30 AM"])[0];
+      r={a:L("You're booked! "+cfg.service+" tomorrow at "+bt+" with "+cfg.biz+". I've sent your confirmation and I'll remind you the day before. Reply here anytime to reschedule or cancel — anything else I can do?",
+             "¡Ya quedó tu cita! "+cfg.service+" mañana a las "+bt+" en "+cfg.biz+". Te envié la confirmación y te recordaré el día anterior. Responde aquí cuando quieras para reprogramar o cancelar. ¿Algo más en lo que pueda ayudarte?"),
+         booked:L("✓ Booked · "+cfg.service+" · tomorrow "+bt+" · confirmation sent",
+             "✓ Cita confirmada · "+cfg.service+" · mañana "+bt+" · confirmación enviada")};
+    }
+    else if(m.booked&&/✓ Held|✓ Apartado/.test(m.booked)){
+      var ht=(m.booked.match(/\d+:\d+ [AP]M/)||["10:30 AM"])[0];
+      r={a:L("Perfect — I've held tomorrow at "+ht+" for "+cfg.service.toLowerCase()+". To confirm it, what's your name and the best phone number for the confirmation text?",
+             "Perfecto — te aparté mañana a las "+ht+" para "+cfg.service+". Para confirmarlo, ¿cuál es tu nombre y el mejor número de teléfono para enviarte la confirmación?"),
+         booked:L("✓ Held · "+cfg.service+" · tomorrow "+ht,"✓ Apartado · "+cfg.service+" · mañana "+ht)};
+    }
+    else{ r=replyFor(lastUser,{dry:true}); }
+    m.text=r.a; m.booked=r.booked||null;
+    var d=bubbles[i]; if(!d) return;
+    var body=d.querySelector(".msg-body"); if(body) body.textContent=m.text;
+    var pill=d.querySelector(".booked");
+    if(m.booked){
+      if(!pill){ pill=document.createElement("span"); pill.className="booked";
+        var bar=d.querySelector(".msg-actions");
+        if(bar) d.insertBefore(pill,bar); else d.appendChild(pill); }
+      pill.textContent=m.booked;
+    }else if(pill){ pill.remove(); }
+  });
+}
+function setChatLanguage(lang,opts){
+  opts=opts||{};
+  if(lang===chatLang){ applyChatLanguage(); return; }
+  if(streaming) stopStreaming(false);
+  chatLang=lang;
+  applyChatLanguage();
+  retranslateMainThread();
+  applyChatLanguage();
+  try{ document.dispatchEvent(new CustomEvent("tai:chat-lang",{detail:{lang:chatLang}})); }catch(e){}
+  if(opts.announce==="main"){
+    var gen=function(){ return {a:switchText(),booked:null}; };
+    lastExchange={q:isEs()?"Hablar español":"Speak English",gen:gen};
+    agentSay(switchText(),null,gen);
+  }
+}
+
+
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"your-business"}
 /* ---------- ChatGPT-style live demo: history, streaming, stop, copy, regenerate ---------- */
 var conversations=[], currentConvo=null, convoSeq=0, streaming=null, lastExchange=null;
@@ -4280,12 +4970,12 @@ function renderChatHistory(){
     var b=document.createElement("button"); b.type="button";
     b.className="side-item chat-item"+(currentConvo&&c.id===currentConvo.id?" active":"");
     b.dataset.search=c.title.toLowerCase();
-    b.dataset.tip="Open this chat"; b.dataset.tipDetail=c.title;
+    b.dataset.tip=L("Open this chat","Abrir este chat"); b.dataset.tipDetail=c.title==="New chat"?L("New chat","Chat nuevo"):c.title;
     b.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
-    var label=document.createElement("span"); label.className="grow"; label.textContent=c.title;
+    var label=document.createElement("span"); label.className="grow"; label.textContent=c.title==="New chat"?L("New chat","Chat nuevo"):c.title;
     b.appendChild(label);
     var del=document.createElement("span"); del.className="chat-del";
-    del.dataset.tip="Delete chat"; del.dataset.tipDetail="Remove this conversation from this visit";
+    del.dataset.tip=L("Delete chat","Eliminar chat"); del.dataset.tipDetail=L("Remove this conversation from this visit","Elimina esta conversación de esta visita");
     del.setAttribute("aria-hidden","true");
     del.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
     del.addEventListener("click",function(e){
@@ -4296,7 +4986,7 @@ function renderChatHistory(){
         if(conversations.length){ switchConvo(conversations[0].id); }
         else { ensureConvo(); resetChat(); }
       }else{ renderChatHistory(); }
-      if(window.TAI) TAI.toast("info","Chat deleted","That conversation was removed from this visit.");
+      if(window.TAI) TAI.toast("info",L("Chat deleted","Chat eliminado"),L("That conversation was removed from this visit.","Esa conversación se eliminó de esta visita."));
     });
     b.appendChild(del);
     b.addEventListener("click",function(){ closeMenu(); switchConvo(c.id); goHomeForChat(); });
@@ -4307,7 +4997,7 @@ function goHomeForChat(){
   /* Already on the Live Test Chat page: the thread is the scroll area,
      so sending a message must never scroll the page itself. */
   if(location.hash==="#live-chat") return;
-  if(["#blog","#community","#faq","#donate"].indexOf(location.hash)>-1){ location.hash="top"; }
+  if(["#blog","#community","#faq","#donate","#privacy","#policy","#accessibility","#sitemap"].indexOf(location.hash)>-1){ location.hash="top"; }
   else{ window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"}); }
 }
 function switchConvo(id){
@@ -4328,15 +5018,15 @@ function switchConvo(id){
 }
 function msgActions(d,text,canRegen){
   var bar=document.createElement("div"); bar.className="msg-actions";
-  var copy=document.createElement("button"); copy.type="button"; copy.className="msg-action";
-  copy.dataset.tip="Copy response"; copy.dataset.tipDetail="Copy this answer to your clipboard";
-  copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
-  copy.addEventListener("click",function(){ copyText(text,null,"Response copied to your clipboard."); });
+  var copy=document.createElement("button"); copy.type="button"; copy.className="msg-action copy-action";
+  copy.dataset.tip=L("Copy response","Copiar respuesta"); copy.dataset.tipDetail=L("Copy this answer to your clipboard","Copia esta respuesta al portapapeles");
+  copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'+L("Copy","Copiar");
+  copy.addEventListener("click",function(){ var body=d.querySelector(".msg-body"); copyText(body?body.textContent:text,null,L("Response copied to your clipboard.","La respuesta se copió al portapapeles.")); });
   bar.appendChild(copy);
   if(canRegen&&lastExchange){
-    var regen=document.createElement("button"); regen.type="button"; regen.className="msg-action";
-    regen.dataset.tip="Regenerate"; regen.dataset.tipDetail="Ask the agent to answer again";
-    regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Regenerate';
+    var regen=document.createElement("button"); regen.type="button"; regen.className="msg-action regen-action";
+    regen.dataset.tip=L("Regenerate","Regenerar"); regen.dataset.tipDetail=L("Ask the agent to answer again","Pide al agente que responda otra vez");
+    regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>'+L("Regenerate","Regenerar");
     regen.addEventListener("click",function(){
       if(streaming||!lastExchange) return;
       var gen=lastExchange.gen;
@@ -4345,7 +5035,7 @@ function msgActions(d,text,canRegen){
       for(var i=c.messages.length-1;i>=0;i--){
         if(c.messages[i].who==="agent"){ c.messages.splice(i,1); break; }
       }
-      if(window.TAI) TAI.toast("info","Regenerating response","Asking "+cfg.agent+" to answer again…");
+      if(window.TAI) TAI.toast("info",L("Regenerating response","Regenerando la respuesta"),L("Asking "+cfg.agent+" to answer again…","Pidiendo a "+cfg.agent+" que responda otra vez…"));
       var r=gen(); agentSay(r.a,r.booked||null,gen);
     });
     bar.appendChild(regen);
@@ -4376,9 +5066,9 @@ function updateSendBtn(){
   if(!btn) return;
   btn.classList.toggle("streaming",!!streaming);
   btn.classList.toggle("ready",!!streaming||(input&&input.value.trim().length>0));
-  btn.setAttribute("aria-label",streaming?"Stop generating":"Send message");
-  btn.dataset.tip=streaming?"Stop generating":"Send message";
-  btn.dataset.tipDetail=streaming?"Stop the agent mid-reply":"Enter to send · Shift+Enter for a new line";
+  btn.setAttribute("aria-label",streaming?L("Stop generating","Detener la respuesta"):L("Send message","Enviar mensaje"));
+  btn.dataset.tip=streaming?L("Stop generating","Detener la respuesta"):L("Send message","Enviar mensaje");
+  btn.dataset.tipDetail=streaming?L("Stop the agent mid-reply","Detén al agente en medio de su respuesta"):L("Enter to send · Shift+Enter for a new line","Enter para enviar · Shift+Enter para una línea nueva");
   btn.removeAttribute("title");
 }
 function finishStream(stopped){
@@ -4388,7 +5078,7 @@ function finishStream(stopped){
   var text=st.shown||"";
   if(st.el) st.el.remove();
   if(stopped&&!text.trim()){
-    text="Stopped. Ask me anything else about "+cfg.biz+" — booking, pricing, hours, or Spanish.";
+    text=L("Stopped. Ask me anything else about "+cfg.biz+" — booking, pricing, hours, or Spanish.","Detenido. Pregúntame lo que quieras sobre "+cfg.biz+": reservas, precios u horarios.");
   }
   addMsg(text,"agent",stopped?null:st.booked,{regen:!!lastExchange});
   updateSendBtn(); scrollChat();
@@ -4397,14 +5087,14 @@ function stopStreaming(notify){
   if(!streaming) return;
   finishStream(true);
   if(notify!==false&&window.TAI)
-    TAI.toast("info","Response stopped","Generation was stopped. Send another message whenever you are ready.");
+    TAI.toast("info",L("Response stopped","Respuesta detenida"),L("Generation was stopped. Send another message whenever you are ready.","La respuesta se detuvo. Envía otro mensaje cuando quieras."));
 }
 function agentSay(text,booked,gen){
   if(streaming) stopStreaming(false);
   if(gen) lastExchange={q:lastExchange?lastExchange.q:"",gen:gen};
   var t=document.createElement("div"); t.className="msg agent thinking";
-  t.setAttribute("role","status"); t.setAttribute("aria-label",cfg.agent+" is thinking");
-  t.innerHTML=RING+"<span>"+cfg.agent+" is thinking</span>"+
+  t.setAttribute("role","status"); t.setAttribute("aria-label",L(cfg.agent+" is thinking",cfg.agent+" está pensando"));
+  t.innerHTML=RING+"<span>"+L(cfg.agent+" is thinking",cfg.agent+" está pensando…")+"</span>"+
     '<span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
   chat.appendChild(t); scrollChat();
   var st={el:t,shown:"",booked:booked||null,thinkTimer:null,timer:null};
@@ -4436,8 +5126,9 @@ function toneWrap(core){
 function resetChat(){
   if(streaming){ var st=streaming; streaming=null; clearTimeout(st.thinkTimer); clearInterval(st.timer); }
   var c=ensureConvo(); c.messages=[]; c.title="New chat"; lastExchange=null;
+  bookingStage=null; bookingTime=null;
   chat.innerHTML=""; chatNearBottom=true; chat.scrollTop=0; updateChatLatest();
-  addMsg(cfg.greet,"agent"); updateSendBtn(); renderChatHistory();
+  addMsg(greetText(),"agent"); updateSendBtn(); renderChatHistory();
 }
 function syncPreview(){
   $("pvAgent").textContent=cfg.agent+" · "+cfg.biz;
@@ -4462,32 +5153,56 @@ function fillForm(p){
 
 /* ---------- quick prompts + sidebar history ---------- */
 var PROMPTS=[
- {q:"Do you have openings tomorrow?", a:function(){return toneWrap("Yes — I have openings tomorrow morning and late afternoon for "+cfg.service.toLowerCase()+". Would 10:30 AM or 4:15 PM work better? I can hold one for you right now.");}, booked:function(){return "✓ Slot held · "+cfg.service+" · tomorrow 10:30 AM — confirmation text sent";}},
- {q:"What does it cost?", a:function(){return toneWrap("Right now we're running "+cfg.offer.toLowerCase()+". I can also send the full price list — want me to text it to you?");}},
- {q:"I need to reschedule", a:function(){return toneWrap("No problem at all. I found your appointment and can move it — same time next week, or would another day suit you better?");}, booked:function(){return "✓ Rescheduled · reminder set for the day before";}},
- {q:"¿Hablas español?", a:function(){return "¡Claro! Puedo ayudarte en español. ¿Quieres reservar una cita o tienes alguna pregunta sobre "+cfg.biz+"?";}}
+ {q:"Do you have openings tomorrow?", qEs:"¿Tienen disponibilidad mañana?",
+  a:function(){return toneWrap(L(
+    "Yes — I have openings tomorrow morning and late afternoon for "+cfg.service.toLowerCase()+". Would 10:30 AM or 4:15 PM work better? I can hold one for you right now.",
+    "Sí, tengo disponibilidad mañana por la mañana y al final de la tarde para "+cfg.service+". ¿Te viene mejor a las 10:30 AM o a las 4:15 PM? Puedo apartarte un horario ahora mismo."));},
+  booked:function(){return L("✓ Slot held · "+cfg.service+" · tomorrow — pick 10:30 AM or 4:15 PM",
+    "✓ Horario apartado · "+cfg.service+" · mañana — elige 10:30 AM o 4:15 PM");}},
+ {q:"What does it cost?", qEs:"¿Cuánto cuesta?",
+  a:function(){return toneWrap(L(
+    "Right now we're running "+cfg.offer.toLowerCase()+". I can also send the full price list — want me to text it to you?",
+    "Ahora mismo tenemos esta oferta: «"+cfg.offer+"». También puedo enviarte la lista completa de precios — ¿quieres que te la mande por mensaje de texto?"));}},
+ {q:"I need to reschedule", qEs:"Necesito reprogramar",
+  a:function(){return toneWrap(L(
+    "No problem at all. I found your appointment and can move it — same time next week, or would another day suit you better?",
+    "Sin problema. Encontré tu cita y puedo moverla — ¿la misma hora la próxima semana, o te viene mejor otro día?"));},
+  booked:function(){return L("✓ Rescheduled · reminder set for the day before",
+    "✓ Reprogramado · recordatorio programado para el día anterior");}},
+ {q:"¿Hablas español?", qEs:"Speak English", langToggle:true,
+  a:function(){return switchText();}}
 ];
 function askPrompt(p){
   goHomeForChat();
-  addMsg(p.q,"user");
+  var userText=promptQ(p);
+  addMsg(userText,"user");
+  if(p.langToggle){
+    setChatLanguage(isEs()?"en":"es",{announce:null});
+    var genL=function(){ return {a:switchText(),booked:null}; };
+    lastExchange={q:userText,gen:genL};
+    agentSay(switchText(),null,genL);
+    return;
+  }
+  if(p===PROMPTS[0]) bookingStage="pick-time";
   var gen=function(){ return {a:p.a(),booked:p.booked?p.booked():null}; };
-  lastExchange={q:p.q,gen:gen};
+  lastExchange={q:userText,gen:gen};
   var r=gen(); agentSay(r.a,r.booked,gen);
 }
 var quick=$("quick"), historyBox=$("sideHistory");
 PROMPTS.forEach(function(p,idx){
   var b=document.createElement("button"); b.type="button";
-  b.dataset.tip="Try this prompt"; b.dataset.tipDetail="Send it to the agent with one tap";
+  b.dataset.tip=L("Try this prompt","Prueba este mensaje"); b.dataset.tipDetail=L("Send it to the agent with one tap","Envíalo al agente con un toque");
   b.style.setProperty("--i",idx);
   b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/></svg>';
-  b.appendChild(document.createTextNode(p.q));
+  var chipText=document.createTextNode(promptQ(p)); b.appendChild(chipText);
   b.addEventListener("click",function(){ askPrompt(p); });
   quick.appendChild(b);
   var h=document.createElement("button"); h.type="button"; h.className="side-item";
-  h.dataset.search=p.q.toLowerCase();
-  h.dataset.tip="Try asking"; h.dataset.tipDetail=p.q;
+  h.dataset.search=(p.q+" "+(p.qEs||"")).toLowerCase();
+  h.dataset.tip=L("Try asking","Prueba preguntar"); h.dataset.tipDetail=promptQ(p);
   h.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>';
-  var s=document.createElement("span"); s.className="grow"; s.textContent=p.q; h.appendChild(s);
+  var s=document.createElement("span"); s.className="grow"; s.textContent=promptQ(p); h.appendChild(s);
+  promptBtns.push({p:p,chip:b,chipText:chipText,side:h,sideText:s});
   h.addEventListener("click",function(){ closeMenu(); askPrompt(p); });
   historyBox.appendChild(h);
 });
@@ -4502,7 +5217,7 @@ PRESETS.forEach(function(p,i){
     presetBox.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});
     b.setAttribute("aria-pressed","true");
     cfg=Object.assign({},p); fillForm(p); markSwatch(p.color); syncPreview(); resetChat();
-    if(window.TAI) TAI.toast("success","Preview updated",p.label+" is live in the demo — "+p.agent+" is answering for "+p.biz+".");
+    if(window.TAI) TAI.toast("success",L("Preview updated","Vista previa actualizada"),L(p.label+" is live in the demo — "+p.agent+" is answering for "+p.biz+".",p.label+" ya está en la demostración — "+p.agent+" responde por "+p.biz+"."));
   });
   presetBox.appendChild(b);
 });
@@ -4532,8 +5247,10 @@ COLORS.forEach(function(c){
 $("fTone").addEventListener("change",function(){
   var label=this.options[this.selectedIndex].text;
   if(window.__syncStudioDrawer) window.__syncStudioDrawer();
-  agentSay(toneWrap("Got it — I'll use a "+label.toLowerCase()+" tone from now on. Anything else I can help with?"));
-  if(window.TAI) TAI.toast("info","Tone updated","The agent will now sound "+label.toLowerCase()+".");
+  var toneEs={warm:"cálido y amable",pro:"profesional",brief:"breve y directo"}[this.value]||label.toLowerCase();
+  agentSay(toneWrap(L("Got it — I'll use a "+label.toLowerCase()+" tone from now on. Anything else I can help with?",
+    "Entendido — a partir de ahora usaré un tono "+toneEs+". ¿En qué más puedo ayudarte?")));
+  if(window.TAI) TAI.toast("info",L("Tone updated","Tono actualizado"),L("The agent will now sound "+label.toLowerCase()+".","El agente ahora sonará con un tono "+toneEs+"."));
 });
 var studioActionBusy=false;
 function openStudioDemo(source,btn){
@@ -4602,15 +5319,15 @@ function updateEmbed(){
 function copyText(text,msgEl,ok){
   function done(){
     if(msgEl) msgEl.textContent=ok;
-    if(window.TAI) TAI.toast("success","Copied",ok.replace(/^[^✓]*✓\s*/,""));
+    if(window.TAI) TAI.toast("success",L("Copied","Copiado"),ok.replace(/^[^✓]*✓\s*/,""));
   }
   function fallback(){
     var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
     ta.select();
     try{ document.execCommand("copy"); done(); }
     catch(e){
-      if(msgEl) msgEl.textContent="Copy failed — select the text manually.";
-      if(window.TAI) TAI.toast("error","Copy failed","Select the text and copy it manually.");
+      if(msgEl) msgEl.textContent=L("Copy failed — select the text manually.","No se pudo copiar — selecciona el texto manualmente.");
+      if(window.TAI) TAI.toast("error",L("Copy failed","No se pudo copiar"),L("Select the text and copy it manually.","Selecciona el texto y cópialo manualmente."));
     }
     ta.remove();
   }
@@ -4687,7 +5404,7 @@ function newChat(){
   if(hadMessages){ currentConvo=null; ensureConvo(); }
   resetChat(); goHomeForChat();
   if(window.innerWidth>640) $("composerInput").focus();
-  if(window.TAI) TAI.toast("info","New chat started","A fresh conversation with "+cfg.agent+" is ready.");
+  if(window.TAI) TAI.toast("info",L("New chat started","Chat nuevo iniciado"),L("A fresh conversation with "+cfg.agent+" is ready.","Una conversación nueva con "+cfg.agent+" está lista."));
 }
 var threadNew=$("threadNewChat");
 if(threadNew) threadNew.addEventListener("click",newChat);
@@ -4717,7 +5434,7 @@ if("IntersectionObserver" in window){
       }
     });
   },{rootMargin:"-30% 0px -55% 0px"});
-  ["home","live-chat","platform","studio","integrations","how","calculator","pilot","blog","community","faq","donate","contact"].forEach(function(id){
+  ["home","live-chat","platform","studio","integrations","how","calculator","pilot","blog","community","faq","donate","contact","privacy","policy","accessibility","sitemap"].forEach(function(id){
     var el=$(id); if(el) navIO.observe(el);
   });
 }
@@ -4800,7 +5517,7 @@ function openSheet(title,items){
     b.addEventListener("click",function(){ closeSheet(); closeMenu(); it.action(); });
     box.appendChild(b);
   });
-  $("sheetFoot").textContent=viewName()+(window.innerWidth<=640 ? " · swipe down to close" : "");
+  $("sheetFoot").textContent=(isEs()?(window.innerWidth<=640?"Vista móvil":window.innerWidth<=1024?"Vista de tableta":"Vista de sitio web"):viewName())+(window.innerWidth<=640 ? L(" · swipe down to close"," · desliza hacia abajo para cerrar") : "");
   sheet.hidden=false;
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     sheet.classList.add("open"); sheetScrim.classList.add("open"); lockScroll(true);
@@ -4842,28 +5559,28 @@ document.addEventListener("keydown",function(e){
 
 function exploreItems(){
   return [
-    {icon:"chat", label:"Live Test Chat", desc:"Chat with "+cfg.agent+" from "+cfg.biz, action:function(){ goTo("live-chat"); }},
-    {icon:"sliders", label:"Admin studio", desc:"35 business types — change the words, not the system", action:function(){ goTo("studio"); }},
-    {icon:"plug", label:"Integration center", desc:"Website, booking, calendar, CRM, phone, payments", action:function(){ goTo("integrations"); }},
-    {icon:"calc", label:"Missed-inquiry calculator", desc:"What slow replies may be costing you", action:function(){ goTo("calculator"); }},
-    {icon:"flag", label:"30-day pilot", desc:"Prove it on your real inquiries first", action:function(){ goTo("pilot"); }},
-    {icon:"book", label:"Blog", desc:"Playbooks for a front desk that never sleeps", action:function(){ goTo("blog"); }},
-    {icon:"chat", label:"Community", desc:"Owners helping owners, in the open", action:function(){ goTo("community"); }},
-    {icon:"heart", label:"Donate", desc:"Support bilingual, open front-desk tools", action:function(){ goTo("donate"); }},
-    {icon:"user", label:(window.TAI&&TAI.user)?"Your account":"Log in", desc:(window.TAI&&TAI.user)?("Signed in as "+TAI.user.name):"For Community and Blog access",
+    {icon:"chat", label:L("Live Test Chat","Chat de prueba en vivo"), desc:L("Chat with "+cfg.agent+" from "+cfg.biz,"Chatea con "+cfg.agent+" de "+cfg.biz), action:function(){ goTo("live-chat"); }},
+    {icon:"sliders", label:L("Admin studio","Estudio de administración"), desc:L("35 business types — change the words, not the system","35 tipos de negocio — cambia las palabras, no el sistema"), action:function(){ goTo("studio"); }},
+    {icon:"plug", label:L("Integration center","Centro de integraciones"), desc:L("Website, booking, calendar, CRM, phone, payments","Sitio web, reservas, calendario, CRM, teléfono, pagos"), action:function(){ goTo("integrations"); }},
+    {icon:"calc", label:L("Missed-inquiry calculator","Calculadora de consultas perdidas"), desc:L("What slow replies may be costing you","Lo que las respuestas lentas pueden estar costándote"), action:function(){ goTo("calculator"); }},
+    {icon:"flag", label:L("30-day pilot","Piloto de 30 días"), desc:L("Prove it on your real inquiries first","Pruébalo primero con tus consultas reales"), action:function(){ goTo("pilot"); }},
+    {icon:"book", label:"Blog", desc:L("Playbooks for a front desk that never sleeps","Guías para una recepción que nunca duerme"), action:function(){ goTo("blog"); }},
+    {icon:"chat", label:L("Community","Comunidad"), desc:L("Owners helping owners, in the open","Dueños ayudando a dueños, en abierto"), action:function(){ goTo("community"); }},
+    {icon:"heart", label:L("Donate","Donar"), desc:L("Support bilingual, open front-desk tools","Apoya herramientas de recepción bilingües y abiertas"), action:function(){ goTo("donate"); }},
+    {icon:"user", label:(window.TAI&&TAI.user)?L("Your account","Tu cuenta"):L("Log in","Iniciar sesión"), desc:(window.TAI&&TAI.user)?L("Signed in as "+TAI.user.name,"Sesión iniciada como "+TAI.user.name):L("For Community and Blog access","Para acceder a la Comunidad y el Blog"),
      action:function(){ if(window.TAI) TAI.openLogin(); }},
-    {icon:"mail", label:"Book a demo", desc:"Prepared around your services and wording", action:function(){ goTo("contact"); }}
+    {icon:"mail", label:L("Book a demo","Reservar una demostración"), desc:L("Prepared around your services and wording","Preparada según tus servicios y tus palabras"), action:function(){ goTo("contact"); }}
   ];
 }
 $("modelBtn").addEventListener("click",function(){ openSheet("Theories AI",exploreItems()); });
 $("plusBtn").addEventListener("click",function(){
-  openSheet("Add to this chat",[
-    {icon:"sliders", label:"Configure a business", desc:"Pick from 35 business types and edit the agent", action:function(){ goTo("studio"); }},
-    {icon:"plug", label:"Connect a system", desc:"Booking, calendar, CRM, payments and more", action:function(){ goTo("integrations"); }},
-    {icon:"book", label:"How it works", desc:"Configure, connect, test, measure", action:function(){ goTo("how"); }},
-    {icon:"help", label:"Questions", desc:"Websites, Spanish, MCP and more", action:function(){ goTo("faq"); }},
-    {icon:"heart", label:"Donate", desc:"Support the open front-desk platform", action:function(){ goTo("donate"); }},
-    {icon:"user", label:(window.TAI&&TAI.user)?"Your account":"Log in", desc:"Community and Blog access",
+  openSheet(L("Add to this chat","Añadir a este chat"),[
+    {icon:"sliders", label:L("Configure a business","Configurar un negocio"), desc:L("Pick from 35 business types and edit the agent","Elige entre 35 tipos de negocio y edita el agente"), action:function(){ goTo("studio"); }},
+    {icon:"plug", label:L("Connect a system","Conectar un sistema"), desc:L("Booking, calendar, CRM, payments and more","Reservas, calendario, CRM, pagos y más"), action:function(){ goTo("integrations"); }},
+    {icon:"book", label:L("How it works","Cómo funciona"), desc:L("Configure, connect, test, measure","Configura, conecta, prueba, mide"), action:function(){ goTo("how"); }},
+    {icon:"help", label:L("Questions","Preguntas"), desc:L("Websites, Spanish, MCP and more","Sitios web, español, MCP y más"), action:function(){ goTo("faq"); }},
+    {icon:"heart", label:L("Donate","Donar"), desc:L("Support the open front-desk platform","Apoya la plataforma abierta de recepción"), action:function(){ goTo("donate"); }},
+    {icon:"user", label:(window.TAI&&TAI.user)?L("Your account","Tu cuenta"):L("Log in","Iniciar sesión"), desc:L("Community and Blog access","Acceso a la Comunidad y el Blog"),
      action:function(){ if(window.TAI) TAI.openLogin(); }}
   ]);
 });
@@ -4901,40 +5618,93 @@ composerInput.addEventListener("keydown",function(e){
       : $("composer").dispatchEvent(new Event("submit",{cancelable:true}));
   }
 });
-function replyFor(text){
-  var t=text.toLowerCase();
+function replyFor(text,opts){
+  opts=opts||{};
+  var t=(text||"").toLowerCase();
   var svc=cfg.service.toLowerCase();
-  if(/español|espanol|spanish|hola|gracias|quiero|reservar|cita/.test(t))
-    return {a:"¡Claro! Puedo ayudarte en español. En "+cfg.biz+" puedo reservar tu cita, contarte la oferta actual ("+cfg.offer.toLowerCase()+") o pasar un mensaje al equipo. ¿Qué necesitas?"};
-  if(/reschedul|move my|change my|reprogram/.test(t))
+  /* Writing in Spanish switches the whole chat to Spanish (sticky until
+     Speak English). Dry runs (re-translation) never flip the language. */
+  if(!opts.dry&&!isEs()&&/español|espanol|hola|gracias|quiero|reservar|una cita|cuánto|cuanto cuesta|disponibilidad|reprogramar|necesito|horario|dónde|donde están/.test(t)){
+    setChatLanguage("es",{announce:null});
+  }
+  /* --- booking flow: pick a time, then name + phone, then confirmed --- */
+  if(bookingStage==="pick-time"){
+    var time=null;
+    if(/10[:.]?30|diez|morning|por la mañana|primera|first/.test(t)) time="10:30 AM";
+    else if(/4[:.]?15|cuatro|afternoon|en la tarde|por la tarde|segunda|second/.test(t)) time="4:15 PM";
+    else if(/^(sí|si|yes|ok|vale|perfecto|esa|ese|confirmo|book it)/.test(t)) time="10:30 AM";
+    if(time){
+      if(!opts.dry){ bookingStage="details"; bookingTime=time; }
+      return {a:toneWrap(L(
+        "Perfect — I've held tomorrow at "+time+" for "+svc+". To confirm it, what's your name and the best phone number for the confirmation text?",
+        "Perfecto — te aparté mañana a las "+time+" para "+cfg.service+". Para confirmarlo, ¿cuál es tu nombre y el mejor número de teléfono para enviarte la confirmación?")),
+        booked:L("✓ Held · "+cfg.service+" · tomorrow "+time,"✓ Apartado · "+cfg.service+" · mañana "+time)};
+    }
+  }
+  if(bookingStage==="details"&&!/precio|cuesta|cost|price|horario|hours|dónde|where|\?/.test(t)){
+    var when=bookingTime||"10:30 AM";
+    if(!opts.dry){ bookingStage=null; bookingTime=null; }
+    return {a:toneWrap(L(
+      "You're booked! "+cfg.service+" tomorrow at "+when+" with "+cfg.biz+". I've sent your confirmation and I'll remind you the day before. Reply here anytime to reschedule or cancel — anything else I can do?",
+      "¡Ya quedó tu cita! "+cfg.service+" mañana a las "+when+" en "+cfg.biz+". Te envié la confirmación y te recordaré el día anterior. Responde aquí cuando quieras para reprogramar o cancelar. ¿Algo más en lo que pueda ayudarte?")),
+      booked:L("✓ Booked · "+cfg.service+" · tomorrow "+when+" · confirmation sent",
+        "✓ Cita confirmada · "+cfg.service+" · mañana "+when+" · confirmación enviada")};
+  }
+  if(/español|espanol|spanish|speak english|hablar inglés|hablar ingles/.test(t))
+    return {a:switchText()};
+  if(/reschedul|move my|change my|reprogram|cambiar mi cita|mover mi cita/.test(t))
     return {a:PROMPTS[2].a(), booked:PROMPTS[2].booked()};
   if(/cancel/.test(t))
-    return {a:toneWrap("I can help with that. I found your booking and can cancel it — you will get a confirmation text right away, and I can offer the slot to our waitlist. Shall I go ahead?"),
-            booked:"✓ Cancellation ready · confirmation will be texted"};
-  if(/cost|price|pricing|much|offer|deal|discount|special/.test(t))
+    return {a:toneWrap(L(
+      "I can help with that. I found your booking and can cancel it — you will get a confirmation text right away, and I can offer the slot to our waitlist. Shall I go ahead?",
+      "Claro que sí. Encontré tu reserva y puedo cancelarla — recibirás un mensaje de confirmación enseguida y puedo ofrecer el horario a nuestra lista de espera. ¿Lo cancelo?")),
+      booked:L("✓ Cancellation ready · confirmation will be texted","✓ Cancelación lista · la confirmación se enviará por mensaje")};
+  if(/cost|price|pricing|much|offer|deal|discount|special|precio|cuesta|costo|oferta|descuento|promoción|promocion/.test(t))
     return {a:PROMPTS[1].a()};
-  if(/hour|close|when are you|what time/.test(t))
-    return {a:toneWrap(cfg.biz+" is answered around the clock by me, "+cfg.agent+" — nights and weekends included. For "+svc+", I have openings tomorrow at 10:30 AM and 4:15 PM. Want me to hold one?")};
-  if(/where|location|address|park|directions|located/.test(t))
-    return {a:toneWrap("I can text you directions and parking details for "+cfg.biz+" right now. If you are booking "+svc+", I will include the address in your confirmation so it is easy to find.")};
-  if(/human|person|someone real|manager|complaint|refund|angry|upset/.test(t))
-    return {a:toneWrap("Of course — I am passing this to a human on the "+cfg.biz+" team with a summary and our full conversation, so you will not have to repeat yourself. They will follow up shortly."),
-            booked:"✓ Escalated to a human · summary + transcript attached"};
-  if(/service|what do you do|offerings|menu|treatments/.test(t))
-    return {a:toneWrap("At "+cfg.biz+", the featured service right now is "+svc+", and we are running "+cfg.offer.toLowerCase()+". Tell me what you are hoping to get done and I will match you to the right option and time.")};
-  if(/pay|card|deposit|invoice/.test(t))
-    return {a:toneWrap("No problem — I can send a secure payment link for any deposit, and the balance is handled at your visit. Nothing is charged without your confirmation.")};
-  if(/who are you|your name|are you (a )?(bot|ai|human)/.test(t))
-    return {a:toneWrap("I am "+cfg.agent+", the AI front desk for "+cfg.biz+". I answer, qualify, book, and follow up — and I hand anything sensitive straight to a human. How can I help?")};
-  if(/thank|thanks|great|perfect|awesome/.test(t))
-    return {a:toneWrap("You are very welcome! Anything else I can do — book "+svc+", check pricing, or pass a note to the team?")};
-  if(/^(bye|goodbye|see you)/.test(t))
-    return {a:toneWrap("Goodbye for now — "+cfg.biz+" is here whenever you need us, day or night.")};
-  if(/book|opening|appointment|available|tomorrow|schedule|reserve|slot/.test(t))
+  if(/hour|close|when are you|what time|horario|a qué hora|a que hora|abren|cierran|abierto/.test(t))
+    return {a:toneWrap(L(
+      cfg.biz+" is answered around the clock by me, "+cfg.agent+" — nights and weekends included. For "+svc+", I have openings tomorrow at 10:30 AM and 4:15 PM. Want me to hold one?",
+      "En "+cfg.biz+" respondo yo, "+cfg.agent+", a toda hora — también de noche y los fines de semana. Para "+cfg.service+" tengo disponibilidad mañana a las 10:30 AM y a las 4:15 PM. ¿Te aparto un horario?"))};
+  if(/where|location|address|park|directions|located|dónde|donde|dirección|direccion|ubicación|ubicacion|estacionamiento/.test(t))
+    return {a:toneWrap(L(
+      "I can text you directions and parking details for "+cfg.biz+" right now. If you are booking "+svc+", I will include the address in your confirmation so it is easy to find.",
+      "Puedo enviarte ahora mismo cómo llegar a "+cfg.biz+" y dónde estacionar. Si reservas "+cfg.service+", incluiré la dirección en tu confirmación para que lo encuentres fácil."))};
+  if(/human|person|someone real|manager|complaint|refund|angry|upset|humano|persona|gerente|queja|reembolso|molesto|enojado/.test(t))
+    return {a:toneWrap(L(
+      "Of course — I am passing this to a human on the "+cfg.biz+" team with a summary and our full conversation, so you will not have to repeat yourself. They will follow up shortly.",
+      "Por supuesto — paso esto ahora mismo a una persona del equipo de "+cfg.biz+", con un resumen y toda nuestra conversación, para que no tengas que repetir nada. Te contactarán muy pronto.")),
+      booked:L("✓ Escalated to a human · summary + transcript attached","✓ Pasado a una persona · resumen y transcripción adjuntos")};
+  if(/service|what do you do|offerings|menu|treatments|servicio|qué ofrecen|que ofrecen|menú|menu|tratamientos/.test(t))
+    return {a:toneWrap(L(
+      "At "+cfg.biz+", the featured service right now is "+svc+", and we are running "+cfg.offer.toLowerCase()+". Tell me what you are hoping to get done and I will match you to the right option and time.",
+      "En "+cfg.biz+", el servicio destacado ahora mismo es "+cfg.service+", y tenemos esta oferta: «"+cfg.offer+"». Cuéntame qué necesitas y te busco la opción y el horario adecuados."))};
+  if(/pay|card|deposit|invoice|pagar|pago|tarjeta|depósito|deposito|factura/.test(t))
+    return {a:toneWrap(L(
+      "No problem — I can send a secure payment link for any deposit, and the balance is handled at your visit. Nothing is charged without your confirmation.",
+      "Sin problema — puedo enviarte un enlace de pago seguro para cualquier depósito, y el resto se paga en tu visita. No se cobra nada sin tu confirmación."))};
+  if(/who are you|your name|are you (a )?(bot|ai|human)|quién eres|quien eres|tu nombre|eres un robot|eres humano/.test(t))
+    return {a:toneWrap(L(
+      "I am "+cfg.agent+", the AI front desk for "+cfg.biz+". I answer, qualify, book, and follow up — and I hand anything sensitive straight to a human. How can I help?",
+      "Soy "+cfg.agent+", la recepción con IA de "+cfg.biz+". Respondo, califico, reservo y doy seguimiento — y todo lo delicado lo paso directo a una persona. ¿En qué puedo ayudarte?"))};
+  if(/thank|thanks|great|perfect|awesome|gracias|perfecto|excelente|genial/.test(t))
+    return {a:toneWrap(L(
+      "You are very welcome! Anything else I can do — book "+svc+", check pricing, or pass a note to the team?",
+      "¡Con mucho gusto! ¿Algo más en lo que pueda ayudarte: reservar "+cfg.service+", revisar precios o pasar una nota al equipo?"))};
+  if(/^(bye|goodbye|see you|adiós|adios|hasta luego|chao)/.test(t))
+    return {a:toneWrap(L(
+      "Goodbye for now — "+cfg.biz+" is here whenever you need us, day or night.",
+      "Hasta pronto — en "+cfg.biz+" estamos para ti cuando nos necesites, de día o de noche."))};
+  if(/book|opening|appointment|available|tomorrow|schedule|reserve|slot|reservar|reserva|cita|disponibilidad|disponible|mañana|agendar|apartar/.test(t)){
+    if(!opts.dry) bookingStage="pick-time";
     return {a:PROMPTS[0].a(), booked:PROMPTS[0].booked()};
-  if(/^(hi|hello|hey)\b/.test(t))
-    return {a:toneWrap("Hello! I'm "+cfg.agent+" from "+cfg.biz+". I can help you book "+svc+", answer questions about pricing and hours, or pass a message to the team. What do you need?")};
-  return {a:toneWrap("Thanks — I've noted that for the "+cfg.biz+" team. I can also book "+svc+" for you right now, share pricing ("+cfg.offer.toLowerCase()+"), or connect you with a human. Which would help most?")};
+  }
+  if(/^(hi|hello|hey|hola|buenas|buenos días|buenas tardes)/.test(t))
+    return {a:toneWrap(L(
+      "Hello! I'm "+cfg.agent+" from "+cfg.biz+". I can help you book "+svc+", answer questions about pricing and hours, or pass a message to the team. What do you need?",
+      "¡Hola! Soy "+cfg.agent+", de "+cfg.biz+". Puedo ayudarte a reservar "+cfg.service+", responder preguntas sobre precios y horarios, o pasar un mensaje al equipo. ¿Qué necesitas?"))};
+  return {a:toneWrap(L(
+    "Thanks — I've noted that for the "+cfg.biz+" team. I can also book "+svc+" for you right now, share pricing ("+cfg.offer.toLowerCase()+"), or connect you with a human. Which would help most?",
+    "Gracias — ya lo anoté para el equipo de "+cfg.biz+". También puedo reservarte "+cfg.service+" ahora mismo, contarte los precios («"+cfg.offer+"») o conectarte con una persona. ¿Qué te ayudaría más?"))};
 }
 $("composer").addEventListener("submit",function(e){
   e.preventDefault();
@@ -4968,13 +5738,22 @@ if("IntersectionObserver" in window){
 }
 
 /* init */
-fillForm(cfg); markSwatch(cfg.color); syncPreview(); resetChat();
+fillForm(cfg); markSwatch(cfg.color); syncPreview(); resetChat(); applyChatLanguage();
 window.StudioDemo={
   getConfig:function(){
     return Object.assign({},cfg,{tone:$("fTone").value});
   },
   prompts:PROMPTS,
-  replyFor:replyFor
+  promptQ:promptQ,
+  replyFor:replyFor,
+  greetText:greetText,
+  switchText:switchText,
+  isEs:isEs,
+  L:L,
+  getLanguage:function(){ return chatLang; },
+  setLanguage:setChatLanguage,
+  resetBooking:function(){ bookingStage=null; bookingTime=null; },
+  startBooking:function(){ bookingStage="pick-time"; }
 };
 })();
 </script>
@@ -5317,7 +6096,9 @@ renderThreads();
 (function(){
 "use strict";
 /* Blog, Community, FAQ and Donate are their own pages; everything else is Home. */
-var PAGES={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat"};
+var PAGES={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat",privacy:"Privacy Policy",policy:"Terms & Policies",accessibility:"Accessibility",sitemap:"Sitemap"};
+/* in-page anchors on the legal pages keep their page route */
+function pageForHash(hash){ if(PAGES[hash]) return hash; var m=/^(privacy|policy|accessibility|sitemap)-/.exec(hash); return m?m[1]:null; }
 var BASE_TITLE=document.title;
 var prevRoute=null;
 function currentHash(){ return location.hash.replace(/^#/,""); }
@@ -5344,7 +6125,8 @@ function setActive(name){
 }
 function applyRoute(smooth){
   var hash=currentHash();
-  var route=PAGES[hash]?hash:"home";
+  var pageRoute=pageForHash(hash);
+  var route=pageRoute?pageRoute:"home";
   var initial=prevRoute===null;
   var switched=prevRoute!==null&&prevRoute!==route;
   prevRoute=route;
@@ -5352,7 +6134,10 @@ function applyRoute(smooth){
   document.title=PAGES[route]?PAGES[route]+" — Theories AI":BASE_TITLE;
   if(PAGES[route]) setActive(route);
   else if(hash===""||hash==="top"||hash==="home") setActive("home");
-  if(PAGES[route]||hash===""||hash==="top"||hash==="home"){
+  if(pageRoute&&hash!==pageRoute){
+    var sub=document.getElementById(hash);
+    if(sub){ if(smooth&&!switched) sub.scrollIntoView({behavior:"smooth",block:"start"}); else jumpTo(sub); }
+  }else if(PAGES[route]||hash===""||hash==="top"||hash==="home"){
     if(smooth&&!switched&&!initial){ window.scrollTo({top:0,behavior:"smooth"}); }
     else{
       jumpTop();
@@ -5414,11 +6199,72 @@ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduc
 function esc(t){var d=document.createElement("div"); d.textContent=t==null?"":t; return d.innerHTML;}
 
 /* ================= Global infinite circular blue loader ================= */
+/* Spanish mode: chat toasts and loaders speak Spanish too. Call sites that
+   already pass Spanish text pass through untouched (patterns are English). */
+function chatEs(){ return !!(window.StudioDemo&&StudioDemo.isEs&&StudioDemo.isEs()); }
+function esText(s){
+  if(!s||!chatEs()) return s;
+  var exact={
+    "Copied":"Copiado","Copy failed":"No se pudo copiar",
+    "Regenerating response":"Regenerando la respuesta",
+    "Response stopped":"Respuesta detenida",
+    "New chat started":"Chat nuevo iniciado",
+    "Chat deleted":"Chat eliminado",
+    "Preview updated":"Vista previa actualizada",
+    "Tone updated":"Tono actualizado",
+    "Still answering":"Todavía estoy respondiendo",
+    "Voice input":"Entrada de voz",
+    "Live demo ready":"Demostración en vivo lista",
+    "Changes published":"Cambios publicados",
+    "Live Test Chat ready":"Chat de prueba en vivo listo",
+    "You are ready":"Ya estás listo",
+    "Response copied to your clipboard.":"La respuesta se copió al portapapeles.",
+    "Select the response and copy it manually.":"Selecciona la respuesta y cópiala manualmente.",
+    "Select the text and copy it manually.":"Selecciona el texto y cópialo manualmente.",
+    "Generation was stopped. Send another message whenever you are ready.":
+      "La respuesta se detuvo. Envía otro mensaje cuando quieras.",
+    "That conversation was removed from this visit.":"Esa conversación se eliminó de esta visita.",
+    "Stop the current response or wait for it to finish.":
+      "Detén la respuesta actual o espera a que termine.",
+    "Try a suggestion, or type your own message to the agent.":
+      "Prueba una sugerencia o escribe tu propio mensaje al agente.",
+    "Loading live demo…":"Cargando la demostración en vivo…",
+    "Publishing changes…":"Publicando los cambios…",
+    "Loading Live Test Chat…":"Cargando el chat de prueba en vivo…",
+    "Opening the ChatGPT-style live demo":"Abriendo la demostración en vivo estilo ChatGPT",
+    "Loading home…":"Cargando el inicio…",
+    "Back to the live demo and platform":"De vuelta a la demostración en vivo y la plataforma"
+  };
+  if(exact[s]) return exact[s];
+  var rules=[
+    [/^Asking (.+) to answer again…$/,"Pidiendo a $1 que responda otra vez…"],
+    [/^A fresh conversation with (.+) is ready in the drawer\.$/,"Una conversación nueva con $1 está lista en el panel."],
+    [/^A fresh conversation with (.+) is ready\.$/,"Una conversación nueva con $1 está lista."],
+    [/^Voice is coming to the live demo soon — type your message and (.+) will answer in seconds\.$/,
+     "La voz llegará pronto a la demostración — escribe tu mensaje y $1 responderá en segundos."],
+    [/^Previewing (.+) for (.+) in the right app drawer\. Try a suggestion or send a message\.$/,
+     "Vista previa de $1 para $2 en el panel derecho. Prueba una sugerencia o envía un mensaje."],
+    [/^(.+) is live for (.+) — the live demo loaded in the right app drawer\.$/,
+     "$1 ya está en vivo para $2 — la demostración cargó en el panel derecho."],
+    [/^Chatting with (.+)\. Your configuration and conversation are preserved\.$/,
+     "Chateando con $1. Tu configuración y tu conversación se conservan."],
+    [/^Loading (.+)’s live demo in the right app drawer$/,"Cargando la demostración en vivo de $1 en el panel derecho"],
+    [/^Opening (.+) for (.+) in the right app drawer$/,"Abriendo a $1 para $2 en el panel derecho"],
+    [/^The live demo agent will now sound (.+)\.$/,"El agente de la demostración ahora sonará con un tono $1."],
+    [/^Loading (.+)…$/,"Cargando $1…"],
+    [/^Opening the (.+) for you$/,"Abriendo $1 para ti"],
+    [/^Opening from the left drawer$/,"Abriendo desde el panel izquierdo"]
+  ];
+  for(var i=0;i<rules.length;i++){
+    if(rules[i][0].test(s)) return s.replace(rules[i][0],rules[i][1]);
+  }
+  return s;
+}
 var loader=$("globalLoader"), loaderCount=1, loaderFailsafe=null;
 function showLoader(label,sub,duration){
   loaderCount++;
-  if(label) $("loaderLabel").textContent=label;
-  if(sub) $("loaderSub").textContent=sub;
+  if(label) $("loaderLabel").textContent=esText(label);
+  if(sub) $("loaderSub").textContent=esText(sub);
   loader.classList.remove("initial");
   loader.classList.add("show");
   document.body.setAttribute("aria-busy","true");
@@ -5443,6 +6289,7 @@ var TOAST_ICONS={
   error:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
 };
 function toast(type,title,message,duration,onClear){
+  title=esText(title); message=esText(message);
   type=TOAST_ICONS[type]?type:"info";
   duration=duration||4400;
   var stack=$("toastStack");
@@ -5455,7 +6302,7 @@ function toast(type,title,message,duration,onClear){
   el.className="toast "+type; el.setAttribute("role",type==="error"?"alert":"status");
   el.innerHTML='<span class="toast-ic">'+TOAST_ICONS[type]+'</span>'+
     '<span class="toast-text"><b>'+esc(title)+'</b>'+(message?'<span>'+esc(message)+'</span>':"")+'</span>'+
-    '<button type="button" class="toast-close" aria-label="Dismiss notification">'+
+    '<button type="button" class="toast-close" aria-label="'+(chatEs()?"Descartar notificación":"Dismiss notification")+'">'+
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'+
     '<span class="toast-progress"></span>';
   stack.appendChild(el);
@@ -5514,7 +6361,7 @@ function buttonLoading(btn,on){
 
 /* ================= Animated login (front-end demo only) ================= */
 var user=null, intendedRoute=null, loginMode="login", loginLastFocus=null, loggingOut=false;
-var ROUTE_LABEL={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat"};
+var ROUTE_LABEL={blog:"Blog",community:"Community",faq:"FAQ",donate:"Donate","live-chat":"Live Test Chat",privacy:"Privacy Policy",policy:"Terms & Policies",accessibility:"Accessibility",sitemap:"Sitemap"};
 function initials(name){
   return (name||"?").split(/\s+/).slice(0,2).map(function(w){return w[0]||"";}).join("").toUpperCase()||"?";
 }
@@ -5539,8 +6386,8 @@ function syncAuthUI(){
     $("profileName").textContent=user.name;
     $("profileAvatar").textContent=initials(user.name);
     $("drawerAccount").textContent=user.name;
-    $("drawerLoginLabel").textContent="Your account";
-    $("drawerLoginSub").textContent="Signed in as "+user.email;
+    $("drawerLoginLabel").textContent=DL("Your account","Tu cuenta");
+    $("drawerLoginSub").textContent=DL("Signed in as "+user.email,"Sesión iniciada como "+user.email);
     if(!$("donorName").value) $("donorName").value=user.name;
     if(!$("donorEmail").value) $("donorEmail").value=user.email;
     var nt=$("ntName"); if(nt&&!nt.value) nt.value=user.name;
@@ -5551,9 +6398,9 @@ function syncAuthUI(){
     $("sideLoginLabel").textContent="Log in";
     $("profileName").textContent="Theories AI";
     $("profileAvatar").textContent="T";
-    $("drawerAccount").textContent="Not signed in";
-    $("drawerLoginLabel").textContent="Log in";
-    $("drawerLoginSub").textContent="For Community and Blog access";
+    $("drawerAccount").textContent=DL("Not signed in","Sin sesión");
+    $("drawerLoginLabel").textContent=DL("Log in","Iniciar sesión");
+    $("drawerLoginSub").textContent=DL("For Community and Blog access","Para acceder a la Comunidad y el Blog");
   }
   authChips();
 }
@@ -5905,6 +6752,199 @@ function studioConfig(){
 function drawerToneLabel(tone){
   return {warm:"Warm & friendly",pro:"Professional",brief:"Short & direct"}[tone]||"Warm & friendly";
 }
+/* Spanish mode in the drawer: every label, chip, quick action and reply. */
+function DL(en,es){ return (window.StudioDemo&&StudioDemo.L)?StudioDemo.L(en,es):en; }
+function drawerToneEs(tone){
+  return {warm:"Cálido y amable",pro:"Profesional",brief:"Breve y directo"}[tone]||"Cálido y amable";
+}
+var LEFT_CARD_ES={
+  configure:["Configurar este agente","Tipo de negocio, palabras, servicio, oferta y tono — las tarjetas viven solo en este panel izquierdo"],
+  "live-chat":["Chat de prueba en vivo","El chat de prueba separado, en su propia página"],
+  integrations:["Conectar un sistema","Reservas, calendario, CRM, teléfono, pagos"],
+  "new-chat":["Chat nuevo","Inicia una conversación nueva en la demostración en vivo"],
+  community:["Comunidad","Dueños ayudando a dueños, en abierto"],
+  blog:["Blog","Guías para una recepción que nunca duerme"],
+  donate:["Donar","Apoya herramientas de recepción bilingües y abiertas"]
+};
+var LEFT_SECTION_ES={
+  "live-chat":{title:"Chat de prueba en vivo",action:"Abrir el chat de prueba en vivo",
+    cards:[["Chat de prueba separado, página completa","El mismo agente y la misma configuración, en su propia página desde el menú izquierdo."],
+           ["Conversación conservada","Salir de la demostración no borra este panel — ábrelo de nuevo y tus mensajes seguirán aquí."]]},
+  integrations:{title:"Conectar un sistema",action:"Abrir el centro de integraciones",
+    cards:[["Reservas, calendario y CRM","El agente lee la disponibilidad real y escribe reservas reales — nunca inventa horarios."],
+           ["Teléfono, mensajes y pagos","Llamadas, SMS, WhatsApp, mensajes sociales y enlaces de pago seguros en una sola bandeja."]]},
+  "new-chat":{title:"Chat nuevo",action:"Iniciar un chat nuevo",
+    cards:[["Conversación nueva","Borra este hilo de la demostración y trae de vuelta el saludo y las sugerencias."],
+           ["Configuración conservada","Negocio, servicio, oferta, tono y color quedan exactamente como están."]]},
+  community:{title:"Comunidad",action:"Abrir la Comunidad",
+    cards:[["Dueños ayudando a dueños","Hilos, respuestas y flujos compartidos de negocios que ya usan su agente."]]},
+  blog:{title:"Blog",action:"Abrir el Blog",
+    cards:[["Guías de recepción","Historias y guías para una recepción que nunca duerme."]]},
+  donate:{title:"Donar",action:"Abrir la página de donaciones",
+    cards:[["Apoya a Theories AI","Cada donación ayuda a un negocio a responder más rápido, en inglés y español."]]},
+  login:{title:"Tu cuenta",action:"Iniciar sesión",
+    cards:[["Acceso al Blog y la Comunidad","Inicia sesión para leer y participar. Tu conversación de la demostración se queda aquí."]]}
+};
+function applyDrawerLanguage(){
+  var cfg=studioConfig();
+  var drawer=$("appDrawer"); if(drawer) drawer.setAttribute("lang",chatEs()?"es":"en");
+  var set=function(id,en,es){ var el=$(id); if(el) el.textContent=DL(en,es); };
+  var aria=function(id,en,es){ var el=$(id); if(el) el.setAttribute("aria-label",DL(en,es)); };
+  set("drawerHeadSub","Admin Studio live demo · Online","Demostración en vivo de Admin Studio · En línea");
+  set("drawerWelcomeTitle","Hi, I’m "+cfg.agent+".","Hola, soy "+cfg.agent+".");
+  if(window.StudioDemo&&StudioDemo.greetText) $("drawerGreeting").textContent=StudioDemo.greetText();
+  set("drawerWelcomeMeta",cfg.biz+" · AI front desk",cfg.biz+" · Recepción con IA");
+  set("drawerToneChip",drawerToneLabel(cfg.tone),drawerToneEs(cfg.tone));
+  set("drawerComposerNote","Live demo — replies use your current Admin Studio configuration. Enter to send · Shift+Enter for a new line.",
+      "Demostración en vivo — las respuestas usan tu configuración actual de Admin Studio. Enter para enviar · Shift+Enter para una línea nueva.");
+  set("leftIntroSub","AI front desk · Admin Studio live demo","Recepción con IA · Demostración en vivo de Admin Studio");
+  set("leftOnline","Online","En línea");
+  set("leftQuickNote","Quick actions open here, in the left drawer — your live demo conversation on the right stays exactly as you left it.",
+      "Las acciones rápidas se abren aquí, en el panel izquierdo — tu conversación de la demostración a la derecha queda exactamente como la dejaste.");
+  set("leftQuickLabel","Quick actions","Acciones rápidas");
+  set("leftConfigureNote","These configuration cards live only in this left drawer. Every edit updates the agent in the right-drawer live demo instantly — your conversation is kept.",
+      "Estas tarjetas de configuración viven solo en este panel izquierdo. Cada cambio actualiza al instante el agente de la demostración a la derecha — tu conversación se conserva.");
+  aria("drawerBack","Back to Admin Studio","Volver a Admin Studio");
+  aria("drawerHelpBtn","Open guided help tour","Abrir la guía de ayuda");
+  aria("drawerChatNew","New chat","Chat nuevo");
+  aria("drawerAppBtn","Quick actions, opens the left drawer","Acciones rápidas, abre el panel izquierdo");
+  aria("drawerPlusBtn","Quick actions, opens the left drawer","Acciones rápidas, abre el panel izquierdo");
+  aria("drawerClose","Close live demo drawer","Cerrar el panel de la demostración");
+  aria("drawerMicBtn","Voice input","Entrada de voz");
+  aria("drawerLatest","Scroll to latest message","Ir al mensaje más reciente");
+  aria("drawerConfig","Current Admin Studio configuration","Configuración actual de Admin Studio");
+  aria("drawerSuggestions","Suggested messages","Mensajes sugeridos");
+  aria("drawerMessages","Live demo conversation","Conversación de la demostración en vivo");
+  aria("leftClose","Close left drawer and return to the live demo","Cerrar el panel izquierdo y volver a la demostración");
+  var latest=document.querySelector("#drawerLatest .latest-label");
+  if(latest) latest.textContent=DL("Latest","Último");
+  var input=$("drawerInput");
+  if(input){
+    input.placeholder=DL("Message "+cfg.agent,"Mensaje para "+cfg.agent);
+    input.setAttribute("aria-label",input.placeholder);
+  }
+  /* suggestion chips follow the prompt language */
+  var prompts=(window.StudioDemo&&StudioDemo.prompts)||[];
+  document.querySelectorAll("[data-drawer-prompt]").forEach(function(btn){
+    var p=prompts[+btn.dataset.drawerPrompt]; if(!p) return;
+    var span=btn.querySelector("span");
+    if(span) span.textContent=StudioDemo.promptQ(p);
+    btn.dataset.tip=DL("Try this prompt","Prueba este mensaje");
+    btn.dataset.tipDetail=DL("Send it to the agent with one tap","Envíalo al agente con un toque");
+  });
+  /* quick-action cards (login card is owned by syncAuthUI) */
+  document.querySelectorAll("[data-left-section]").forEach(function(btn){
+    var key=btn.dataset.leftSection, es=LEFT_CARD_ES[key];
+    if(!es) return;
+    var b=btn.querySelector("b"), small=btn.querySelector("small");
+    if(b&&!b.id) b.textContent=chatEs()?es[0]:(btn.dataset.enB||(btn.dataset.enB=b.textContent));
+    if(small&&!small.id) small.textContent=chatEs()?es[1]:(btn.dataset.enS||(btn.dataset.enS=small.textContent));
+  });
+  /* configure cards */
+  var conf={
+    "Business type":"Tipo de negocio",
+    "Pick a pack and the agent, greeting, service and offer follow.":"Elige un paquete y el agente, el saludo, el servicio y la oferta se ajustan.",
+    "Search 35 business types":"Buscar entre 35 tipos de negocio",
+    "Business & agent":"Negocio y agente",
+    "Who the agent answers for, and what customers call it.":"Para quién responde el agente y cómo lo llaman los clientes.",
+    "Business name":"Nombre del negocio","Agent name":"Nombre del agente",
+    "Greeting":"Saludo","The first words every customer hears.":"Las primeras palabras que escucha cada cliente.",
+    "Service & offer":"Servicio y oferta",
+    "What the agent books, and the deal it can mention.":"Lo que el agente reserva y la oferta que puede mencionar.",
+    "Featured service":"Servicio destacado","Current offer":"Oferta actual",
+    "Tone & brand color":"Tono y color de marca",
+    "How the agent sounds, and the accent it wears in the live demo.":"Cómo suena el agente y el color que usa en la demostración.",
+    "Tone":"Tono","Brand color":"Color de marca",
+    "Current configuration":"Configuración actual",
+    "What the right-drawer agent is using right now.":"Lo que el agente del panel derecho está usando ahora mismo.",
+    "Business":"Negocio","Systems connected":"Sistemas conectados","Account":"Cuenta",
+    "Warm & friendly":"Cálido y amable","Professional":"Profesional","Short & direct":"Breve y directo"
+  };
+  document.querySelectorAll("#leftConfigure h3, #leftConfigure p, #leftConfigure label, #leftConfigure .left-kv span, #lcTone option").forEach(function(el){
+    if(!el.dataset.enText) el.dataset.enText=el.textContent.trim();
+    var en=el.dataset.enText;
+    el.textContent=chatEs()&&conf[en]?conf[en]:en;
+  });
+  var search=$("lcPresetSearch");
+  if(search){
+    search.placeholder=DL("Try “yoga”, “hotel”, or “email”","Prueba «yoga», «hotel» o «email»");
+    search.setAttribute("aria-label",DL("Search 35 business types","Buscar entre 35 tipos de negocio"));
+  }
+  [["lcBiz","Business name","Nombre del negocio"],["lcAgent","Agent name","Nombre del agente"],
+   ["lcGreet","Greeting","Saludo"],["lcService","Featured service","Servicio destacado"],
+   ["lcOffer","Current offer","Oferta actual"],["lcTone","Tone","Tono"]].forEach(function(row){
+    var el=$(row[0]); if(el) el.setAttribute("aria-label",DL(row[1],row[2]));
+  });
+  var backLive=$("leftBackLive");
+  if(backLive&&backLive.lastChild) backLive.lastChild.textContent=DL(" Back to live demo "," Volver a la demostración ");
+  /* existing message action labels */
+  document.querySelectorAll("#drawerMessages .dmsg-action").forEach(function(b){
+    var regen=b.classList.contains("drawer-regen");
+    b.lastChild.textContent=regen?DL("Regenerate","Regenerar"):DL("Copy","Copiar");
+    b.dataset.tip=regen?DL("Regenerate","Regenerar"):DL("Copy response","Copiar respuesta");
+    b.dataset.tipDetail=regen
+      ? DL("Ask the agent to answer again","Pide al agente que responda otra vez")
+      : DL("Copy this answer to your clipboard","Copia esta respuesta al portapapeles");
+  });
+  var thinking=document.querySelector(".drawer-thinking-label");
+  if(thinking) thinking.textContent=DL(cfg.agent+" is thinking",cfg.agent+" está pensando…");
+  if(typeof updateDrawerSend==="function") updateDrawerSend();
+  if(typeof showLeftSection==="function"&&typeof leftSection!=="undefined"&&leftSection) showLeftSection(leftSection);
+}
+function retranslateDrawerThread(){
+  if(!window.StudioDemo) return;
+  var lastUser=null;
+  document.querySelectorAll("#drawerMessages .dmsg").forEach(function(d){
+    if(d.classList.contains("user")){
+      var bubble=d.querySelector(".dmsg-bubble");
+      if(bubble) lastUser=bubble.textContent;
+      return;
+    }
+    if(!lastUser) return;
+    var body=d.querySelector(".dmsg-text"); if(!body) return;
+    var pill=d.querySelector(".dmsg-booked");
+    var r;
+    if(/español|espanol|speak english/i.test(lastUser)){ r={a:StudioDemo.switchText(),booked:null}; }
+    else if(pill&&/Booked|Cita confirmada/.test(pill.textContent)){
+      var cfg=studioConfig(), bt=(pill.textContent.match(/\d+:\d+ [AP]M/)||["10:30 AM"])[0];
+      r={a:DL("You're booked! "+cfg.service+" tomorrow at "+bt+" with "+cfg.biz+". I've sent your confirmation and I'll remind you the day before. Reply here anytime to reschedule or cancel — anything else I can do?",
+              "¡Ya quedó tu cita! "+cfg.service+" mañana a las "+bt+" en "+cfg.biz+". Te envié la confirmación y te recordaré el día anterior. Responde aquí cuando quieras para reprogramar o cancelar. ¿Algo más en lo que pueda ayudarte?"),
+         booked:DL("✓ Booked · "+cfg.service+" · tomorrow "+bt+" · confirmation sent",
+              "✓ Cita confirmada · "+cfg.service+" · mañana "+bt+" · confirmación enviada")};
+    }
+    else if(pill&&/✓ Held|✓ Apartado/.test(pill.textContent)){
+      var cfg2=studioConfig(), ht=(pill.textContent.match(/\d+:\d+ [AP]M/)||["10:30 AM"])[0];
+      r={a:DL("Perfect — I've held tomorrow at "+ht+" for "+cfg2.service.toLowerCase()+". To confirm it, what's your name and the best phone number for the confirmation text?",
+              "Perfecto — te aparté mañana a las "+ht+" para "+cfg2.service+". Para confirmarlo, ¿cuál es tu nombre y el mejor número de teléfono para enviarte la confirmación?"),
+         booked:DL("✓ Held · "+cfg2.service+" · tomorrow "+ht,"✓ Apartado · "+cfg2.service+" · mañana "+ht)};
+    }
+    else{ r=StudioDemo.replyFor(lastUser,{dry:true}); }
+    body.textContent=r.a;
+    if(r.booked){
+      if(!pill){ pill=document.createElement("span"); pill.className="dmsg-booked";
+        var actions=d.querySelector(".dmsg-actions");
+        if(actions) actions.parentNode.insertBefore(pill,actions); else body.parentNode.appendChild(pill); }
+      pill.textContent=r.booked;
+    }else if(pill){ pill.remove(); }
+  });
+}
+document.addEventListener("tai:chat-lang",function(){
+  retranslateDrawerThread();
+  applyDrawerLanguage();
+});
+document.querySelectorAll("[data-lang-btn]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(!window.StudioDemo) return;
+    var inDrawer=$("appDrawer").classList.contains("open");
+    StudioDemo.setLanguage(chatEs()?"en":"es",{announce:inDrawer?null:"main"});
+    if(inDrawer){
+      var gen=function(){ return {a:StudioDemo.switchText(),booked:null}; };
+      lastDrawerExchange={q:chatEs()?"Hablar español":"Speak English",gen:gen};
+      drawerAgentSay(StudioDemo.switchText(),null,gen);
+    }
+  });
+});
+
 function updateDrawer(){
   var cfg=studioConfig();
   $("drawerAgent").textContent=cfg.agent+" · "+cfg.biz;
@@ -5913,7 +6953,7 @@ function updateDrawer(){
   $("drawerService").textContent=cfg.service||"—";
   $("drawerOffer").textContent=cfg.offer||"—";
   var connected=document.querySelectorAll(".integ.on").length;
-  $("drawerSystems").textContent=connected+" connected";
+  $("drawerSystems").textContent=DL(connected+" connected",connected+" conectados");
   syncAuthUI();
   if(typeof leftIsOpen==="function"&&leftIsOpen()) syncLeftConfig();
 }
@@ -5922,17 +6962,17 @@ function syncStudioDrawer(){
   var drawer=$("appDrawer");
   drawer.style.setProperty("--drawer-accent",cfg.color||"#0284c7");
   $("drawerTitle").textContent=cfg.agent+" · "+cfg.biz;
-  $("drawerHeadSub").textContent="Admin Studio live demo · Online";
+  $("drawerHeadSub").textContent=DL("Admin Studio live demo · Online","Demostración en vivo de Admin Studio · En línea");
   $("drawerHeadAvatar").textContent=initial;
   $("drawerWelcomeAvatar").textContent=initial;
-  $("drawerWelcomeTitle").textContent="Hi, I’m "+cfg.agent+".";
-  $("drawerGreeting").textContent=cfg.greet;
-  $("drawerWelcomeMeta").textContent=cfg.biz+" · AI front desk";
+  $("drawerWelcomeTitle").textContent=DL("Hi, I’m "+cfg.agent+".","Hola, soy "+cfg.agent+".");
+  $("drawerGreeting").textContent=(window.StudioDemo&&StudioDemo.greetText)?StudioDemo.greetText():cfg.greet;
+  $("drawerWelcomeMeta").textContent=cfg.biz+DL(" · AI front desk"," · Recepción con IA");
   $("drawerServiceChip").textContent=cfg.service;
   $("drawerOfferChip").textContent=cfg.offer;
-  $("drawerToneChip").textContent=drawerToneLabel(cfg.tone);
-  $("drawerInput").placeholder="Message "+cfg.agent;
-  $("drawerInput").setAttribute("aria-label","Message "+cfg.agent);
+  $("drawerToneChip").textContent=chatEs()?drawerToneEs(cfg.tone):drawerToneLabel(cfg.tone);
+  $("drawerInput").placeholder=DL("Message "+cfg.agent,"Mensaje para "+cfg.agent);
+  $("drawerInput").setAttribute("aria-label",$("drawerInput").placeholder);
   document.querySelectorAll("#drawerMessages .dmsg-avatar").forEach(function(el){
     el.textContent=initial;
   });
@@ -5940,8 +6980,9 @@ function syncStudioDrawer(){
     el.textContent=cfg.agent;
   });
   var thinking=document.querySelector(".drawer-thinking-label");
-  if(thinking) thinking.textContent=cfg.agent+" is thinking";
+  if(thinking) thinking.textContent=DL(cfg.agent+" is thinking",cfg.agent+" está pensando…");
   updateDrawer();
+  applyDrawerLanguage();
 }
 window.__syncStudioDrawer=syncStudioDrawer;
 function drawerIsModal(){ return window.innerWidth<=1024; }
@@ -5971,14 +7012,15 @@ var LEFT_SECTIONS={
 function leftIsOpen(){ return $("leftDrawer").classList.contains("open"); }
 function showLeftSection(section){
   leftSection=section;
-  var titles={quick:"Quick actions",configure:"Configure this agent"};
+  var titles={quick:DL("Quick actions","Acciones rápidas"),configure:DL("Configure this agent","Configurar este agente")};
   var meta=LEFT_SECTIONS[section];
-  $("leftTitle").textContent=titles[section]||(meta?meta.title:"Quick actions");
+  var metaEs=chatEs()?LEFT_SECTION_ES[section]:null;
+  $("leftTitle").textContent=titles[section]||(metaEs?metaEs.title:(meta?meta.title:DL("Quick actions","Acciones rápidas")));
   $("leftSub").textContent=section==="quick"
-    ? "Admin Studio live demo"
-    : "Quick actions · Admin Studio live demo";
+    ? DL("Admin Studio live demo","Demostración en vivo de Admin Studio")
+    : DL("Quick actions · Admin Studio live demo","Acciones rápidas · Demostración en vivo de Admin Studio");
   $("leftBack").setAttribute("aria-label",
-    section==="quick"?"Close left drawer":"Back to quick actions");
+    section==="quick"?DL("Close left drawer","Cerrar el panel izquierdo"):DL("Back to quick actions","Volver a las acciones rápidas"));
   [["leftQuick",section==="quick"],["leftConfigure",section==="configure"],
    ["leftSection",!!meta]].forEach(function(pair){
     var el=$(pair[0]);
@@ -5987,7 +7029,7 @@ function showLeftSection(section){
   });
   if(meta){
     var box=$("leftSectionCards"); box.innerHTML="";
-    meta.cards.forEach(function(card){
+    (metaEs?metaEs.cards:meta.cards).forEach(function(card){
       var d=document.createElement("div"); d.className="left-card";
       var span=document.createElement("span");
       var b=document.createElement("b"); b.textContent=card[0];
@@ -5998,14 +7040,14 @@ function showLeftSection(section){
     if(section==="integrations"){
       var connected=document.querySelectorAll(".integ.on").length;
       var d=document.createElement("div"); d.className="left-card";
-      d.innerHTML="<span><b></b><small>Connected in the Integration center right now</small></span>";
-      d.querySelector("b").textContent=connected+" systems connected";
+      d.innerHTML="<span><b></b><small>"+DL("Connected in the Integration center right now","Conectados ahora mismo en el centro de integraciones")+"</small></span>";
+      d.querySelector("b").textContent=DL(connected+" systems connected",connected+" sistemas conectados");
       box.appendChild(d);
     }
     if(section==="login"&&user){
-      $("leftSectionAction").textContent="Signed in as "+user.name;
+      $("leftSectionAction").textContent=DL("Signed in as "+user.name,"Sesión iniciada como "+user.name);
     }else{
-      $("leftSectionAction").textContent=meta.action;
+      $("leftSectionAction").textContent=metaEs?metaEs.action:meta.action;
     }
     $("leftSectionAction").dataset.go=meta.go;
   }
@@ -6075,8 +7117,9 @@ LEFT_FIELDS.forEach(function(pair){
 $("lcTone").addEventListener("change",function(){
   $("fTone").value=this.value;
   syncStudioDrawer(); updateDrawer();
-  toast("info","Tone updated","The live demo agent will now sound "+
-    drawerToneLabel(this.value).toLowerCase()+".");
+  toast("info",DL("Tone updated","Tono actualizado"),
+    chatEs()?("El agente de la demostración ahora sonará con un tono "+drawerToneEs(this.value).toLowerCase()+".")
+            :("The live demo agent will now sound "+drawerToneLabel(this.value).toLowerCase()+"."));
 });
 (function buildLeftPresets(){
   var box=$("leftPresets");
@@ -6191,19 +7234,19 @@ function updateDrawerSend(){
   var btn=$("drawerSend"), input=$("drawerInput");
   btn.classList.toggle("streaming",!!drawerStreaming);
   btn.classList.toggle("ready",!!drawerStreaming||input.value.trim().length>0);
-  btn.setAttribute("aria-label",drawerStreaming?"Stop generating":"Send message");
-  btn.dataset.tip=drawerStreaming?"Stop generating":"Send message";
-  btn.dataset.tipDetail=drawerStreaming?"Stop the agent mid-reply":"Enter to send · Shift+Enter for a new line";
+  btn.setAttribute("aria-label",drawerStreaming?DL("Stop generating","Detener la respuesta"):DL("Send message","Enviar mensaje"));
+  btn.dataset.tip=drawerStreaming?DL("Stop generating","Detener la respuesta"):DL("Send message","Enviar mensaje");
+  btn.dataset.tipDetail=drawerStreaming?DL("Stop the agent mid-reply","Detén al agente en medio de su respuesta"):DL("Enter to send · Shift+Enter for a new line","Enter para enviar · Shift+Enter para una línea nueva");
   btn.removeAttribute("title");
 }
 function copyDrawerText(text){
-  function done(){ toast("success","Copied","Response copied to your clipboard."); }
+  function done(){ toast("success",DL("Copied","Copiado"),DL("Response copied to your clipboard.","La respuesta se copió al portapapeles.")); }
   function fallback(){
     var ta=document.createElement("textarea");
     ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
     document.body.appendChild(ta); ta.select();
     try{ document.execCommand("copy"); done(); }
-    catch(e){ toast("error","Copy failed","Select the response and copy it manually."); }
+    catch(e){ toast("error",DL("Copy failed","No se pudo copiar"),DL("Select the response and copy it manually.","Selecciona la respuesta y cópiala manualmente.")); }
     ta.remove();
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -6223,13 +7266,13 @@ function refreshDrawerRegen(){
   if(!bar) return;
   var regen=document.createElement("button");
   regen.type="button"; regen.className="dmsg-action drawer-regen";
-  regen.dataset.tip="Regenerate"; regen.dataset.tipDetail="Ask the agent to answer again";
-  regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>Regenerate';
+  regen.dataset.tip=DL("Regenerate","Regenerar"); regen.dataset.tipDetail=DL("Ask the agent to answer again","Pide al agente que responda otra vez");
+  regen.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>'+DL("Regenerate","Regenerar");
   regen.addEventListener("click",function(){
     if(drawerStreaming||!lastDrawerExchange) return;
     var gen=lastDrawerExchange.gen;
     last.remove();
-    toast("info","Regenerating response","Asking "+studioConfig().agent+" to answer again…");
+    toast("info",DL("Regenerating response","Regenerando la respuesta"),DL("Asking "+studioConfig().agent+" to answer again…","Pidiendo a "+studioConfig().agent+" que responda otra vez…"));
     var r=gen();
     drawerAgentSay(r.a,r.booked||null,gen);
   });
@@ -6261,9 +7304,9 @@ function addDrawerMsg(text,who,booked){
     var actions=document.createElement("div"); actions.className="dmsg-actions";
     var copy=document.createElement("button");
     copy.type="button"; copy.className="dmsg-action";
-    copy.dataset.tip="Copy response"; copy.dataset.tipDetail="Copy this answer to your clipboard";
-    copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
-    copy.addEventListener("click",function(){ copyDrawerText(text); });
+    copy.dataset.tip=DL("Copy response","Copiar respuesta"); copy.dataset.tipDetail=DL("Copy this answer to your clipboard","Copia esta respuesta al portapapeles");
+    copy.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'+DL("Copy","Copiar");
+    copy.addEventListener("click",function(){ copyDrawerText(body.textContent||text); });
     actions.appendChild(copy);
     main.appendChild(actions);
     d.appendChild(avatar); d.appendChild(main);
@@ -6281,7 +7324,7 @@ function finishDrawerStream(stopped){
   var text=st.shown||"";
   if(stopped&&!text.trim()){
     var cfg=studioConfig();
-    text="Stopped. Ask me anything else about "+cfg.biz+" — booking, pricing, hours, or Spanish.";
+    text=DL("Stopped. Ask me anything else about "+cfg.biz+" — booking, pricing, hours, or Spanish.","Detenido. Pregúntame lo que quieras sobre "+cfg.biz+": reservas, precios u horarios.");
   }
   addDrawerMsg(text,"agent",stopped?null:st.booked);
   updateDrawerSend(); scrollDrawerChat();
@@ -6290,7 +7333,7 @@ function stopDrawerStreaming(notify){
   if(!drawerStreaming) return;
   finishDrawerStream(true);
   if(notify!==false){
-    toast("info","Response stopped","Generation was stopped. Send another message whenever you are ready.");
+    toast("info",DL("Response stopped","Respuesta detenida"),DL("Generation was stopped. Send another message whenever you are ready.","La respuesta se detuvo. Envía otro mensaje cuando quieras."));
   }
 }
 function drawerAgentSay(text,booked,gen){
@@ -6301,10 +7344,10 @@ function drawerAgentSay(text,booked,gen){
   var t=document.createElement("div");
   t.className="drawer-thinking";
   t.setAttribute("role","status");
-  t.setAttribute("aria-label",cfg.agent+" is thinking");
+  t.setAttribute("aria-label",DL(cfg.agent+" is thinking",cfg.agent+" está pensando"));
   t.innerHTML=DRAWER_RING+'<span class="drawer-thinking-label"></span>'+
     '<span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
-  t.querySelector(".drawer-thinking-label").textContent=cfg.agent+" is thinking";
+  t.querySelector(".drawer-thinking-label").textContent=DL(cfg.agent+" is thinking",cfg.agent+" está pensando…");
   $("drawerMessages").appendChild(t);
   scrollDrawerChat();
   var st={el:t,shown:"",booked:booked||null,thinkTimer:null,timer:null};
@@ -6346,6 +7389,7 @@ function resetDrawerChat(notify){
     clearTimeout(st.thinkTimer); clearInterval(st.timer);
   }
   lastDrawerExchange=null;
+  if(window.StudioDemo&&StudioDemo.resetBooking) StudioDemo.resetBooking();
   $("drawerMessages").innerHTML="";
   $("drawerSuggestions").hidden=false;
   $("drawerInput").value="";
@@ -6353,26 +7397,35 @@ function resetDrawerChat(notify){
   drawerNearBottom=true;
   $("drawerThread").scrollTop=0; updateDrawerLatest();
   if(notify){
-    toast("info","New chat started","A fresh conversation with "+studioConfig().agent+" is ready in the drawer.");
+    toast("info",DL("New chat started","Chat nuevo iniciado"),DL("A fresh conversation with "+studioConfig().agent+" is ready in the drawer.","Una conversación nueva con "+studioConfig().agent+" está lista en el panel."));
   }
 }
 function drawerReply(text){
   if(window.StudioDemo&&StudioDemo.replyFor) return StudioDemo.replyFor(text);
   var cfg=studioConfig();
-  return {a:"Thanks — I can help with "+cfg.service.toLowerCase()+" at "+cfg.biz+". Right now we're running "+cfg.offer.toLowerCase()+"."};
+  return {a:DL("Thanks — I can help with "+cfg.service.toLowerCase()+" at "+cfg.biz+". Right now we're running "+cfg.offer.toLowerCase()+".","Gracias — puedo ayudarte con "+cfg.service+" en "+cfg.biz+". Ahora mismo tenemos esta oferta: «"+cfg.offer+"».")};
 }
 function askDrawerPrompt(index){
   if(drawerStreaming){
-    toast("info","Still answering","Stop the current response or wait for it to finish.");
+    toast("info",DL("Still answering","Todavía estoy respondiendo"),DL("Stop the current response or wait for it to finish.","Detén la respuesta actual o espera a que termine."));
     return;
   }
   var prompts=(window.StudioDemo&&StudioDemo.prompts)||[];
   var p=prompts[index];
   if(!p) return;
   $("drawerSuggestions").hidden=true;
-  addDrawerMsg(p.q,"user");
+  var userText=StudioDemo.promptQ(p);
+  addDrawerMsg(userText,"user");
+  if(p.langToggle){
+    StudioDemo.setLanguage(chatEs()?"en":"es",{announce:null});
+    var genL=function(){ return {a:StudioDemo.switchText(),booked:null}; };
+    lastDrawerExchange={q:userText,gen:genL};
+    drawerAgentSay(StudioDemo.switchText(),null,genL);
+    return;
+  }
+  if(index===0&&StudioDemo.startBooking) StudioDemo.startBooking();
   var gen=function(){ return {a:p.a(),booked:p.booked?p.booked():null}; };
-  lastDrawerExchange={q:p.q,gen:gen};
+  lastDrawerExchange={q:userText,gen:gen};
   var r=gen();
   drawerAgentSay(r.a,r.booked,gen);
 }
@@ -7042,7 +8095,11 @@ var SECTION_TIPS={
   community:["Community","Threads, replies and shared workflows"],
   faq:["FAQ","Answers to the common questions"],
   donate:["Donate","Support Theories AI"],
-  contact:["Book a demo","Talk to the team about your business"]
+  contact:["Book a demo","Talk to the team about your business"],
+  privacy:["Privacy Policy","What the demo does, what the service collects, and your rights"],
+  policy:["Terms & Policies","Acceptable use, AI disclosure, booking and refund policy"],
+  accessibility:["Accessibility","WCAG 2.2 AA target, keyboard, Spanish, and feedback"],
+  sitemap:["Sitemap","Every page and section, with answer-first summaries"]
 };
 document.querySelectorAll("#sideNav .side-item[data-section]").forEach(function(a){
   var tip=SECTION_TIPS[a.dataset.section];
@@ -7061,6 +8118,107 @@ document.querySelectorAll("[data-left-section]").forEach(function(b){
   setTip(b,names[b.dataset.leftSection]||"Quick action",detail);
 });
 setTip($("lcPresetSearch"),"Search business types","Filter the 35 configuration packs",true);
+var TIPS_ES={
+  menuBtn:["Menú lateral","Navegación, tus chats y todas las páginas"],
+  closeSide:["Cerrar el menú lateral","Ciérralo para ampliar la página"],
+  newChatSide:["Chat nuevo","Inicia una conversación nueva con el agente"],
+  newChatTop:["Chat nuevo","Inicia una conversación nueva con el agente"],
+  threadNewChat:["Chat nuevo","Limpia este hilo y empieza otra vez — los chats anteriores quedan en el menú lateral"],
+  drawerChatNew:["Chat nuevo","Inicia una conversación nueva en este panel"],
+  leftBack:["Volver","Volver a las acciones rápidas o cerrar el panel izquierdo"],
+  leftClose:["Cerrar el panel izquierdo","Volver a la demostración — conversación y configuración conservadas"],
+  leftBackLive:["Volver a la demostración","Volver al chat del panel derecho, intacto"],
+  modelBtn:["Theories AI","Opciones del espacio y de la vista"],
+  themeToggleTop:["Tema de día / noche","Cambia todo el sitio entre claro y oscuro"],
+  themeToggleSide:["Tema de día / noche","Cambia todo el sitio entre claro y oscuro"],
+  topLoginBtn:["Tu cuenta","Inicia sesión para el Blog y la Comunidad, o gestiona tu sesión"],
+  sideLoginBtn:["Tu cuenta","Inicia sesión para el Blog y la Comunidad, o gestiona tu sesión"],
+  profileBtn:["Espacio de trabajo","Opciones de vista y accesos de la cuenta"],
+  settingsBtn:["Ajustes","Opciones del espacio y de la vista"],
+  helpBtn:["Ayuda guiada","Una guía paso a paso del agente en vivo"],
+  liveHelpBtn:["Ayuda guiada","Una guía paso a paso del agente en vivo"],
+  drawerHelpBtn:["Ayuda guiada","Una guía paso a paso de esta demostración"],
+  drawerBtn:["Panel derecho","Abre el agente configurado estilo ChatGPT — sus acciones rápidas abren el panel izquierdo"],
+  plusBtn:["Más opciones","Acciones rápidas: chat nuevo, demostración, estudio y más"],
+  micBtn:["Entrada de voz","Habla con el agente en lugar de escribir"],
+  drawerMicBtn:["Entrada de voz","Habla con el agente en lugar de escribir"],
+  drawerBack:["Volver","Volver a Admin Studio — o al chat desde las acciones"],
+  drawerAppBtn:["Acciones rápidas","Abre el panel izquierdo en blanco y negro — las tarjetas de configuración viven solo allí"],
+  drawerPlusBtn:["Acciones rápidas","Abre el panel izquierdo en blanco y negro — las tarjetas de configuración viven solo allí"],
+  drawerClose:["Cerrar el panel","Tu conversación queda guardada en el panel"],
+  publishBtn:["Publicar y abrir la demostración","Publica tu configuración de Admin Studio y cárgala en el panel derecho"],
+  previewBtn:["Vista previa de la demostración","Prueba tu configuración en el panel derecho antes de publicar"],
+  chatLatest:["Ir al último","Vuelve al mensaje más reciente"],
+  drawerLatest:["Ir al último","Vuelve al mensaje más reciente"],
+  backTop:["Volver arriba","Regresa al inicio de la página"],
+  sheetClose:["Cerrar","Cierra este panel"],
+  drawerLogin:["Iniciar sesión","Inicia sesión para el Blog y la Comunidad"]
+};
+var SECTION_TIPS_ES={
+  "live-chat":["Chat de prueba en vivo","Prueba el agente en su propia página, desde este menú"],
+  home:["Inicio","Volver a la página principal"],
+  platform:["Lo que hace el agente","Responder, calificar, reservar, dar seguimiento, escalar"],
+  studio:["Admin Studio · demostración en vivo","Configura el agente y publica o previsualiza en el panel derecho"],
+  integrations:["Centro de integraciones","Conecta reservas, calendario, CRM, teléfono y pagos"],
+  how:["Cómo funciona","De la configuración al primer cliente atendido"],
+  calculator:["Calculadora de consultas perdidas","Descubre lo que las respuestas lentas te están costando"],
+  pilot:["Piloto de 30 días","Pruébalo con tus consultas reales durante 30 días"],
+  blog:["Blog","Historias y guías del equipo"],
+  community:["Comunidad","Hilos, respuestas y flujos compartidos"],
+  faq:["Preguntas frecuentes","Respuestas a las preguntas comunes"],
+  donate:["Donar","Apoya a Theories AI"],
+  contact:["Reservar una demostración","Habla con el equipo sobre tu negocio"],
+  privacy:["Política de privacidad","Qué hace la demostración, qué recoge el servicio y tus derechos"],
+  policy:["Términos y políticas","Uso aceptable, divulgación de IA, reservas y reembolsos"],
+  accessibility:["Accesibilidad","Meta WCAG 2.2 AA, teclado, español y comentarios"],
+  sitemap:["Mapa del sitio","Todas las páginas y secciones, con resúmenes directos"]
+};
+function helpEs(){ return !!(window.StudioDemo&&StudioDemo.isEs&&StudioDemo.isEs()); }
+function applyTips(){
+  var es=helpEs();
+  Object.keys(TIPS).forEach(function(id){
+    var tip=es&&TIPS_ES[id]?TIPS_ES[id]:TIPS[id];
+    setTip($(id),tip[0],tip[1]);
+  });
+  setTip($("composerInput"),es?"Escribe al agente":"Message the agent",
+    es?"Pregunta por reservas, precios u horarios — Enter para enviar"
+      :"Ask about booking, pricing, hours or Spanish — Enter to send",true);
+  setTip($("drawerInput"),es?"Escribe al agente":"Message the agent",
+    es?"Las respuestas usan tu configuración de Admin Studio — Enter para enviar"
+      :"Replies use your Admin Studio configuration — Enter to send",true);
+  setTip($("sideSearch"),es?"Buscar en el menú":"Search the menu",
+    es?"Filtra páginas, chats y sugerencias":"Filter pages, chats and prompts",true);
+  setTip($("presetSearch"),es?"Buscar tipos de negocio":"Search business types",
+    es?"Prueba «yoga», «hotel» o «email»":"Try “yoga”, “hotel” or “email”",true);
+  if(donateBtn) setTip(donateBtn,es?"Donar":"Donate",
+    es?"Apoya a Theories AI — abre la página de donaciones":"Support Theories AI — opens the donate page");
+  document.querySelectorAll("#sideNav .side-item[data-section]").forEach(function(a){
+    var tip=es&&SECTION_TIPS_ES[a.dataset.section]?SECTION_TIPS_ES[a.dataset.section]:SECTION_TIPS[a.dataset.section];
+    if(tip) setTip(a,tip[0],tip[1]);
+  });
+  document.querySelectorAll(".drawer-suggestion").forEach(function(b){
+    setTip(b,es?"Prueba este mensaje":"Try this prompt",
+      es?"Envíalo al agente con un toque":"Send it to the agent with one tap");
+  });
+  document.querySelectorAll("[data-left-section]").forEach(function(b){
+    var names=es
+      ? {configure:"Configurar este agente","live-chat":"Chat de prueba en vivo",
+         integrations:"Conectar un sistema","new-chat":"Chat nuevo",community:"Comunidad",
+         blog:"Blog",donate:"Donar",login:"Tu cuenta"}
+      : {configure:"Configure this agent","live-chat":"Live Test Chat",
+         integrations:"Connect a system","new-chat":"New chat",community:"Community",
+         blog:"Blog",donate:"Donate",login:"Your account"};
+    var detail=b.dataset.leftSection==="configure"
+      ? (es?"Las tarjetas de configuración viven solo en este panel izquierdo — los cambios actualizan la demostración al instante"
+           :"Configuration cards live only in this left drawer — edits update the live demo instantly")
+      : (es?"Muestra solo las tarjetas de esta sección aquí, en el panel izquierdo"
+           :"Shows only this section's cards here in the left drawer");
+    setTip(b,names[b.dataset.leftSection]||(es?"Acción rápida":"Quick action"),detail);
+  });
+  setTip($("lcPresetSearch"),es?"Buscar tipos de negocio":"Search business types",
+    es?"Filtra los 35 paquetes de configuración":"Filter the 35 configuration packs",true);
+}
+document.addEventListener("tai:chat-lang",applyTips);
 /* any remaining native titles become toolkit tooltips, never both */
 document.querySelectorAll("[title]").forEach(function(el){
   if(!el.dataset.tip) setTip(el,el.getAttribute("title"),null);
@@ -7159,6 +8317,8 @@ function lastActions(boxId,threadId){
 var MAIN_STEPS=[
   {target:["#quick","#composerInput"],title:"Start with a suggestion — or just ask",
    text:"Tap a suggestion chip to send it instantly, or type your own question about booking, pricing, hours, or Spanish. The agent answers from the business setup you picked."},
+  {target:["[data-lang-btn]"],title:"Speak Spanish anytime",
+   text:"Tap “Hablar español” and every chat message switches to Spanish — greeting, suggestions, booking, confirmations, help, and replies. Tap “Speak English” to switch fully back."},
   {target:["#composerInput"],title:"Type in the pinned composer",
    text:"The message box stays pinned at the bottom while the conversation scrolls above it — the page itself never fights you for the scroll. Enter sends, Shift+Enter adds a new line."},
   {target:["#sendBtn"],title:"Send — or stop mid-reply",
@@ -7179,6 +8339,8 @@ var MAIN_STEPS=[
 var DRAWER_STEPS=[
   {target:["#drawerSuggestions","#drawerInput"],title:"Start with a suggestion — or just ask",
    text:"Tap a suggestion to send it instantly, or type your own question. Replies always use your current Admin Studio configuration."},
+  {target:["[data-lang-btn]"],title:"Speak Spanish anytime",
+   text:"Tap “Hablar español” and every message in this demo switches to Spanish — greeting, suggestions, booking, confirmations, quick actions, help, and replies. Tap “Speak English” to switch fully back."},
   {target:["#drawerInput"],title:"Type in the pinned composer",
    text:"The composer stays pinned at the bottom of the drawer while the conversation scrolls above it. Enter sends, Shift+Enter adds a new line."},
   {target:["#drawerSend"],title:"Send — or stop mid-reply",
@@ -7193,6 +8355,48 @@ var DRAWER_STEPS=[
    text:"Back returns you to Admin Studio. Edit the fields, then publish or preview again — on desktop you can even keep editing while this drawer stays open and watch it update live."},
   {target:["#drawerHelpBtn"],title:"Help is always here",
    text:"Tap ? anytime to replay this tour. On desktop, hovering or tabbing to any icon also shows a short tooltip explaining it. You are ready to test the agent."}
+];
+var MAIN_STEPS_ES=[
+  {target:["#quick","#composerInput"],title:"Empieza con una sugerencia — o pregunta",
+   text:"Toca una sugerencia para enviarla al instante, o escribe tu pregunta sobre reservas, precios u horarios. El agente responde según la configuración de negocio que elegiste."},
+  {target:["[data-lang-btn]"],title:"Habla español cuando quieras",
+   text:"Toca «Hablar español» y todos los mensajes del chat cambian a español: saludo, sugerencias, reservas, confirmaciones, ayuda y respuestas. Toca «Speak English» para volver por completo al inglés."},
+  {target:["#composerInput"],title:"Escribe en el cuadro fijo",
+   text:"El cuadro de mensaje queda fijo abajo mientras la conversación se desplaza arriba — la página nunca pelea contigo por el desplazamiento. Enter envía, Shift+Enter añade una línea nueva."},
+  {target:["#sendBtn"],title:"Envía — o detén la respuesta",
+   text:"La flecha envía tu mensaje. Mientras el agente responde se convierte en un cuadrado para detenerlo. Si subes a leer mensajes anteriores, no te arrastrará hacia abajo: aparecerá el botón azul «Último» para volver al mensaje más reciente."},
+  {target:[lastActions("chat","chat")],title:"Copia o regenera cualquier respuesta",
+   text:"Debajo de cada respuesta del agente puedes copiarla o regenerarla para que el agente responda otra vez de otra manera."},
+  {target:["#threadNewChat","#newChatTop","#newChatSide"],title:"Inicia un chat nuevo cuando quieras",
+   text:"Esto limpia el hilo para una conversación nueva. Tus chats anteriores quedan en el menú lateral, en «Chats»: toca uno para reabrirlo o la × para eliminarlo."},
+  {target:["#drawerBtn"],title:"Abre el panel derecho",
+   text:"Esto abre el agente configurado en un panel derecho estilo ChatGPT. Sus acciones rápidas abren un panel izquierdo en blanco y negro: las tarjetas de «Configurar este agente» viven solo allí, nunca dentro del panel derecho."},
+  {target:["#publishBtn",'#sideNav .side-item[data-section="studio"]',"#menuBtn","#drawerBtn"],
+   title:"Publica o previsualiza desde Admin Studio",
+   text:"En Admin Studio editas las palabras, el servicio, la oferta y el tono, y eliges «Publish & open demo» o «Preview live demo». El agente carga en el panel derecho; desde allí, las acciones rápidas abren el panel izquierdo, donde las tarjetas de configuración actualizan la demostración en vivo."},
+  {target:['#sideNav .side-item[data-section="home"]',"#modelBtn","#menuBtn"],
+   title:"Vuelve al inicio cuando quieras",
+   text:"«Home» en el menú lateral (la hamburguesa en móvil) te lleva de vuelta a la página principal. «Live Test Chat» en ese mismo menú reabre esta página con tu conversación y configuración conservadas."}
+];
+var DRAWER_STEPS_ES=[
+  {target:["#drawerSuggestions","#drawerInput"],title:"Empieza con una sugerencia — o pregunta",
+   text:"Toca una sugerencia para enviarla al instante, o escribe tu pregunta. Las respuestas siempre usan tu configuración actual de Admin Studio."},
+  {target:["[data-lang-btn]"],title:"Habla español cuando quieras",
+   text:"Toca «Hablar español» y todos los mensajes de esta demostración cambian a español: saludo, sugerencias, reservas, confirmaciones, acciones rápidas, ayuda y respuestas. Toca «Speak English» para volver por completo al inglés."},
+  {target:["#drawerInput"],title:"Escribe en el cuadro fijo",
+   text:"El cuadro queda fijo abajo del panel mientras la conversación se desplaza arriba. Enter envía, Shift+Enter añade una línea nueva."},
+  {target:["#drawerSend"],title:"Envía — o detén la respuesta",
+   text:"La flecha envía. Mientras el agente responde se convierte en un cuadrado para detenerlo. Sube a releer y la respuesta no te arrastrará hacia abajo: toca el botón azul «Último» para volver al mensaje más reciente."},
+  {target:[lastActions("drawerMessages","drawerThread")],title:"Copia o regenera cualquier respuesta",
+   text:"Debajo de cada respuesta del agente puedes copiarla o regenerarla para que el agente responda otra vez."},
+  {target:["#drawerChatNew"],title:"Inicia un chat nuevo",
+   text:"Esto reinicia el panel con una conversación nueva y la misma configuración: saludo, sugerencias y todo."},
+  {target:["#drawerAppBtn","#drawerPlusBtn"],title:"Las acciones rápidas abren el panel izquierdo",
+   text:"Toca las acciones rápidas y entra un panel izquierdo en blanco y negro. Las tarjetas de «Configurar este agente» viven solo allí: edita tipo de negocio, palabras, servicio, oferta, tono y color, y esta demostración se actualiza al instante. Volver o cerrar te regresa aquí con tu conversación conservada."},
+  {target:["#drawerBack"],title:"Volver a Admin Studio",
+   text:"«Volver» te regresa a Admin Studio. Edita los campos y publica o previsualiza otra vez: en computadora incluso puedes seguir editando con este panel abierto y ver cómo se actualiza en vivo."},
+  {target:["#drawerHelpBtn"],title:"La ayuda siempre está aquí",
+   text:"Toca ? cuando quieras para repetir esta guía. En computadora, pasar el cursor o tabular hasta cualquier ícono también muestra una explicación breve. Ya estás listo para probar el agente."}
 ];
 function positionTour(){
   if(!tourOpen) return;
@@ -7230,7 +8434,14 @@ function renderTourStep(){
   $("tourTitle").textContent=step.title;
   $("tourText").textContent=step.text;
   body.classList.add("tour-swap");
-  $("tourCount").textContent="Step "+(tourIndex+1)+" of "+tourSteps.length;
+  $("tourCount").textContent=helpEs()
+    ? "Paso "+(tourIndex+1)+" de "+tourSteps.length
+    : "Step "+(tourIndex+1)+" of "+tourSteps.length;
+  var badge=document.querySelector(".tour-badge");
+  if(badge) badge.textContent=helpEs()?"Ayuda guiada":"Guided help";
+  $("tourSkip").textContent=helpEs()?"Saltar la guía":"Skip tour";
+  $("tourBack").textContent=helpEs()?"Atrás":"Back";
+  $("tourClose").setAttribute("aria-label",helpEs()?"Cerrar la ayuda guiada":"Close guided help");
   var dots=$("tourDots"); dots.innerHTML="";
   tourSteps.forEach(function(_,i){
     var d=document.createElement("i");
@@ -7239,13 +8450,14 @@ function renderTourStep(){
     dots.appendChild(d);
   });
   $("tourBack").disabled=tourIndex===0;
-  $("tourNext").textContent=tourIndex===tourSteps.length-1?"Finish":"Next";
+  $("tourNext").textContent=tourIndex===tourSteps.length-1
+    ? (helpEs()?"Terminar":"Finish") : (helpEs()?"Siguiente":"Next");
   positionTour();
 }
 function openTour(opener){
   hideTip();
   tourInDrawer=$("appDrawer").classList.contains("open");
-  tourSteps=tourInDrawer?DRAWER_STEPS:MAIN_STEPS;
+  tourSteps=helpEs()?(tourInDrawer?DRAWER_STEPS_ES:MAIN_STEPS_ES):(tourInDrawer?DRAWER_STEPS:MAIN_STEPS);
   tourIndex=0; tourOpener=opener||document.activeElement; tourOpen=true;
   document.body.classList.add("help-seen");
   document.body.classList.toggle("tour-in-drawer",tourInDrawer);
@@ -7265,8 +8477,9 @@ function closeTour(finished){
   card.classList.remove("show"); hl.classList.remove("show");
   document.body.classList.remove("tour-in-drawer");
   setTimeout(function(){ card.hidden=true; hl.hidden=true; },reduced?0:320);
-  if(finished&&window.TAI) TAI.toast("success","You are ready",
-    "Try a suggestion, or type your own message to the agent.");
+  if(finished&&window.TAI) TAI.toast("success",helpEs()?"Ya estás listo":"You are ready",
+    helpEs()?"Prueba una sugerencia o escribe tu propio mensaje al agente."
+           :"Try a suggestion, or type your own message to the agent.");
   if(tourOpener&&tourOpener.focus){
     try{ tourOpener.focus({preventScroll:true}); }catch(e){ tourOpener.focus(); }
   }
