@@ -11,7 +11,9 @@ export async function createApp(): Promise<NestExpressApplication> {
   app.setGlobalPrefix("v1");
   app.enableShutdownHooks();
   app.enableCors({ origin: true }); // widget cross-origin; key auth + rate limit guard it
-  app.useBodyParser("json", { limit: "256kb" });
+  app.useBodyParser("json", { limit: "256kb",
+    verify: (req: any, _res: any, buf: Buffer) => { req.rawBody = buf.toString("utf8"); } });
+  app.useBodyParser("urlencoded", { limit: "256kb", extended: false });
   app.getHttpAdapter().getInstance().disable("x-powered-by");
   await app.init();
   return app;

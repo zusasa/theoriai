@@ -66,8 +66,32 @@ function providerError(res: TransportResponse, what: string): AdapterResult {
   return { ok: false, errorCode: `provider_http_${res.status}`, errorMessage: String(message).slice(0, 500), providerRequestId: res.requestId };
 }
 
+/** Test-only in-memory Google transport (acceptance E2E). Enabled only
+ *  with NODE_ENV=test + GOOGLE_MOCK_TRANSPORT=1; config rejects it in
+ *  production. Production always uses real HTTP above. */
+export const mockGoogleTransport: Transport = async (url, init) => {
+  if (url.includes("oauth2.googleapis.com/token")) {
+    if ((init.body ?? "").includes("revoked-token"))
+      return { status: 400, body: { error: "invalid_grant", error_description: "Token has been expired or revoked." } };
+    return { status: 200, body: { access_token: "test-access", refresh_token: "test-refresh", scope: "" } };
+  }
+  if (url.includes("/userinfo"))
+    return { status: 200, body: { sub: "test-google-sub", email: "owner@brightdental.example" } };
+  if (init.method === "GET" && url.includes("/events"))
+    return { status: 200, body: { items: [] } };
+  if (init.method === "POST" && url.includes("/events"))
+    return { status: 201, body: { id: "test-event-1", status: "confirmed",
+      htmlLink: "https://calendar.google.com/test-event-1" } };
+  if (url.includes("/messages/send"))
+    return { status: 200, body: { id: "test-msg-1", threadId: "test-thread-1" } };
+  if (url.includes("/messages"))
+    return { status: 200, body: { messages: [], resultSizeEstimate: 0 } };
+  return { status: 404, body: { error: { message: "mock: unknown url" } } };
+};
 export class GoogleAdapter {
-  constructor(private transport: Transport = fetchTransport) {}
+  constructor(private transport: Transport =
+    process.env.NODE_ENV === "test" && process.env.GOOGLE_MOCK_TRANSPORT === "1"
+      ? mockGoogleTransport : fetchTransport) {}
 
   async refreshAccessToken(creds: GoogleCredentials): Promise<{ accessToken: string } | AdapterResult> {
     const res = await this.transport(TOKEN_URL, {

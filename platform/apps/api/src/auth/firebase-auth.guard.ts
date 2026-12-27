@@ -5,7 +5,7 @@ import { getAuth } from "firebase-admin/auth";
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest();
     if (process.env.AUTH_DISABLED === "true" && process.env.NODE_ENV !== "production") {
-      req.user = { uid: req.headers["x-dev-user-id"] ?? "dev-user", email: req.headers["x-dev-email"] ?? "dev@sheszo.local", emailVerified: true };
+      req.user = { uid: req.headers["x-dev-user-id"] ?? "dev-user", email: req.headers["x-dev-email"] ?? "dev@sheszo.local", emailVerified: req.headers["x-dev-email-verified"] !== "false" };
       return true;
     }
     const header = String(req.headers.authorization ?? "");

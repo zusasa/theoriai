@@ -63,3 +63,11 @@ Phase 3 Connector Engine (Permission & Execution Engine — agent requests, back
 - Connector framework: Connector/Connection/Tool/Permission distinct; registry (duplicate/unknown throw); Google Calendar+Gmail live code, UNKNOWN_TOOL, Zod-validated inputs and provider responses; integration catalog 22 entries (3 available, rest planned).
 - Phase 4: businesses layer, channel endpoints (widget hashed key, webhook secret), deterministic rule-based runtime EN/ES, unified inbox + WebSocket realtime, leads, bookings (availability, reschedule/cancel, idempotency, pending_calendar until provider confirms — never claimed confirmed without it), escalations, analytics (real SQL metrics), workflows (trigger/delay/action, retry/cancel/history; missed-call text-back + reminders templates via API), embeddable widget.js.
 - Deploy: Cloud Functions 2nd gen entrypoint apps/api/src/functions.ts (api onRequest + workflowTick schedule), firebase.json platform codebase beside prototype; deploy needs Romello Firebase access — not deployed. Local Docker dev unchanged.
+
+## V1 / three-panel / onboarding / embed
+See STRUCTURE.md section and docs/sheszo-platform/{THREE_PANEL_AUDIT,EMBED_CDN}.md.
+E2E: `node scripts/v1-e2e.mjs` (embedded Postgres; 71 checks). Env: Twilio,
+Stripe price ids, PUBLIC_BASE_URL, PUBLIC_WIDGET_URL in `.env.example`.
+Firestore rules baseline in repo root (demoLeads only; not deployed).
+Firebase Emulator/rules tests not run (no emulator dependency added);
+rules are deny-by-default with validated demoLeads create + own-user profile.

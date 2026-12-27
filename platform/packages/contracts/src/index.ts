@@ -144,7 +144,7 @@ export type PermissionLevel = z.infer<typeof PermissionLevel>;
 export const PERMISSION_RANK: Record<PermissionLevel, number> = { read: 0, write: 1, destructive: 2, financial: 3 };
 export const ApprovalPolicy = z.enum(["auto", "always", "never"]);
 export type ApprovalPolicy = z.infer<typeof ApprovalPolicy>;
-export const ConnectionProvider = z.enum(["google"]);
+export const ConnectionProvider = z.enum(["google","twilio"]);
 export type ConnectionProvider = z.infer<typeof ConnectionProvider>;
 export const ConnectionStatus = z.enum(["pending", "connected", "disconnected", "error"]);
 export type ConnectionStatus = z.infer<typeof ConnectionStatus>;
@@ -156,7 +156,7 @@ const GoogleScope = z.string().regex(/^https:\/\/www\.googleapis\.com\/auth\/[a-
 export const CreateConnection = z.object({
   provider: ConnectionProvider.default("google"),
   accountLabel: z.string().trim().min(1).max(120),
-  scopes: z.array(GoogleScope).max(20).default([]),
+  scopes: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
   // Optional manually supplied refresh token (owner/admin only). Encrypted
   // into the vault envelope on write; never returned by any endpoint.
   // Normal path is the OAuth start/callback flow.
@@ -220,6 +220,7 @@ export const CalendarCreateEventInput = z.object({
   start: z.object({ dateTime: IsoDateTime, timeZone: Timezone.optional() }).strict(),
   end: z.object({ dateTime: IsoDateTime, timeZone: Timezone.optional() }).strict(),
   attendees: z.array(z.string().trim().toLowerCase().email()).max(50).default([]),
+  bookingId: z.string().uuid().optional(), // links provider confirmation back to the booking
 }).strict().refine((v) => v.start.dateTime < v.end.dateTime, "start must be before end");
 export const GmailSearchMessagesInput = z.object({
   query: z.string().trim().min(1).max(500),
@@ -284,7 +285,7 @@ export const CreateBooking = z.object({
 export type CreateBooking = z.infer<typeof CreateBooking>;
 export const CreateWorkflow = z.object({
   name: z.string().trim().min(1).max(120),
-  trigger: z.enum(["missed_call","appointment_reminder","lead_qualified","booking_created","manual"]),
+  trigger: z.enum(["missed_call","missed_inquiry","appointment_reminder","lead_qualified","booking_created","manual"]),
   conditions: z.record(z.string(), z.unknown()).default({}),
   delayMinutes: z.number().int().min(0).max(10080).default(0),
   action: z.enum(["send_message","escalate","create_task"]),
@@ -305,3 +306,84 @@ export const RescheduleBooking = z.object({
   startsAt: z.string().datetime({ offset: true }),
   durationMinutes: z.number().int().min(5).max(1440).optional(),
 }).strict();
+
+// ---- V1 completion: SMS, pause switches, billing, regulated review ----
+export const PhoneE164 = z.string().regex(/^\+[1-9][0-9]{6,14}$/, "phone must be E.164 (+1...)");
+export const TwilioSendSmsInput = z.object({
+  to: PhoneE164,
+  body: z.string().trim().min(1).max(1600),
+  purpose: z.enum(["transactional","marketing","follow_up"]).default("transactional"),
+}).strict();
+export type TwilioSendSmsInput = z.infer<typeof TwilioSendSmsInput>;
+TOOL_INPUT_SCHEMAS["twilio.send_sms"] = TwilioSendSmsInput;
+export const SetPaused = z.object({
+  paused: z.boolean(), reason: z.string().trim().max(300).optional(),
+}).strict();
+export type SetPaused = z.infer<typeof SetPaused>;
+export const BillingPlan = z.enum(["pilot","growth","multi_location"]);
+export type BillingPlan = z.infer<typeof BillingPlan>;
+export const SubscriptionStatus = z.enum(["trial","active","past_due","canceled"]);
+export type SubscriptionStatus = z.infer<typeof SubscriptionStatus>;
+export const CreateCheckoutSession = z.object({
+  plan: BillingPlan,
+  successUrl: z.string().url(), cancelUrl: z.string().url(),
+}).strict();
+export type CreateCheckoutSession = z.infer<typeof CreateCheckoutSession>;
+export const RequestCapabilityReview = z.object({
+  vertical: PilotVertical.exclude(["other"]),
+  capability: z.string().trim().min(2).max(80),
+}).strict();
+export const DecideCapabilityReview = z.object({
+  decision: z.enum(["approved","rejected"]),
+  note: z.string().trim().max(500).optional(),
+}).strict();
+export const SmsOptOutInput = z.object({ phone: PhoneE164 }).strict();
+
+// ---- Three-panel: Test Live Chat + Developer embed ----
+export const TestChatMessage = z.object({
+  text: z.string().trim().min(1).max(4000),
+  language: Language.optional(),
+  source: z.enum(["draft","published"]).default("draft"),
+  conversationId: z.string().uuid().optional(),
+  customerName: z.string().trim().max(120).optional(),
+  customerContact: z.string().trim().max(200).optional(),
+}).strict();
+export type TestChatMessage = z.infer<typeof TestChatMessage>;
+export const CreateInstallation = z.object({
+  allowedOrigins: z.array(z.string().url()).max(20).default([]),
+}).strict();
+
+// ---- Onboarding (7 steps, persisted + resumable) ----
+export const OnboardingProfile = z.object({
+  businessName: z.string().trim().min(2).max(120),
+  website: z.string().url().optional().or(z.literal("")),
+  industry: PilotVertical,
+  email: z.string().trim().toLowerCase().email(),
+  phone: PhoneE164,
+  description: z.string().trim().max(1000).optional(),
+  timezone: Timezone.default("America/New_York"),
+}).strict();
+export type OnboardingProfile = z.infer<typeof OnboardingProfile>;
+export const OnboardingChatConfig = z.object({
+  displayName: z.string().trim().min(1).max(60),
+  welcomeMessage: z.string().trim().min(1).max(500),
+  logoUrl: z.string().url().optional().or(z.literal("")),
+  brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0ea5e9"),
+  position: z.enum(["bottom-right","bottom-left"]).default("bottom-right"),
+  greetingEn: z.string().trim().min(1).max(500),
+  greetingEs: z.string().trim().min(1).max(500),
+  openHour: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("09:00"),
+  closeHour: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("17:00"),
+  humanAvailability: z.string().trim().max(300).optional(),
+}).strict();
+export type OnboardingChatConfig = z.infer<typeof OnboardingChatConfig>;
+export const OnboardingStep = z.object({
+  step: z.number().int().min(1).max(7),
+  data: z.record(z.string(), z.unknown()).default({}),
+}).strict();
+export const CreateOnboardingBusiness = z.object({
+  idempotencyKey: z.string().min(8).max(200),
+  profile: OnboardingProfile,
+  chatConfig: OnboardingChatConfig,
+}).strict();
+export type CreateOnboardingBusiness = z.infer<typeof CreateOnboardingBusiness>;

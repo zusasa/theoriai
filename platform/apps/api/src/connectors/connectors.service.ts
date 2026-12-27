@@ -18,6 +18,7 @@ import {
 import { CredentialVault, type CredentialEnvelope } from "./vault";
 import { GoogleAdapter, GOOGLE_DEFAULT_SCOPES, type AdapterResult } from "./google-adapter";
 import { googleRegistry } from "./connector";
+import { TwilioAdapter, type TwilioCredentials } from "./twilio-adapter";
 
 // Credential envelope columns are deliberately never selected into API rows.
 const CONNECTION_COLS = `id,organization_id,provider,account_label,external_account_id,status,scopes,
@@ -39,6 +40,7 @@ const APPROVAL_COLS = "id,organization_id,execution_request_id,status,requested_
 @Injectable() export class ConnectorsService {
   private readonly vault = new CredentialVault();
   private readonly adapter = new GoogleAdapter();
+  private readonly twilio = new TwilioAdapter();
   private readonly config = loadConfig();
   constructor(private db: DatabaseService) {}
 
@@ -251,6 +253,16 @@ const APPROVAL_COLS = "id,organization_id,execution_request_id,status,requested_
       if (PERMISSION_RANK[grant.permission_level as PermissionLevel] < PERMISSION_RANK[tool.permission_level as PermissionLevel])
         throw new ForbiddenException(
           `Grant permission ${grant.permission_level} is below tool requirement ${tool.permission_level} for ${input.toolName}`);
+      if (input.toolName === "twilio.send_sms") {
+        const sms = validatedInput as { to: string; purpose?: string };
+        if (sms.purpose && sms.purpose !== "transactional") {
+          const optedOut = (await c.query(
+            `SELECT 1 FROM sms_opt_outs WHERE organization_id=$1 AND phone_e164=$2
+               AND opted_back_in_at IS NULL`, [orgId, sms.to])).rows[0];
+          if (optedOut) throw new ForbiddenException(
+            `Recipient has opted out of SMS (STOP); ${sms.purpose} texts are blocked`);
+        }
+      }
       const recent = await c.query(
         `SELECT count(*)::int AS n FROM execution_requests
          WHERE connection_id=$1 AND requested_at > now() - interval '1 minute'`, [input.connectionId]);
@@ -301,7 +313,10 @@ const APPROVAL_COLS = "id,organization_id,execution_request_id,status,requested_
          FROM connections WHERE organization_id=$1 AND id=$2`, [orgId, execution.connection_id]);
       return r.rows[0] ?? null;
     });
-    if (!creds || creds.status !== "connected" || !creds.credential_ciphertext) {
+    const provider = execution.tool_name.split(".")[0];
+    if (provider === "twilio") {
+      result = await this.runTwilio(orgId, execution, validatedInput, creds);
+    } else if (!creds || creds.status !== "connected" || !creds.credential_ciphertext) {
       result = { ok: false, errorCode: "credential_missing",
         errorMessage: "Connection has no vaulted credential; reconnect the account" };
     } else if (!this.config.googleOAuth.clientId || !this.config.googleOAuth.clientSecret) {
@@ -350,11 +365,69 @@ const APPROVAL_COLS = "id,organization_id,execution_request_id,status,requested_
         [orgId, execution.connection_id, execution.id, execution.tool_name,
          result.ok ? "tool_execution_succeeded" : "tool_execution_failed",
          JSON.stringify({ permissionLevel: execution.permission_level })]);
+      // Token lifecycle: refresh success/failure + revocation monitoring.
+      if (result.ok) {
+        await c.query("UPDATE connections SET last_refresh_at=now(),last_error=NULL,updated_at=now() WHERE id=$1",
+          [execution.connection_id]);
+      } else if (/invalid_grant|revoked|provider_http_401/.test(result.errorCode + " " + (result.errorMessage ?? ""))) {
+        await c.query(
+          `UPDATE connections SET status='error',revoked_at=now(),last_error=$2,updated_at=now() WHERE id=$1`,
+          [execution.connection_id, (result.errorMessage ?? result.errorCode ?? "revoked").slice(0, 500)]);
+      } else if (result.errorCode) {
+        await c.query("UPDATE connections SET last_error=$2,updated_at=now() WHERE id=$1",
+          [execution.connection_id, (result.errorMessage ?? result.errorCode).slice(0, 500)]);
+      }
+      // Booking provider confirmation: only a succeeded calendar create
+      // confirms the booking; confirmation message + outbox follow.
+      const bookingId = (execution.input as any)?.bookingId as string | undefined;
+      if (result.ok && execution.tool_name === "google_calendar.create_event" && bookingId) {
+        const bk = (await c.query(
+          `UPDATE bookings SET status='confirmed',calendar_execution_id=$3,updated_at=now()
+           WHERE organization_id=$1 AND id=$2 AND status IN ('requested','pending_calendar')
+           RETURNING id,conversation_id,customer_contact,starts_at`,
+          [orgId, bookingId, execution.id])).rows[0];
+        if (bk) {
+          await c.query(
+            `INSERT INTO outbox_events(organization_id,topic,payload,dedupe_key)
+             VALUES($1,'booking.confirmation',$2,$3)
+             ON CONFLICT (organization_id,dedupe_key) DO NOTHING`,
+            [orgId, JSON.stringify({ bookingId: bk.id, conversationId: bk.conversation_id,
+              contact: bk.customer_contact, startsAt: bk.starts_at,
+              providerEventId: (result.output as any)?.eventId ?? null }),
+             `booking-confirmation:${bk.id}`]);
+          await audit(c, orgId, userId, "booking.confirmed", "booking", bk.id,
+            { executionId: execution.id });
+        }
+      }
       await audit(c, orgId, userId, result.ok ? "execution.succeeded" : "execution.failed",
         "execution_request", execution.id,
         { toolName: execution.tool_name, errorCode: result.errorCode ?? null });
       return row;
     });
+  }
+
+  /** Twilio send: vaulted JSON credential {accountSid,authToken,fromNumber}
+   *  on the connection, else platform env pilot number. Honest failure when
+   *  neither is configured. */
+  private async runTwilio(orgId: string, execution: any, validatedInput: unknown, creds: any): Promise<AdapterResult> {
+    let twilioCreds: TwilioCredentials | null = null;
+    if (creds?.status === "connected" && creds.credential_ciphertext) {
+      try {
+        const plain = this.vault.decrypt({
+          ciphertext: creds.credential_ciphertext, iv: creds.credential_iv, tag: creds.credential_tag,
+          keyVersion: creds.credential_key_version, algorithm: creds.credential_algorithm,
+        }, orgId, execution.connection_id);
+        const parsed = JSON.parse(plain);
+        if (parsed.accountSid && parsed.authToken && parsed.fromNumber) twilioCreds = parsed;
+      } catch { /* fall through to env / honest failure */ }
+    }
+    if (!twilioCreds && this.config.twilio.accountSid && this.config.twilio.authToken && this.config.twilio.fromNumber)
+      twilioCreds = { accountSid: this.config.twilio.accountSid,
+        authToken: this.config.twilio.authToken, fromNumber: this.config.twilio.fromNumber };
+    if (!twilioCreds)
+      return { ok: false, errorCode: "twilio_not_configured",
+        errorMessage: "Twilio is not configured: vault a Twilio credential on the connection or set TWILIO_ACCOUNT_SID/AUTH_TOKEN/FROM_NUMBER" };
+    return this.twilio.sendSms(validatedInput, twilioCreds);
   }
 
   async listExecutions(user: AuthUser, orgId: string) {

@@ -4,6 +4,7 @@ import type { PoolClient } from "pg";
 import {
   AgentConfigDocument, CreateBooking, CreateChannelEndpoint, InboundMessage,
   ReplyConversation, RescheduleBooking, UpdateConversation, UpdateLead, CreateWorkflow, TriggerWorkflow,
+  TestChatMessage, CreateInstallation,
   type AuthUser, type Language,
 } from "@sheszo/contracts";
 import { DatabaseService } from "../database/database.service";
@@ -13,8 +14,8 @@ import { emitInbox } from "./inbox-events";
 import { detectLanguage, initialState, runtimeStep, RUNTIME_TEMPLATES, type RuntimeState } from "./runtime";
 
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
-const ENDPOINT_COLS = "id,organization_id,business_id,location_id,agent_config_id,channel,name,external_ref,is_active,created_at,updated_at,(public_key_hash IS NOT NULL) AS has_public_key";
-const CONV_COLS = "id,organization_id,business_id,location_id,agent_config_id,channel_endpoint_id,channel,external_id,customer_name,customer_contact,language,status,assigned_user_id,state,last_message_at,created_at,updated_at";
+const ENDPOINT_COLS = "id,organization_id,business_id,location_id,agent_config_id,channel,name,external_ref,is_active,is_paused,created_at,updated_at,(public_key_hash IS NOT NULL) AS has_public_key";
+const CONV_COLS = "id,organization_id,business_id,location_id,agent_config_id,channel_endpoint_id,channel,external_id,customer_name,customer_contact,language,status,assigned_user_id,state,is_test,test_config_source,last_message_at,created_at,updated_at";
 const LEAD_COLS = "id,organization_id,business_id,location_id,conversation_id,name,contact,service_id,status,answers,language,created_at,updated_at";
 const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id,lead_id,service_id,customer_name,customer_contact,starts_at,ends_at,status,calendar_execution_id,resource_label,notes,created_at,updated_at";
 
@@ -40,13 +41,16 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
     if (!r.rows[0]) throw new BadRequestException("Organization has no business");
     return r.rows[0].id;
   }
-  /** Published effective config document for a config id (override merges base). */
-  private async publishedDoc(c: PoolClient, configId: string | null): Promise<{ doc: AgentConfigDocument; configId: string } | null> {
+  /** Effective config document (draft or published; override merges base). */
+  private async configDoc(c: PoolClient, configId: string | null,
+    source: "draft" | "published" = "published"): Promise<{ doc: AgentConfigDocument; configId: string } | null> {
     if (!configId) return null;
     const cfg = (await c.query("SELECT id,kind,base_config_id FROM agent_configs WHERE id=$1", [configId])).rows[0];
     if (!cfg) return null;
     const ver = async (id: string) => (await c.query(
-      "SELECT config FROM agent_config_versions WHERE config_id=$1 AND status='published'", [id])).rows[0]?.config;
+      "SELECT config FROM agent_config_versions WHERE config_id=$1 AND status=$2", [id, source])).rows[0]?.config
+      ?? (source === "draft" ? (await c.query(
+        "SELECT config FROM agent_config_versions WHERE config_id=$1 AND status='published'", [id])).rows[0]?.config : undefined);
     const own = await ver(cfg.id);
     if (!own) return null;
     if (cfg.kind === "override" && cfg.base_config_id) {
@@ -80,32 +84,62 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
   }
 
   // ---- inbound handling (gateway + runtime) ----
-  private async handleInbound(c: PoolClient, endpoint: any, input: InboundMessage) {
+  /** Public entry for provider webhooks (Twilio) that resolved the endpoint. */
+  async handleProviderInbound(c: PoolClient, endpoint: any, input: InboundMessage) {
+    return this.handleInbound(c, endpoint, input);
+  }
+  private async handleInbound(c: PoolClient, endpoint: any, input: InboundMessage,
+    opts: { isTest?: boolean; configSource?: "draft" | "published"; conversationId?: string } = {}) {
     const orgId = endpoint.organization_id as string;
     const externalId = input.conversationExternalId ?? input.externalId ?? null;
-    let conv = externalId ? (await c.query(
-      `SELECT ${CONV_COLS} FROM conversations WHERE channel_endpoint_id=$1 AND external_id=$2`, [endpoint.id, externalId])).rows[0] : null;
+    let conv = opts.conversationId ? (await c.query(
+      `SELECT ${CONV_COLS} FROM conversations WHERE id=$1 AND organization_id=$2 AND is_test`,
+      [opts.conversationId, orgId])).rows[0] : externalId ? (await c.query(
+      `SELECT ${CONV_COLS} FROM conversations WHERE channel_endpoint_id=$1 AND external_id=$2 AND NOT is_test`, [endpoint.id, externalId])).rows[0] : null;
+    if (opts.conversationId && !conv) throw new NotFoundException("Test conversation not found");
     const isFirst = !conv;
     const language: Language = input.language ?? detectLanguage(input.text, (conv?.language as Language) ?? "en");
     if (!conv) {
       conv = (await c.query(
-        `INSERT INTO conversations(organization_id,business_id,location_id,agent_config_id,channel_endpoint_id,channel,external_id,customer_name,customer_contact,language,state)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING ${CONV_COLS}`,
-        [orgId, endpoint.business_id, endpoint.location_id, endpoint.agent_config_id, endpoint.id, endpoint.channel,
-         externalId, input.customerName ?? null, input.customerContact ?? null, language, JSON.stringify(initialState())])).rows[0];
+        `INSERT INTO conversations(organization_id,business_id,location_id,agent_config_id,channel_endpoint_id,channel,external_id,customer_name,customer_contact,language,state,is_test,test_config_source)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING ${CONV_COLS}`,
+        [orgId, endpoint.business_id, endpoint.location_id, endpoint.agent_config_id, endpoint.id ?? null, endpoint.channel,
+         externalId, input.customerName ?? null, input.customerContact ?? null, language,
+         JSON.stringify(initialState()), !!opts.isTest, opts.isTest ? (opts.configSource ?? "draft") : null])).rows[0];
     }
     await c.query("INSERT INTO messages(organization_id,conversation_id,direction,sender,body,language) VALUES($1,$2,'inbound','customer',$3,$4)",
       [orgId, conv.id, input.text, language]);
-    await this.usage(c, orgId, "message.inbound", { channel: endpoint.channel, conversationId: conv.id });
+    if (!opts.isTest) await this.usage(c, orgId, "message.inbound", { channel: endpoint.channel, conversationId: conv.id });
 
-    const published = await this.publishedDoc(c, endpoint.agent_config_id);
+    // Pause switches: channel paused = record only; org/agent paused = no
+    // automated response, hand to humans via escalation + inbox.
+    const pause = (await c.query(
+      `SELECT o.is_paused AS org_paused, COALESCE(a.is_paused,false) AS agent_paused
+       FROM organizations o LEFT JOIN agent_configs a ON a.id=$2 WHERE o.id=$1`,
+      [orgId, endpoint.agent_config_id])).rows[0] ?? {};
+    if (!opts.isTest && (endpoint.is_paused || pause.org_paused || pause.agent_paused)) {
+      const reason = endpoint.is_paused ? "channel_paused" : pause.org_paused ? "organization_paused" : "agent_paused";
+      if (!endpoint.is_paused) {
+        await c.query("INSERT INTO escalations(organization_id,conversation_id,trigger,summary) VALUES($1,$2,'low_confidence',$3)",
+          [orgId, conv.id, `Automated responses paused (${reason}); human follow-up required`]);
+        await c.query("UPDATE conversations SET status='escalated',last_message_at=now(),updated_at=now() WHERE id=$1", [conv.id]);
+      } else {
+        await c.query("UPDATE conversations SET last_message_at=now(),updated_at=now() WHERE id=$1", [conv.id]);
+      }
+      await this.enqueueMissedInquiryWorkflows(c, orgId, conv, input);
+      const freshPaused = (await c.query(`SELECT ${CONV_COLS} FROM conversations WHERE id=$1`, [conv.id])).rows[0];
+      emitInbox(orgId, { type: "message", conversationId: conv.id, escalated: !endpoint.is_paused });
+      return { conversation: freshPaused, reply: null, language, escalated: !endpoint.is_paused,
+        lead: null, booking: null, paused: true, pauseReason: reason };
+    }
+    const published = await this.configDoc(c, endpoint.agent_config_id, opts.isTest ? (opts.configSource ?? "draft") : "published");
     let reply: string; let escalated = false; let booking: any = null; let lead: any = null;
     if (!published) {
       reply = language === "es"
         ? "Gracias por su mensaje. Un miembro del equipo le responderá pronto."
         : "Thank you for your message. A team member will reply shortly.";
       escalated = true;
-      await c.query("INSERT INTO escalations(organization_id,conversation_id,trigger,summary) VALUES($1,$2,'low_confidence',$3)",
+      if (!opts.isTest) await c.query("INSERT INTO escalations(organization_id,conversation_id,trigger,summary) VALUES($1,$2,'low_confidence',$3)",
         [orgId, conv.id, "No published agent config on channel endpoint"]);
     } else {
       const state = (conv.state ?? initialState()) as RuntimeState;
@@ -113,10 +147,10 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
       reply = outcome.reply;
       if (outcome.escalate) {
         escalated = true;
-        await c.query("INSERT INTO escalations(organization_id,conversation_id,trigger,summary) VALUES($1,$2,$3,$4)",
+        if (!opts.isTest) await c.query("INSERT INTO escalations(organization_id,conversation_id,trigger,summary) VALUES($1,$2,$3,$4)",
           [orgId, conv.id, outcome.escalate, input.text.slice(0, 500)]);
       }
-      if (outcome.leadReady && !outcome.state.leadCreated) {
+      if (outcome.leadReady && !outcome.state.leadCreated && !opts.isTest) {
         lead = (await c.query(
           `INSERT INTO leads(organization_id,business_id,location_id,conversation_id,name,contact,service_id,status,answers,language)
            VALUES($1,$2,$3,$4,$5,$6,$7,'qualified',$8,$9) RETURNING ${LEAD_COLS}`,
@@ -126,7 +160,15 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
         outcome.state.leadCreated = true;
         await this.usage(c, orgId, "lead.qualified", { leadId: lead.id });
       }
-      if (outcome.bookingAt) {
+      if (outcome.bookingAt && opts.isTest) {
+        // Sandboxed: record the simulated booking on test state only.
+        (outcome.state as any).simulatedBookingAt = outcome.bookingAt.toISOString();
+        (outcome.state as any).simulatedLead = true;
+        booking = { simulated: true, startsAt: outcome.bookingAt.toISOString(),
+          serviceId: outcome.state.serviceId ?? null, status: "simulated" };
+        lead = { simulated: true, serviceId: outcome.state.serviceId ?? null,
+          answers: outcome.state.answers, status: "simulated" };
+      } else if (outcome.bookingAt) {
         const svc = published.doc.services.find((s) => s.id === outcome.state.serviceId);
         const duration = svc?.durationMinutes ?? 60;
         const conflict = await this.bookingConflict(c, orgId, conv.location_id, outcome.bookingAt, duration, published.doc, conv.location_id);
@@ -154,12 +196,31 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
       await c.query("UPDATE conversations SET status='escalated',last_message_at=now(),updated_at=now() WHERE id=$1", [conv.id]);
     await c.query("INSERT INTO messages(organization_id,conversation_id,direction,sender,body,language) VALUES($1,$2,'outbound','agent',$3,$4)",
       [orgId, conv.id, reply, language]);
-    await this.usage(c, orgId, "message.outbound", { channel: endpoint.channel, conversationId: conv.id });
+    if (!opts.isTest) await this.usage(c, orgId, "message.outbound", { channel: endpoint.channel, conversationId: conv.id });
+    if (escalated && !opts.isTest) await this.enqueueMissedInquiryWorkflows(c, orgId, conv, input);
     const fresh = (await c.query(`SELECT ${CONV_COLS} FROM conversations WHERE id=$1`, [conv.id])).rows[0];
     emitInbox(orgId, { type: "message", conversationId: conv.id, escalated });
-    return { conversation: fresh, reply, language, escalated, lead, booking };
+    return { conversation: fresh, reply, language, escalated, lead, booking, isTest: !!opts.isTest };
   }
 
+  /** Missed-inquiry / missed-call text-back: enqueue runs for active,
+   *  unpaused workflows; delivery goes through the outbox (SMS opt-out
+   *  enforced at send time). Deduped per conversation+workflow. */
+  private async enqueueMissedInquiryWorkflows(c: PoolClient, orgId: string, conv: any, input: InboundMessage) {
+    const contact = input.customerContact ?? conv.customer_contact;
+    if (!contact || !/^\+[1-9][0-9]{6,14}$/.test(contact)) return;
+    const wfs = (await c.query(
+      `SELECT id,delay_minutes FROM workflows WHERE organization_id=$1 AND is_active AND NOT is_paused
+         AND trigger IN ('missed_call','missed_inquiry')`, [orgId])).rows;
+    for (const wf of wfs) {
+      await c.query(
+        `INSERT INTO workflow_runs(organization_id,workflow_id,conversation_id,run_at,input,idempotency_key)
+         VALUES($1,$2,$3,now() + ($4 || ' minutes')::interval,$5,$6)
+         ON CONFLICT (organization_id,idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING`,
+        [orgId, wf.id, conv.id, String(wf.delay_minutes),
+         JSON.stringify({ contact, via: "missed_inquiry" }), `missed:${wf.id}:${conv.id}`]);
+    }
+  }
   private async bookingConflict(c: PoolClient, orgId: string, locationId: string | null, startsAt: Date, duration: number,
     doc?: AgentConfigDocument, _loc?: string | null): Promise<boolean> {
     const endsAt = new Date(startsAt.getTime() + duration * 60000);
@@ -224,11 +285,11 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
     return visible === null ? { sql: "", params: [] as unknown[] }
       : { sql: " AND (location_id IS NULL OR location_id = ANY($2::uuid[]))", params: [visible] };
   }
-  async listConversations(user: AuthUser, orgId: string, status?: string) {
+  async listConversations(user: AuthUser, orgId: string, status?: string, includeTest = false) {
     return withOrg(this.db, user, orgId, "read_only", async (c, userId, role) => {
       const f = await this.locationFilter(c, orgId, userId, role);
       const params: unknown[] = [orgId, ...f.params];
-      let sql = `SELECT ${CONV_COLS} FROM conversations WHERE organization_id=$1${f.sql.replace("$2", `$${params.length}`)}`;
+      let sql = `SELECT ${CONV_COLS} FROM conversations WHERE organization_id=$1${includeTest ? "" : " AND NOT is_test"}${f.sql.replace("$2", `$${params.length}`)}`;
       if (status) { params.push(status); sql += ` AND status=$${params.length}`; }
       return (await c.query(`${sql} ORDER BY last_message_at DESC LIMIT 200`, params)).rows;
     });
@@ -303,7 +364,7 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
         const existing = (await c.query(`SELECT ${BOOKING_COLS} FROM bookings WHERE organization_id=$1 AND idempotency_key=$2`, [orgId, input.idempotencyKey])).rows[0];
         if (existing) return { ...existing, idempotentReplay: true };
       }
-      const published = input.agentConfigId ? await this.publishedDoc(c, input.agentConfigId) : null;
+      const published = input.agentConfigId ? await this.configDoc(c, input.agentConfigId) : null;
       const svc = published?.doc.services.find((s) => s.id === input.serviceId);
       const duration = svc?.durationMinutes ?? input.durationMinutes;
       const startsAt = new Date(input.startsAt);
@@ -364,7 +425,7 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
     return withOrg(this.db, user, orgId, "read_only", async (c) => {
       const since = new Date(Date.now() - Math.min(Math.max(days, 1), 365) * 86400000).toISOString();
       const q = async (sql: string) => (await c.query(sql, [orgId, since])).rows[0];
-      const conv = await q("SELECT count(*)::int inquiries FROM conversations WHERE organization_id=$1 AND created_at>=$2");
+      const conv = await q("SELECT count(*)::int inquiries FROM conversations WHERE organization_id=$1 AND NOT is_test AND created_at>=$2");
       const leads = await q("SELECT count(*) FILTER (WHERE status IN ('qualified','booked','converted'))::int qualified, count(*)::int total FROM leads WHERE organization_id=$1 AND created_at>=$2");
       const bookings = await q("SELECT count(*) FILTER (WHERE status='confirmed')::int confirmed, count(*) FILTER (WHERE status='pending_calendar')::int pending_calendar, count(*)::int total FROM bookings WHERE organization_id=$1 AND created_at>=$2");
       const esc = await q("SELECT count(*)::int escalations FROM escalations WHERE organization_id=$1 AND created_at>=$2");
@@ -372,7 +433,7 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
       const resp = await q(`SELECT COALESCE(AVG(EXTRACT(EPOCH FROM (o.created_at - i.created_at))),0)::float AS avg_first_response_seconds
         FROM messages i JOIN LATERAL (SELECT created_at FROM messages WHERE conversation_id=i.conversation_id
           AND direction='outbound' AND created_at>=i.created_at ORDER BY created_at LIMIT 1) o ON true
-        WHERE i.organization_id=$1 AND i.direction='inbound' AND i.created_at>=$2`);
+        WHERE i.organization_id=$1 AND i.direction='inbound' AND i.created_at>=$2 AND i.conversation_id IN (SELECT id FROM conversations WHERE NOT is_test)`);
       return { days, inquiries: conv.inquiries, qualifiedLeads: leads.qualified, totalLeads: leads.total,
         confirmedBookings: bookings.confirmed, pendingCalendarBookings: bookings.pending_calendar,
         totalBookings: bookings.total, escalations: esc.escalations, followUpsSent: follow.follow_ups,
@@ -401,7 +462,7 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
   async triggerWorkflow(user: AuthUser, orgId: string, workflowId: string, body: unknown) {
     const input = parseBody(TriggerWorkflow, body ?? {});
     return withOrg(this.db, user, orgId, "staff", async (c, userId) => {
-      const wf = (await c.query("SELECT * FROM workflows WHERE organization_id=$1 AND id=$2 AND is_active", [orgId, uuidParam(workflowId, "workflow id")])).rows[0];
+      const wf = (await c.query("SELECT * FROM workflows WHERE organization_id=$1 AND id=$2 AND is_active AND NOT is_paused", [orgId, uuidParam(workflowId, "workflow id")])).rows[0];
       if (!wf) throw new NotFoundException("Active workflow not found");
       if (input.idempotencyKey) {
         const existing = (await c.query("SELECT * FROM workflow_runs WHERE organization_id=$1 AND idempotency_key=$2", [orgId, input.idempotencyKey])).rows[0];
@@ -436,7 +497,8 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
     return withOrg(this.db, user, orgId, "staff", async (c) => {
       const due = (await c.query(
         `SELECT r.*, w.action, w.action_config, w.name AS workflow_name FROM workflow_runs r
-         JOIN workflows w ON w.id=r.workflow_id
+         JOIN workflows w ON w.id=r.workflow_id AND w.is_active AND NOT w.is_paused
+         JOIN organizations o ON o.id=r.organization_id AND NOT o.is_paused
          WHERE r.organization_id=$1 AND r.status='pending' AND r.run_at<=now()
          ORDER BY r.run_at LIMIT 50 FOR UPDATE OF r SKIP LOCKED`, [orgId])).rows;
       const results: any[] = [];
@@ -448,9 +510,27 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
             const conv = (await c.query("SELECT language FROM conversations WHERE id=$1", [run.conversation_id])).rows[0];
             const text = conv?.language === "es" ? run.action_config.messageEs : run.action_config.messageEn;
             if (!text) throw new Error("Workflow has no message configured for conversation language");
-            await c.query("INSERT INTO messages(organization_id,conversation_id,direction,sender,body,language) VALUES($1,$2,'outbound','agent',$3,$4)",
-              [orgId, run.conversation_id, text, conv.language]);
-            output = { messageSent: true, channelNote: "Recorded in inbox; provider delivery requires channel connector" };
+            const convFull = (await c.query("SELECT channel,customer_contact FROM conversations WHERE id=$1", [run.conversation_id])).rows[0];
+            const msgRow = (await c.query(
+              `INSERT INTO messages(organization_id,conversation_id,direction,sender,body,language,delivery_status)
+               VALUES($1,$2,'outbound','agent',$3,$4,'queued') RETURNING id`,
+              [orgId, run.conversation_id, text, conv.language])).rows[0];
+            const wantSms = run.action_config.channel === "sms" || convFull?.channel === "sms"
+              || run.input?.via === "missed_inquiry";
+            const to = run.input?.contact ?? convFull?.customer_contact;
+            if (wantSms && to && /^\+[1-9][0-9]{6,14}$/.test(to)) {
+              await c.query(
+                `INSERT INTO outbox_events(organization_id,topic,payload,dedupe_key)
+                 VALUES($1,'sms.send',$2,$3)
+                 ON CONFLICT (organization_id,dedupe_key) DO NOTHING`,
+                [orgId, JSON.stringify({ to, body: text, purpose: "follow_up",
+                  conversationId: run.conversation_id, messageId: msgRow.id }),
+                 `sms:workflow-run:${run.id}`]);
+              output = { messageSent: true, smsQueued: true };
+            } else {
+              await c.query("UPDATE messages SET delivery_status='recorded' WHERE id=$1", [msgRow.id]);
+              output = { messageSent: true, channelNote: "Recorded in inbox; no SMS contact/channel for provider delivery" };
+            }
           } else if (run.action === "escalate") {
             if (!run.conversation_id) throw new Error("escalate workflow run has no conversation");
             await c.query("INSERT INTO escalations(organization_id,conversation_id,trigger,summary) VALUES($1,$2,'workflow',$3)",
@@ -478,6 +558,192 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
     });
   }
 
+
+  // ---- Test Live Chat (isolated sandbox) ----
+  async testMessage(user: AuthUser, orgId: string, configId: string, body: unknown) {
+    const input = parseBody(TestChatMessage, body);
+    return withOrg(this.db, user, orgId, "staff", async (c) => {
+      const cfg = (await c.query(
+        "SELECT id,location_id FROM agent_configs WHERE organization_id=$1 AND id=$2",
+        [orgId, uuidParam(configId, "agent config id")])).rows[0];
+      if (!cfg) throw new NotFoundException("Agent config not found");
+      const businessId = await this.businessId(c, orgId);
+      const endpoint = { id: null, organization_id: orgId, business_id: businessId,
+        location_id: cfg.location_id, agent_config_id: cfg.id, channel: "website_widget",
+        is_paused: false };
+      return this.handleInbound(c, endpoint,
+        { text: input.text, language: input.language,
+          customerName: input.customerName, customerContact: input.customerContact },
+        { isTest: true, configSource: input.source, conversationId: input.conversationId });
+    });
+  }
+  /** Explicit promotion: the ONLY way test side effects become real. */
+  async promoteTestConversation(user: AuthUser, orgId: string, conversationId: string) {
+    return withOrg(this.db, user, orgId, "staff", async (c, userId) => {
+      const conv = (await c.query(`SELECT ${CONV_COLS} FROM conversations
+        WHERE organization_id=$1 AND id=$2 AND is_test`,
+        [orgId, uuidParam(conversationId, "conversation id")])).rows[0];
+      if (!conv) throw new NotFoundException("Test conversation not found");
+      const state = conv.state ?? {};
+      const lead = (await c.query(
+        `INSERT INTO leads(organization_id,business_id,location_id,conversation_id,name,contact,service_id,status,answers,language)
+         VALUES($1,$2,$3,$4,$5,$6,$7,'qualified',$8,$9) RETURNING ${LEAD_COLS}`,
+        [orgId, conv.business_id, conv.location_id, conv.id, conv.customer_name,
+         conv.customer_contact, state.serviceId ?? null,
+         JSON.stringify(state.answers ?? {}), conv.language])).rows[0];
+      let booking = null;
+      if (state.simulatedBookingAt) {
+        const startsAt = new Date(state.simulatedBookingAt);
+        if (await this.bookingConflict(c, orgId, conv.location_id, startsAt, 60))
+          throw new ConflictException("Simulated booking time is no longer available");
+        booking = (await c.query(
+          `INSERT INTO bookings(organization_id,business_id,location_id,conversation_id,lead_id,service_id,customer_name,customer_contact,starts_at,ends_at,status,notes)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'pending_calendar','Promoted from Test Live Chat') RETURNING ${BOOKING_COLS}`,
+          [orgId, conv.business_id, conv.location_id, conv.id, lead.id, state.serviceId ?? null,
+           conv.customer_name, conv.customer_contact, startsAt.toISOString(),
+           new Date(startsAt.getTime() + 3600000).toISOString()])).rows[0];
+      }
+      await this.audit(c, orgId, userId, "test_conversation.promoted", "conversation", conv.id,
+        { leadId: lead.id, bookingId: booking?.id ?? null });
+      return { lead, booking };
+    });
+  }
+
+  // ---- Developer panel: installations, embed snippet, shareable chat ----
+  private installationView(row: any, baseUrl: string) {
+    const apiBase = baseUrl.replace(/\/$/, "");
+    const widgetUrl = process.env.PUBLIC_WIDGET_URL ?? `${apiBase}/v1/widget.js`;
+    const business = row.slug ?? row.public_id;
+    const color = row.brand_color ?? "#0ea5e9";
+    return { ...row, widgetUrl,
+      embedSnippet: `<script src="${widgetUrl}" data-business="${business}" data-color="${color}" data-sheszo-install="${row.public_id}" data-api="${apiBase}/v1" async></script>`,
+      shareableChatUrl: `${apiBase}/v1/chat/${row.public_id}`,
+    };
+  }
+  async createInstallation(user: AuthUser, orgId: string, endpointId: string, body: unknown, baseUrl: string) {
+    const input = parseBody(CreateInstallation, body ?? {});
+    return withOrg(this.db, user, orgId, "admin", async (c, userId) => {
+      const endpoint = (await c.query(
+        "SELECT id FROM channel_endpoints WHERE organization_id=$1 AND id=$2",
+        [orgId, uuidParam(endpointId, "endpoint id")])).rows[0];
+      if (!endpoint) throw new NotFoundException("Channel endpoint not found");
+      const publicId = `shz_${randomBytes(12).toString("hex")}`;
+      const orgSlug = (await c.query("SELECT slug FROM organizations WHERE id=$1", [orgId])).rows[0]?.slug;
+      const r = await c.query(
+        `INSERT INTO channel_installations(organization_id,channel_endpoint_id,public_id,slug,allowed_origins,created_by)
+         VALUES($1,$2,$3,$4,$5,$6)
+         ON CONFLICT (channel_endpoint_id) DO UPDATE
+           SET allowed_origins=EXCLUDED.allowed_origins,is_enabled=true,updated_at=now(),
+               slug=COALESCE(channel_installations.slug,EXCLUDED.slug)
+         RETURNING id,organization_id,channel_endpoint_id,public_id,slug,allowed_origins,is_enabled,created_at,updated_at`,
+        [orgId, endpointId, publicId, orgSlug ?? null, input.allowedOrigins, userId]);
+      await this.audit(c, orgId, userId, "channel_installation.created", "channel_installation", r.rows[0].id);
+      return this.installationView(r.rows[0], baseUrl);
+    });
+  }
+  async getInstallation(user: AuthUser, orgId: string, endpointId: string, baseUrl: string) {
+    return withOrg(this.db, user, orgId, "staff", async (c) => {
+      const r = (await c.query(
+        `SELECT id,organization_id,channel_endpoint_id,public_id,slug,allowed_origins,is_enabled,created_at,updated_at
+         FROM channel_installations WHERE organization_id=$1 AND channel_endpoint_id=$2`,
+        [orgId, uuidParam(endpointId, "endpoint id")])).rows[0];
+      if (!r) throw new NotFoundException("No installation for this endpoint yet");
+      return this.installationView(r, baseUrl);
+    });
+  }
+  private async resolveInstallation(c: PoolClient, publicId: string) {
+    await c.query("SELECT set_config('app.public_install_id',$1,true)", [publicId]);
+    const inst = (await c.query(
+      `SELECT id,organization_id,channel_endpoint_id,public_id,slug FROM channel_installations
+       WHERE (public_id=$1 OR slug=$1) AND is_enabled`, [publicId])).rows[0];
+    if (!inst) throw new NotFoundException("Chat link not found");
+    await this.db.setTenant(c, inst.organization_id, inst.organization_id, true);
+    const endpoint = (await c.query(`SELECT ${ENDPOINT_COLS} FROM channel_endpoints
+      WHERE id=$1 AND is_active`, [inst.channel_endpoint_id])).rows[0];
+    if (!endpoint) throw new NotFoundException("Chat channel is not active");
+    return { inst, endpoint };
+  }
+  /** Public shareable chat: routing id only, no internal-data credential. */
+  async publicChatMessage(publicId: string, body: unknown) {
+    this.rateLimit(`chat:${publicId}`);
+    const input = parseBody(InboundMessage, body);
+    return this.db.tx(async (c) => {
+      const { endpoint } = await this.resolveInstallation(c, publicId);
+      // Visitor session token is hashed server-side before storage.
+      const session = input.conversationExternalId ?? input.externalId;
+      const hashed = session ? sha256(session) : undefined;
+      return this.handleInbound(c, endpoint,
+        { ...input, externalId: hashed, conversationExternalId: hashed });
+    });
+  }
+  /** Polling fallback for employee replies (visitor session scoped). */
+  async publicChatMessages(publicId: string, session: string | undefined) {
+    if (!session) throw new BadRequestException("session is required");
+    this.rateLimit(`chat-poll:${publicId}`, 240);
+    return this.db.tx(async (c) => {
+      const { endpoint } = await this.resolveInstallation(c, publicId);
+      const conv = (await c.query(
+        `SELECT id,status FROM conversations WHERE channel_endpoint_id=$1 AND external_id=$2 AND NOT is_test`,
+        [endpoint.id, sha256(session)])).rows[0];
+      if (!conv) return { messages: [], status: "new" };
+      const messages = (await c.query(
+        `SELECT id,direction,sender,body,language,delivery_status,created_at
+         FROM messages WHERE conversation_id=$1 ORDER BY created_at LIMIT 200`, [conv.id])).rows;
+      return { conversationId: conv.id, status: conv.status, messages };
+    });
+  }
+  /** Developer-panel verify-installation: per-check results, real probes. */
+  async verifyInstallation(user: AuthUser, orgId: string, endpointId: string, baseUrl: string) {
+    const checks: { name: string; ok: boolean; detail: string }[] = [];
+    const view = await this.getInstallation(user, orgId, endpointId, baseUrl).catch((e: any) => {
+      checks.push({ name: "installation_record", ok: false, detail: e.message }); return null;
+    });
+    if (!view) return { ok: false, checks };
+    checks.push({ name: "installation_record", ok: true, detail: `public_id ${view.public_id}` });
+    checks.push({ name: "script_url", ok: !!view.widgetUrl,
+      detail: view.widgetUrl + (process.env.PUBLIC_WIDGET_URL ? "" : " (API-served; cdn.sheszo.app not deployed)") });
+    checks.push({ name: "installation_enabled", ok: view.is_enabled === true,
+      detail: view.is_enabled ? "published" : "not published yet" });
+    const cfg = await this.publicChatConfig(view.public_id).catch((e: any) => null);
+    checks.push({ name: "business_active_and_config", ok: !!cfg,
+      detail: cfg ? `${cfg.businessName} / ${cfg.agentName}` : "public config not reachable (unpublished?)" });
+    checks.push({ name: "agent_published", ok: cfg?.published === true,
+      detail: cfg?.published ? "published config live" : "agent config is draft-only; publish in Admin Studio" });
+    checks.push({ name: "api_reachable", ok: true, detail: "verify endpoint executed against live API + DB" });
+    // Init ping + isolated test conversation through the real runtime.
+    try {
+      const endpoint = await withOrg(this.db, user, orgId, "staff", async (c) =>
+        (await c.query("SELECT agent_config_id FROM channel_endpoints WHERE organization_id=$1 AND id=$2",
+          [orgId, endpointId])).rows[0]);
+      if (endpoint?.agent_config_id) {
+        const test = await this.testMessage(user, orgId, endpoint.agent_config_id,
+          { text: "Installation verification ping", source: "published" });
+        checks.push({ name: "init_ping_test_conversation", ok: !!test.reply,
+          detail: test.reply ? "isolated test conversation answered" : "no reply (paused/unpublished)" });
+      } else checks.push({ name: "init_ping_test_conversation", ok: false, detail: "endpoint has no agent config" });
+    } catch (e: any) {
+      checks.push({ name: "init_ping_test_conversation", ok: false, detail: e.message });
+    }
+    return { ok: checks.every((c) => c.ok), checks, installation: view };
+  }
+  async publicChatConfig(publicId: string) {
+    return this.db.tx(async (c) => {
+      const { endpoint } = await this.resolveInstallation(c, publicId);
+      const published = await this.configDoc(c, endpoint.agent_config_id);
+      const biz = (await c.query(
+        "SELECT name,welcome_message,logo_url,brand_color,chat_position FROM businesses WHERE id=$1",
+        [endpoint.business_id])).rows[0];
+      return { businessName: published?.doc.businessName ?? biz?.name ?? endpoint.name,
+        agentName: published?.doc.agentName ?? "Assistant",
+        greeting: published?.doc.greeting ?? (biz?.welcome_message
+          ? { en: biz.welcome_message, es: biz.welcome_message } : null),
+        languages: published?.doc.languages ?? ["en"],
+        logoUrl: biz?.logo_url ?? null, brandColor: biz?.brand_color ?? "#0ea5e9",
+        position: biz?.chat_position ?? "bottom-right",
+        published: !!published };
+    });
+  }
+
   /** Public widget branding/config from published agent config. */
   async widgetConfig(publicKey: string) {
     return this.db.tx(async (c) => {
@@ -485,7 +751,7 @@ const BOOKING_COLS = "id,organization_id,business_id,location_id,conversation_id
       const endpoint = (await c.query(`SELECT ${ENDPOINT_COLS} FROM channel_endpoints WHERE public_key_hash=$1 AND is_active`, [sha256(publicKey)])).rows[0];
       if (!endpoint) throw new UnauthorizedException("Invalid widget key");
       await this.db.setTenant(c, endpoint.organization_id, endpoint.organization_id, true);
-      const published = await this.publishedDoc(c, endpoint.agent_config_id);
+      const published = await this.configDoc(c, endpoint.agent_config_id);
       return {
         businessName: published?.doc.businessName ?? endpoint.name,
         agentName: published?.doc.agentName ?? "Assistant",

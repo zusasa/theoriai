@@ -52,3 +52,22 @@ First milestone: one business type configured end-to-end — inquiry answered EN
 Domain, Stripe/pricing approval, legal/banking/tax, budget, pilot customers, outreach authority.
 
 Pilot verticals locked 2026-12-27, in order: 1) home service contractors, 2) lawyers, 3) yoga studios, 4) dental practices. Lawyers: intake/qualification/booking only, no legal advice. Dental: scheduling/reminders/intake, no diagnosis/treatment advice, escalate clinical questions.
+
+## V1 completion + three-panel + onboarding + embed (local, not pushed/deployed)
+- Migrations 0014 (pause/SMS/Stripe/outbox/provider-events/monitoring/regulated
+  reviews), 0015 (test isolation + installations), 0016 (onboarding progress +
+  business branding), 0017 (embed slug resolution).
+- API modules: `v1/` (pause, Twilio webhook, Stripe billing, outbox,
+  monitoring, capability reviews), `onboarding/` (server-side business
+  creation), channels test-live-chat + developer embed + verify-installation.
+- Admin Studio tabs: Test Live Chat, Developer embed (verify), Users,
+  Onboarding (7 steps).
+- Widget loader API-served `/v1/widget.js`, `data-business` slug routing;
+  cdn.sheszo.app NOT deployed — owner DNS/hosting steps in
+  `docs/sheszo-platform/EMBED_CDN.md`. Audit: `THREE_PANEL_AUDIT.md`.
+- Roadmap: V1 working front desk (this), V2 phone/WhatsApp/social/CRM/
+  payments expansion, V3 developer marketplace/enterprise. Implementation
+  order step "Prisma" superseded: raw SQL + RLS kept (Romello confirmed).
+- Verified: Jest 28/28, Next.js + API builds, Postgres E2E 71/71
+  (`platform/scripts/v1-e2e.mjs`: Bright Dental, production list, three-panel,
+  onboarding, embed). Live Google/Twilio/Stripe/Firebase steps owner-dependent.

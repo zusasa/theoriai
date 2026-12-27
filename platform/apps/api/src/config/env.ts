@@ -1,4 +1,8 @@
 export interface GoogleOAuthConfig { clientId?: string; clientSecret?: string; redirectUri?: string }
+export interface TwilioConfig { accountSid?: string; authToken?: string; fromNumber?: string; webhookBaseUrl?: string }
+export interface StripeConfig { secretKey?: string; webhookSecret?: string;
+  /** Owner-set Stripe Price ids per plan; no invented prices in code. */
+  priceIds: Partial<Record<"pilot"|"growth"|"multi_location", string>> }
 export interface AppConfig {
   nodeEnv: string; port: number; databaseUrl: string; firebaseProjectId?: string;
   authDisabled: boolean; platformAdminEmails: string[];
@@ -10,6 +14,8 @@ export interface AppConfig {
   credentialEncryptionKey?: string;
   credentialKeyVersion: number;
   googleOAuth: GoogleOAuthConfig;
+  twilio: TwilioConfig;
+  stripe: StripeConfig;
   executionRateLimitPerMinute: number;
 }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -55,7 +61,32 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const executionRateLimitPerMinute = Number(env.EXECUTION_RATE_LIMIT_PER_MINUTE ?? 60);
   if (!Number.isInteger(executionRateLimitPerMinute) || executionRateLimitPerMinute < 1 || executionRateLimitPerMinute > 10000)
     throw new Error("EXECUTION_RATE_LIMIT_PER_MINUTE must be an integer 1-10000");
+  if (nodeEnv === "production" &&
+      (env.GOOGLE_MOCK_TRANSPORT === "1" || env.TWILIO_MOCK_TRANSPORT === "1" || env.STRIPE_MOCK_TRANSPORT === "1"))
+    throw new Error("Mock provider transports are test-only and must never run in production");
+  const twilio: TwilioConfig = {
+    accountSid: env.TWILIO_ACCOUNT_SID || undefined,
+    authToken: env.TWILIO_AUTH_TOKEN || undefined,
+    fromNumber: env.TWILIO_FROM_NUMBER || undefined,
+    webhookBaseUrl: env.TWILIO_WEBHOOK_BASE_URL || undefined,
+  };
+  const twilioParts = [twilio.accountSid, twilio.authToken, twilio.fromNumber].filter(Boolean).length;
+  if (twilioParts > 0 && twilioParts < 3)
+    throw new Error("Twilio requires TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM_NUMBER together (or none)");
+  if (twilio.fromNumber && !/^\+[1-9][0-9]{6,14}$/.test(twilio.fromNumber))
+    throw new Error("TWILIO_FROM_NUMBER must be E.164 (+1...)");
+  const stripe: StripeConfig = {
+    secretKey: env.STRIPE_SECRET_KEY || undefined,
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET || undefined,
+    priceIds: {
+      pilot: env.STRIPE_PRICE_PILOT || undefined,
+      growth: env.STRIPE_PRICE_GROWTH || undefined,
+      multi_location: env.STRIPE_PRICE_MULTI_LOCATION || undefined,
+    },
+  };
+  if ((stripe.secretKey && !stripe.webhookSecret) || (!stripe.secretKey && stripe.webhookSecret))
+    throw new Error("Stripe requires STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET together (or none)");
   return { nodeEnv, port, databaseUrl: env.DATABASE_URL, firebaseProjectId: env.FIREBASE_PROJECT_ID,
     authDisabled, platformAdminEmails, credentialEncryptionKey, credentialKeyVersion,
-    googleOAuth, executionRateLimitPerMinute };
+    googleOAuth, twilio, stripe, executionRateLimitPerMinute };
 }

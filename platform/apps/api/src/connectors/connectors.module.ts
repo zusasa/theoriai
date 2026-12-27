@@ -5,6 +5,6 @@ import {
 import { ConnectorsService } from "./connectors.service";
 @Module({
   controllers: [IntegrationCatalogController, ConnectorToolsController, GoogleOAuthCallbackController, ConnectorsController],
-  providers: [ConnectorsService],
+  providers: [ConnectorsService], exports: [ConnectorsService],
 })
 export class ConnectorsModule {}

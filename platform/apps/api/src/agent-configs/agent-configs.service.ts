@@ -17,11 +17,11 @@ const VERSION_COLS = "id,config_id,version_number,status,revision,published_at,c
 
   async listPresets(user: AuthUser) {
     return withUser(this.db, user, async (c) =>
-      (await c.query("SELECT vertical,name,description,config FROM business_presets WHERE is_active ORDER BY name")).rows);
+      (await c.query("SELECT vertical,name,description,config,review_required,sensitive_capabilities FROM business_presets WHERE is_active ORDER BY name")).rows);
   }
   async getPreset(user: AuthUser, vertical: string) {
     return withUser(this.db, user, async (c) => {
-      const r = await c.query("SELECT vertical,name,description,config FROM business_presets WHERE vertical=$1 AND is_active", [vertical]);
+      const r = await c.query("SELECT vertical,name,description,config,review_required,sensitive_capabilities FROM business_presets WHERE vertical=$1 AND is_active", [vertical]);
       if (!r.rows[0]) throw new NotFoundException("Business preset not found");
       return r.rows[0];
     });
@@ -222,6 +222,26 @@ const VERSION_COLS = "id,config_id,version_number,status,revision,published_at,c
       const cfg = await this.getConfigRow(c, orgId, configId);
       const draft = await this.versionDoc(c, configId, "draft");
       if (!draft) throw new ConflictException("No draft version to publish");
+      // Regulated categories: a preset never makes a sensitive capability
+      // permissible. Publishing a review-required vertical needs an
+      // approved platform-admin review per sensitive capability.
+      const vertical = cfg.preset_vertical ?? (await c.query(
+        "SELECT vertical FROM organizations WHERE id=$1", [orgId])).rows[0]?.vertical;
+      if (vertical && vertical !== "other") {
+        const preset = (await c.query(
+          "SELECT review_required,sensitive_capabilities FROM business_presets WHERE vertical=$1",
+          [vertical])).rows[0];
+        if (preset?.review_required) {
+          for (const capability of preset.sensitive_capabilities as string[]) {
+            const approved = (await c.query(
+              `SELECT 1 FROM org_capability_reviews WHERE organization_id=$1
+                 AND vertical=$2 AND capability=$3 AND status='approved'`,
+              [orgId, vertical, capability])).rows[0];
+            if (!approved) throw new ConflictException(
+              `Regulated category ${vertical}: capability '${capability}' needs platform-admin review approval before publishing (POST /organizations/:orgId/capability-reviews)`);
+          }
+        }
+      }
       if (cfg.kind === "override") {
         const basePublished = await this.versionDoc(c, cfg.base_config_id, "published");
         if (!basePublished) throw new ConflictException("Publish the base config before publishing a location override");

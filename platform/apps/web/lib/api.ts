@@ -39,3 +39,72 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) throw new Error(body?.message ? JSON.stringify(body.message) : `API ${res.status}`);
   return body as T;
 }
+
+async function firebaseAuth() {
+  const { initializeApp, getApps } = await import("firebase/app");
+  const { getAuth } = await import("firebase/auth");
+  if (!getApps().length) initializeApp({
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  });
+  return getAuth();
+}
+export async function signUpWithEmail(email: string, password: string) {
+  const { createUserWithEmailAndPassword, sendEmailVerification } = await import("firebase/auth");
+  const cred = await createUserWithEmailAndPassword(await firebaseAuth(), email, password);
+  await sendEmailVerification(cred.user);
+  return cred.user;
+}
+export async function signInWithEmail(email: string, password: string) {
+  const { signInWithEmailAndPassword } = await import("firebase/auth");
+  return (await signInWithEmailAndPassword(await firebaseAuth(), email, password)).user;
+}
+export async function resendVerification() {
+  const { sendEmailVerification } = await import("firebase/auth");
+  const user = (await firebaseAuth()).currentUser;
+  if (!user) throw new Error("Sign in first");
+  await sendEmailVerification(user);
+}
+export async function sendPasswordReset(email: string) {
+  const { sendPasswordResetEmail } = await import("firebase/auth");
+  await sendPasswordResetEmail(await firebaseAuth(), email);
+}
+export async function currentUserState() {
+  if (DEV_AUTH) return { email: "dev@sheszo.local", emailVerified: true };
+  const user = (await firebaseAuth()).currentUser;
+  if (!user) return null;
+  await user.reload();
+  return { email: user.email, emailVerified: user.emailVerified };
+}
+
+/** Landing (marketing) base for Community/Blog/Home links. */
+export const LANDING_BASE = (process.env.NEXT_PUBLIC_LANDING_URL ?? "").replace(/\/$/, "");
+export const landingLink = (hash: string) => `${LANDING_BASE}/#${hash}`;
+
+export async function firebaseProfile() {
+  if (DEV_AUTH) return null;
+  const user = (await firebaseAuth()).currentUser;
+  if (!user) return null;
+  return { displayName: user.displayName, email: user.email, photoURL: user.photoURL, emailVerified: user.emailVerified };
+}
+export async function signOutUser() {
+  localStorage.removeItem("sheszo.demoSession");
+  localStorage.removeItem("sheszo.orgId");
+  localStorage.removeItem("sheszo.businessId");
+  if (DEV_AUTH) return;
+  const { signOut } = await import("firebase/auth");
+  await signOut(await firebaseAuth()).catch(() => undefined);
+}
+/** Upload avatar to Firebase Storage when a bucket is configured; returns download URL. */
+export async function uploadAvatar(file: File): Promise<string> {
+  const bucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  if (!bucket || DEV_AUTH) throw new Error("Photo upload needs Firebase Storage configured (NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET).");
+  const user = (await firebaseAuth()).currentUser;
+  if (!user) throw new Error("Sign in first");
+  const { getStorage, ref, uploadBytes, getDownloadURL } = await import("firebase/storage");
+  const { getApp } = await import("firebase/app");
+  const path = `avatars/${user.uid}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`;
+  const snap = await uploadBytes(ref(getStorage(getApp(), `gs://${bucket}`), path), file, { contentType: file.type });
+  return getDownloadURL(snap.ref);
+}

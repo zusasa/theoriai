@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import AgentEditor from "../components/AgentEditor";
+import { DeveloperEmbed, TestLiveChat, UsersPanel } from "../components/Panels";
+import Onboarding from "../components/Onboarding";
+import UserProfile from "../components/UserProfile";
 import { api, DEV_AUTH, signInWithGoogle } from "../lib/api";
 
-const TABS = ["Business profile", "Words & scripts", "Services & offers", "Rules & approvals", "Workflows", "Preview & publish"] as const;
+const TABS = ["Business profile", "Words & scripts", "Services & offers", "Rules & approvals", "Workflows", "Preview & publish", "Test Live Chat", "Developer embed", "Users", "Onboarding"] as const;
 
 export default function AdminStudio() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Words & scripts");
@@ -82,6 +85,7 @@ export default function AdminStudio() {
           <button className="ghost" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
             {theme === "light" ? "Night" : "Day"}
           </button>
+          <UserProfile />
         </div>
       </div>
       <section className="card">
@@ -167,9 +171,9 @@ export default function AdminStudio() {
 
       {tab === "Workflows" && (
         <section className="card"><h2>Workflows</h2>
-          <p className="muted">No workflows yet. The workflow engine (triggers → conditions → actions: follow-ups,
-          reminders, missed-call text-back, review requests) arrives in Phase 5; this screen will list real
-          workflow definitions from the API. Nothing here is mocked.</p>
+          <p className="muted">Workflow engine is live via the API (missed-inquiry text-back, reminders,
+          follow-ups with pause switches and outbox delivery). Definitions are managed through
+          /organizations/:orgId/workflows; a visual builder is V2.</p>
         </section>
       )}
 
@@ -192,6 +196,15 @@ export default function AdminStudio() {
             : <p className="muted">No versions loaded.</p>}
         </section>
       )}
+
+      {tab === "Test Live Chat" && <TestLiveChat orgId={orgId} configId={cfg?.id} />}
+      {tab === "Developer embed" && <DeveloperEmbed orgId={orgId} />}
+      {tab === "Users" && <UsersPanel orgId={orgId} />}
+      {tab === "Onboarding" && <Onboarding onDone={(o, b) => {
+        if (o) { setOrgId(o); localStorage.setItem("sheszo.orgId", o); }
+        if (b) { setBusinessId(b); localStorage.setItem("sheszo.businessId", b); }
+        setTab("Users");
+      }} />}
 
       {confirmPublish && (
         <div className="modal-backdrop"><div className="modal" role="dialog" aria-modal="true">
