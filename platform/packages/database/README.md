@@ -1,0 +1,6 @@
+# Database (Cloud SQL PostgreSQL)
+Apply migrations in order AS OWNER: `psql "$MIGRATION_DATABASE_URL" -f migrations/0001_foundation.sql` then 0002, then `0003_invitation_accept.sql` (token-bound invitation accept under RLS)
+Production: Cloud SQL for PostgreSQL; connect from Cloud Run via Cloud SQL connector/socket; credentials in Secret Manager.
+RLS is a second boundary: API sets `app.current_organization_id` + `app.current_user_id` per transaction and still checks membership in code. App DB role must not be superuser/BYPASSRLS.
+E2E verified 2026-12-27 against real Postgres (embedded binaries, Docker unavailable): migration 0001 applied; API org/location/member/invitation/role flows, tenant-isolation negatives (404), audit row, and RLS as non-owner role (tenant A sees only A; no tenant set sees 0 rows) all passed 20/20.
+RLS wiring done 2026-12-27 (migration 0002): FORCE RLS on all tables incl. users; API connects as non-owner `sheszo_app` role; every request txn sets app.current_firebase_uid -> app.current_user_id, code membership check, then app.current_organization_id + app.membership_verified=true. Org creation pre-generates UUID and sets tenant before insert; list-mine uses own-membership policies. Production: create login user, GRANT sheszo_app TO it, DATABASE_URL uses it; migrations as owner only.

@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.base.json","compilerOptions":{"outDir":"dist","rootDir":"src","experimentalDecorators":true,"emitDecoratorMetadata":true,"types":["node","jest"],"paths":{"@sheszo/contracts":["../../packages/contracts/dist/index.d.ts"]}},"include":["src"]}

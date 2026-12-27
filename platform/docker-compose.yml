@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: sheszo, POSTGRES_PASSWORD: sheszo, POSTGRES_DB: sheszo}
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data", "./docker/init-app-role.sql:/docker-entrypoint-initdb.d/init-app-role.sql"]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+volumes: {pgdata: {}}
