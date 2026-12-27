@@ -4425,6 +4425,205 @@ html[data-theme="dark"] .ios-kb-tray{box-shadow:0 -10px 32px -18px rgba(0,0,0,.8
   footer{margin-top:72px}
 }
 
+/* =====================================================================
+   Onboarding (personal + business paths) & built-out user profile
+   Same black / white / sky-blue glass depth as the rest of the app.
+   ===================================================================== */
+.login-card.profile-open{width:min(660px,100%)}
+.signed-panel{text-align:left}
+.signed-panel .profile-hero{text-align:center}
+.signed-panel .profile-hero p{margin-bottom:14px}
+.profile-badges{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:0 0 18px}
+.profile-badge{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:5px 12px;
+  border-radius:999px; background:var(--sky-soft); border:1px solid var(--line);
+  color:var(--sky-strong); font-size:.82rem; font-weight:650}
+.profile-badge.dark{background:linear-gradient(150deg,#1c1c1c,#000); color:#fff; border-color:#000}
+html[data-theme="dark"] .profile-badge.dark{background:linear-gradient(150deg,#38bdf8,#0369a1); border-color:transparent}
+.profile-sec{margin-top:20px; text-align:left}
+.profile-sec>h4{font-size:.78rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--sky-strong); margin:0 0 10px}
+.profile-kv{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.profile-kv div{background:var(--recess); border:1px solid var(--line); border-radius:16px; padding:12px 14px; min-width:0}
+.profile-kv span{display:block; font-size:.76rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
+.profile-kv b{display:block; margin-top:3px; font-size:.95rem; overflow-wrap:anywhere}
+.profile-edit{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.profile-edit .wide{grid-column:1/-1}
+.profile-tools{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.profile-tool{display:flex; align-items:center; gap:11px; width:100%; text-align:left; text-decoration:none;
+  min-height:62px; padding:11px 13px; border-radius:16px; background:var(--surface);
+  border:1px solid var(--line); box-shadow:var(--card-shadow); color:var(--ink);
+  transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.profile-tool:hover{transform:translateY(-1px); border-color:var(--sky); background:var(--sky-soft)}
+.profile-tool .ic{width:38px; height:38px; border-radius:50%; flex:none; display:grid; place-items:center;
+  background:var(--sky-soft); color:var(--sky-strong); border:1px solid var(--line)}
+.profile-tool b{display:block; font-size:.93rem; line-height:1.3}
+.profile-tool small{display:block; color:var(--muted); font-size:.8rem; line-height:1.35}
+.profile-tool .lock{margin-left:auto; flex:none; font-size:.72rem; font-weight:750; letter-spacing:.06em;
+  text-transform:uppercase; color:#fff; background:linear-gradient(150deg,#1c1c1c,#000);
+  padding:5px 9px; border-radius:999px}
+html[data-theme="dark"] .profile-tool .lock{background:linear-gradient(150deg,#38bdf8,#0369a1)}
+.profile-tool.locked{opacity:.92}
+.account-list{display:grid; gap:10px}
+.account-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left; min-height:64px;
+  padding:11px 14px; border-radius:18px; background:var(--recess); border:1px solid var(--line); color:var(--ink);
+  transition:border-color .15s ease,background .15s ease,transform .15s ease}
+button.account-row:hover{border-color:var(--sky); background:var(--sky-soft); transform:translateY(-1px)}
+.account-row .auth-avatar{width:44px; height:44px; font-size:.95rem; margin:0; animation:none}
+.account-row b{display:block; font-size:.97rem; line-height:1.3}
+.account-row small{display:block; color:var(--muted); font-size:.84rem; line-height:1.4; overflow-wrap:anywhere}
+.account-row .current{margin-left:auto; flex:none; font-size:.74rem; font-weight:750; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--sky-strong)}
+.signed-actions{margin-top:22px}
+
+.onb-scrim{position:fixed; inset:0; z-index:380; display:grid; place-items:center; padding:16px;
+  background:rgba(0,12,24,.56); backdrop-filter:blur(12px) saturate(1.4);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);
+  opacity:0; visibility:hidden; transition:opacity .3s ease,visibility 0s .3s}
+.onb-scrim[hidden]{display:none!important}
+.onb-scrim.open{opacity:1; visibility:visible; transition:opacity .3s ease}
+.onb-card{position:relative; width:min(800px,100%); max-height:94dvh; overflow-y:auto; overscroll-behavior:contain;
+  border-radius:30px; background:var(--surface); color:var(--ink); border:1px solid var(--line);
+  box-shadow:0 56px 120px -40px rgba(0,0,0,.8),0 0 70px rgba(14,165,233,.22),inset 0 1px 0 rgba(255,255,255,.7);
+  opacity:0; transform:translateY(30px) scale(.96);
+  transition:opacity .42s var(--ease,ease),transform .48s var(--spring,ease)}
+.onb-scrim.open .onb-card{opacity:1; transform:none}
+.onb-card::before{content:""; position:absolute; inset:0 0 auto 0; height:230px; pointer-events:none;
+  background:radial-gradient(560px 230px at 50% -50%,rgba(56,189,248,.45),transparent 68%)}
+.onb-inner{position:relative; padding:34px 38px 0}
+.onb-top{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+.onb-mark{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:linear-gradient(150deg,#38bdf8,#0369a1); color:#fff; font-weight:750; font-size:1.15rem;
+  box-shadow:0 14px 30px -12px rgba(2,132,199,.9),inset 0 1px 0 rgba(255,255,255,.55)}
+.onb-top-text{flex:1; min-width:0}
+.onb-top-text b{display:block; font-size:.98rem; line-height:1.3}
+.onb-top-text small{color:var(--muted); font-size:.85rem}
+.onb-later{min-height:44px; padding:9px 15px; border-radius:999px; border:1px solid var(--line);
+  background:var(--glass); font-weight:620; font-size:.9rem}
+.onb-later:hover{background:var(--sky-soft)}
+.onb-progress{height:8px; border-radius:99px; background:var(--recess); border:1px solid var(--line); overflow:hidden}
+.onb-progress i{display:block; height:100%; width:0; border-radius:99px;
+  background:linear-gradient(90deg,#000,#0284c7,#38bdf8); transition:width .45s ease}
+html[data-theme="dark"] .onb-progress i{background:linear-gradient(90deg,#fff,#38bdf8,#0369a1)}
+.onb-step-label{color:var(--sky-strong); font-size:.8rem; font-weight:750; letter-spacing:.12em;
+  text-transform:uppercase; margin:22px 0 8px}
+.onb-card h2{font-size:clamp(1.65rem,4vw,2.25rem); font-weight:680; letter-spacing:-.03em; line-height:1.12}
+.onb-lede{color:var(--muted); font-size:1.02rem; line-height:1.6; margin:12px 0 24px; max-width:56ch}
+.onb-paths{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.onb-path{text-align:left; border-radius:24px; padding:24px; min-height:100%;
+  background:linear-gradient(180deg,var(--surface),var(--recess)); border:2px solid var(--line);
+  box-shadow:var(--card-shadow); color:var(--ink);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.onb-path:hover{transform:translateY(-2px); border-color:var(--sky); box-shadow:var(--lift-shadow)}
+.onb-path[aria-pressed="true"]{border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(56,189,248,.22),var(--lift-shadow)}
+.onb-path .tag{display:inline-block; font-size:.74rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--sky-strong); background:var(--sky-soft); border:1px solid var(--line);
+  padding:5px 11px; border-radius:999px; margin-bottom:14px}
+.onb-path.business .tag{background:linear-gradient(150deg,#1c1c1c,#000); color:#fff; border-color:#000}
+html[data-theme="dark"] .onb-path.business .tag{background:linear-gradient(150deg,#38bdf8,#0369a1); border-color:transparent}
+.onb-path h3{font-size:1.35rem; letter-spacing:-.02em; margin-bottom:8px}
+.onb-path p{color:var(--muted); font-size:.95rem; line-height:1.55}
+.onb-path ul{list-style:none; padding:0; margin:16px 0 0; display:grid; gap:9px}
+.onb-path li{position:relative; padding-left:26px; font-size:.93rem}
+.onb-path li::before{content:"✓"; position:absolute; left:2px; color:var(--sky-strong); font-weight:800}
+.onb-fields{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.onb-fields .wide{grid-column:1/-1}
+.onb-field label{display:block; font-size:.78rem; font-weight:750; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:7px}
+.onb-field input,.onb-field select,.onb-field textarea{width:100%; min-height:52px; padding:12px 15px;
+  border-radius:15px; border:1px solid var(--line); background:var(--recess); color:var(--ink);
+  outline:none; font-size:1rem}
+.onb-field textarea{min-height:84px; resize:vertical}
+.onb-field input:focus,.onb-field select:focus,.onb-field textarea:focus{border-color:var(--sky);
+  box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+.onb-field input.invalid,.onb-field select.invalid{border-color:var(--ink);
+  box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.onb-chips{display:flex; gap:9px; flex-wrap:wrap}
+.onb-chip{min-height:44px; padding:9px 16px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); font-weight:600; font-size:.92rem; box-shadow:var(--card-shadow);
+  transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.onb-chip:hover{background:var(--sky-soft); transform:translateY(-1px)}
+.onb-chip[aria-pressed="true"]{background:linear-gradient(150deg,#1c1c1c,#000); color:#fff; border-color:#000}
+html[data-theme="dark"] .onb-chip[aria-pressed="true"]{background:linear-gradient(150deg,#38bdf8,#0369a1); border-color:transparent}
+.onb-tools{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+.onb-tool{display:flex; gap:12px; align-items:flex-start; text-align:left; width:100%; min-height:78px;
+  padding:15px; border-radius:18px; background:linear-gradient(180deg,var(--surface),var(--recess));
+  border:1px solid var(--line); box-shadow:var(--card-shadow); color:var(--ink)}
+.onb-tool[aria-pressed="true"]{border-color:var(--sky); box-shadow:0 0 0 3px rgba(56,189,248,.2),var(--card-shadow)}
+.onb-tool .ic{width:40px; height:40px; border-radius:50%; flex:none; display:grid; place-items:center;
+  background:var(--sky-soft); color:var(--sky-strong); border:1px solid var(--line)}
+.onb-tool b{display:block; font-size:.97rem}
+.onb-tool small{color:var(--muted); font-size:.86rem; line-height:1.45}
+.onb-code{background:radial-gradient(480px 200px at 12% -20%,rgba(56,189,248,.35),transparent 65%),
+  linear-gradient(155deg,#141414,#000 55%,#04263f); color:#fff; border:1px solid rgba(125,211,252,.35);
+  border-radius:20px; padding:20px; margin-bottom:14px;
+  box-shadow:0 26px 56px -22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+.onb-code b{font-size:1rem}
+.onb-code p{color:#b9d2e4; font-size:.9rem; margin:6px 0 12px; line-height:1.55}
+.onb-code code{display:block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.83rem; line-height:1.6; color:#7dd3fc; word-break:break-all; margin-bottom:14px}
+.onb-code .btn-primary{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#fff}
+.onb-test{border:1px solid var(--line); border-radius:22px; padding:18px;
+  background:linear-gradient(180deg,var(--recess),var(--surface));
+  box-shadow:inset 0 3px 14px rgba(3,105,161,.1)}
+.onb-test-head{display:flex; align-items:center; gap:11px; padding-bottom:13px; border-bottom:1px solid var(--line)}
+.onb-test-head .auth-avatar{width:42px; height:42px; margin:0; animation:none}
+.onb-test-head b{display:block; line-height:1.3}
+.onb-test-head small{color:var(--muted)}
+.onb-test-log{display:flex; flex-direction:column; gap:12px; padding:16px 2px; max-height:280px; overflow-y:auto}
+.onb-test-log .msg{max-width:88%}
+.onb-test-form{display:flex; gap:8px}
+.onb-test-form input{flex:1; min-width:0; min-height:50px; padding:11px 16px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink); outline:none}
+.onb-test-form input:focus{border-color:var(--sky); box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+.onb-invites{display:grid; gap:10px; margin-top:14px}
+.onb-invite-row{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px;
+  background:var(--recess); border:1px solid var(--line)}
+.onb-invite-row b{display:block; font-size:.94rem; overflow-wrap:anywhere}
+.onb-invite-row small{color:var(--muted)}
+.onb-invite-row button{margin-left:auto; flex:none; min-height:44px; padding:8px 13px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); font-weight:620}
+.onb-error{display:none; color:var(--ink); background:var(--sky-soft); border:1px solid var(--sky);
+  border-radius:14px; padding:12px 15px; font-weight:620; font-size:.93rem; margin-top:16px}
+.onb-error.show{display:block}
+.onb-done{text-align:center; padding:8px 0 4px}
+.onb-done .auth-avatar{width:82px; height:82px; font-size:1.8rem; margin:2px auto 18px}
+.onb-summary{display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left; margin:22px 0 6px}
+.onb-foot{position:sticky; bottom:0; z-index:2; display:flex; align-items:center; gap:10px;
+  padding:18px 38px calc(20px + var(--safe-bottom)); margin-top:28px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+  border-top:1px solid var(--line)}
+.onb-foot .spacer{flex:1}
+.onb-back{min-height:50px; padding:11px 20px; border-radius:999px; border:1px solid var(--line);
+  background:var(--glass); font-weight:650}
+.onb-back:hover{background:var(--sky-soft)}
+.onb-next{min-height:54px; padding:13px 28px; font-size:1rem}
+.onb-skip{min-height:50px; padding:11px 14px; color:var(--sky-strong); font-weight:650}
+.onb-skip:hover{text-decoration:underline}
+.resume-chip{position:fixed; left:50%; transform:translateX(-50%); z-index:340;
+  bottom:calc(104px + var(--safe-bottom)); display:flex; align-items:center; gap:12px;
+  max-width:min(560px,calc(100vw - 28px)); padding:12px 12px 12px 18px; border-radius:999px;
+  background:linear-gradient(155deg,#161616,#000 60%,#04263f); color:#fff;
+  border:1px solid rgba(125,211,252,.4);
+  box-shadow:0 28px 60px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.16)}
+.resume-chip[hidden]{display:none!important}
+.resume-chip b{display:block; font-size:.94rem; line-height:1.3}
+.resume-chip small{color:#b9d2e4; font-size:.82rem; line-height:1.35}
+.resume-chip .btn-primary{background:linear-gradient(145deg,#38bdf8,#0369a1); color:#fff; flex:none}
+.resume-chip .resume-x{width:40px; height:40px; border-radius:50%; flex:none; display:grid; place-items:center; color:#bae6fd}
+.resume-chip .resume-x:hover{background:rgba(56,189,248,.18); color:#fff}
+@media (max-width:700px){
+  .onb-scrim{padding:10px}
+  .onb-card{border-radius:26px; max-height:96dvh}
+  .onb-inner{padding:26px 20px 0}
+  .onb-foot{padding:15px 20px calc(17px + var(--safe-bottom)); flex-wrap:wrap}
+  .onb-next{flex:1}
+  .onb-paths,.onb-fields,.onb-tools,.onb-summary,.profile-kv,.profile-edit,.profile-tools{grid-template-columns:1fr}
+  .onb-path{padding:20px}
+  .resume-chip{bottom:calc(92px + var(--safe-bottom)); border-radius:24px}
+}
+
 /* ---- reduced motion: depth stays, movement goes ---- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -4549,9 +4748,9 @@ html[data-theme="dark"] .ios-kb-tray{box-shadow:0 -10px 32px -18px rgba(0,0,0,.8
       <span style="flex:1; min-width:0"><b id="sideCtaTitle">Sign in</b><small id="sideCtaSub">Blog &amp; Community access</small></span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
-    <a class="side-cta side-cta-primary" href="#contact" data-nav>
-      <span style="flex:1; min-width:0"><b>Get started</b><small>Book a demo</small></span>
-    </a>
+    <button class="side-cta side-cta-primary" id="getStartedBtn" type="button" aria-haspopup="dialog">
+      <span style="flex:1; min-width:0"><b id="getStartedTitle">Get started</b><small id="getStartedSub">Set up your account</small></span>
+    </button>
   </div>
   <span class="drawer-handle" aria-hidden="true"></span>
 </aside>
@@ -5705,9 +5904,47 @@ html[data-theme="dark"] .ios-kb-tray{box-shadow:0 -10px 32px -18px rgba(0,0,0,.8
     </div>
 
     <div class="signed-panel" id="signedPanel" hidden>
-      <span class="auth-avatar" id="signedAvatar">M</span>
-      <h3 id="signedName">Maria Gonzalez</h3>
-      <p id="signedEmail">maria@example.com</p>
+      <div class="profile-hero">
+        <span class="auth-avatar" id="signedAvatar">M</span>
+        <h3 id="signedName">Maria Gonzalez</h3>
+        <p id="signedEmail">maria@example.com</p>
+        <div class="profile-badges">
+          <span class="profile-badge dark" id="profilePlanBadge">Personal account</span>
+          <span class="profile-badge" id="profileSetupBadge">Setup not started</span>
+          <span class="profile-badge" id="profileSessionBadge">Demo session</span>
+        </div>
+      </div>
+
+      <div class="profile-sec">
+        <h4>Your profile</h4>
+        <div class="profile-kv">
+          <div><span>Account type</span><b id="profileAccountType">Personal</b></div>
+          <div><span>Business</span><b id="profileBusiness">Not added yet</b></div>
+          <div><span>Role</span><b id="profileRole">Member</b></div>
+          <div><span>Language</span><b id="profileLanguage">English &amp; Spanish</b></div>
+        </div>
+        <div class="profile-edit" style="margin-top:12px">
+          <div class="onb-field"><label for="profileNameInput">Display name</label>
+            <input id="profileNameInput" type="text" autocomplete="name" aria-label="Display name"></div>
+          <div class="onb-field"><label for="profileHeadlineInput">Headline</label>
+            <input id="profileHeadlineInput" type="text" autocomplete="off" aria-label="Headline" placeholder="e.g. Owner, Bright Dental Studio"></div>
+          <div class="wide" style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="btn btn-primary" id="profileSaveBtn" type="button">Save profile</button>
+            <button class="btn btn-outline" id="profileSetupBtn" type="button">Finish setup</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-sec">
+        <h4 id="profileToolsTitle">Your basic tools</h4>
+        <div class="profile-tools" id="profileTools"></div>
+      </div>
+
+      <div class="profile-sec">
+        <h4>Accounts</h4>
+        <div class="account-list" id="accountList"></div>
+      </div>
+
       <div class="signed-actions">
         <a class="btn btn-primary" href="#community" id="signedCommunity">Go to Community</a>
         <a class="btn btn-outline" href="#blog" id="signedBlog">Read the Blog</a>
@@ -5718,6 +5955,39 @@ html[data-theme="dark"] .ios-kb-tray{box-shadow:0 -10px 32px -18px rgba(0,0,0,.8
       <p class="login-note" id="signedNote">Signing out clears this session and returns you to Home.</p>
     </div>
   </div>
+</div>
+
+<!-- ===== Onboarding: personal path (basic tools) + business path (upgrade) ===== -->
+<div class="onb-scrim" id="onbScrim" hidden>
+  <div class="onb-card" id="onbCard" role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+    <div class="onb-inner">
+      <div class="onb-top">
+        <span class="onb-mark" aria-hidden="true">S</span>
+        <span class="onb-top-text"><b id="onbWho">Welcome to Sheszo</b><small id="onbWhoSub">Let’s set up your account</small></span>
+        <button class="onb-later" id="onbLater" type="button">Finish later</button>
+      </div>
+      <div class="onb-progress" role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="onbProgress"><i id="onbProgressBar"></i></div>
+      <p class="onb-step-label" id="onbStepLabel">Step 1</p>
+      <h2 id="onbTitle">How will you use Sheszo?</h2>
+      <p class="onb-lede" id="onbLede"></p>
+      <div id="onbBody"></div>
+      <p class="onb-error" id="onbError" role="alert"></p>
+    </div>
+    <div class="onb-foot">
+      <button class="onb-back" id="onbBack" type="button">Back</button>
+      <button class="onb-skip" id="onbSkip" type="button" hidden>Skip for now</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary onb-next" id="onbNext" type="button">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="resume-chip" id="resumeChip" hidden>
+  <span style="flex:1; min-width:0"><b id="resumeTitle">Finish setting up your account</b><small id="resumeSub">Your progress is saved.</small></span>
+  <button class="btn btn-primary" id="resumeBtn" type="button">Resume setup</button>
+  <button class="resume-x" id="resumeDismiss" type="button" aria-label="Dismiss setup reminder">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
 </div>
 
 <div class="drawer-scrim" id="drawerScrim"></div>
@@ -7968,7 +8238,15 @@ function syncAuthUI(){
       '<span class="top-action-label">'+esc(user.name.split(" ")[0])+'</span>';
     topBtn.setAttribute("aria-label","Your account, signed in as "+user.name);
     $("sideCtaTitle").textContent=user.name;
-    $("sideCtaSub").textContent=DL("Signed in","Sesión iniciada");
+    var rec=onbRecordFor(user,false);
+    $("sideCtaSub").textContent=rec&&rec.completed
+      ? (rec.path==="business"?DL("Business account","Cuenta de negocio"):DL("Personal account","Cuenta personal"))
+      : DL("Finish setting up","Termina tu configuración");
+    $("getStartedTitle").textContent=rec&&rec.completed&&rec.path!=="business"
+      ? "Upgrade to Business" : "Get started";
+    $("getStartedSub").textContent=!rec||!rec.completed
+      ? "Finish setting up your account"
+      : rec.path==="business" ? "Your business setup" : "Publish, book & invite your team";
     $("drawerAccount").textContent=user.name;
     $("drawerLoginLabel").textContent=DL("Your account","Tu cuenta");
     $("drawerLoginSub").textContent=DL("Signed in as "+user.email,"Sesión iniciada como "+user.email);
@@ -7981,11 +8259,14 @@ function syncAuthUI(){
     topBtn.setAttribute("aria-label","Log in");
     $("sideCtaTitle").textContent="Sign in";
     $("sideCtaSub").textContent="Blog & Community access";
+    $("getStartedTitle").textContent="Get started";
+    $("getStartedSub").textContent="Set up your account";
     $("drawerAccount").textContent=DL("Not signed in","Sin sesión");
     $("drawerLoginLabel").textContent=DL("Log in","Iniciar sesión");
     $("drawerLoginSub").textContent=DL("For Community and Blog access","Para acceder a la Comunidad y el Blog");
   }
   authChips();
+  updateResumeChip();
 }
 function setLoginMode(mode){
   loginMode=mode;
@@ -8016,10 +8297,9 @@ function openLogin(route){
   var signed=!!user;
   $("loginFormWrap").hidden=signed;
   $("signedPanel").hidden=!signed;
+  $("loginCard").classList.toggle("profile-open",signed);
   if(signed){
-    $("signedAvatar").textContent=initials(user.name);
-    $("signedName").textContent=user.name;
-    $("signedEmail").textContent=user.email+(user.firebase?" · your account":" · demo session");
+    renderProfile();
   }else{
     $("loginSub").textContent=intendedRoute
       ? "Log in to open the "+ROUTE_LABEL[intendedRoute]+", then we will take you straight there."
@@ -8057,9 +8337,22 @@ function requireAuth(route,silent){
   return false;
 }
 function completeLogin(newUser,via){
-  user=newUser; syncAuthUI();
+  user=newUser;
+  var rec=onbRecordFor(user,true);
+  syncAuthUI();
   var dest=intendedRoute; intendedRoute=null;
   closeLogin();
+  /* Onboarding runs in this app: a brand-new account (email, Google or
+     demo fallback) and any sign-in with setup unfinished go straight
+     into onboarding — personal path or business path. */
+  if(rec&&!rec.completed){
+    onbDest=dest;
+    toast("success","Welcome, "+user.name.split(" ")[0]+"!",
+      (user.firebase?"Signed in securely. ":"Signed in"+(via?" with "+via:"")+" (demo session). ")+
+      "Let’s finish setting up your account.");
+    setTimeout(function(){ openOnboarding(); },reduced?60:420);
+    return;
+  }
   toast("success","Welcome, "+user.name.split(" ")[0]+"!",
     user.firebase?"Signed in securely. Community and Blog are open."
     :via?("Signed in with "+via+" (demo session).")
@@ -8096,10 +8389,18 @@ function setExternalUser(newUser,opts){
   if(loggingOut) return;
   if(newUser){
     var same=user&&user.uid&&newUser.uid&&user.uid===newUser.uid;
-    user=newUser; syncAuthUI();
+    user=newUser;
+    var rec=onbRecordFor(user,true);
+    syncAuthUI();
     if(opts&&opts.announce&&!same&&!loginInProgress)
       toast("success","Welcome back, "+user.name.split(" ")[0]+"!",
         "Your session was restored. Community and Blog are open.");
+    /* Restored session (e.g. after a refresh) with setup unfinished:
+       resume onboarding right where it left off. */
+    if(rec&&!rec.completed&&!loginInProgress&&!onbIsOpen())
+      setTimeout(function(){
+        if(user&&!loggingOut&&!onbIsOpen()) openOnboarding();
+      },reduced?120:900);
   }else if(user&&user.firebase){
     user=null; syncAuthUI();
   }
@@ -8108,6 +8409,700 @@ function demoLoginUser(name,email){
   return {name:name||(email.toLowerCase()==="maria@example.com"?"Maria Gonzalez":nameFromEmail(email)),
           email:email};
 }
+
+/* =====================================================================
+   Onboarding + user profile
+   Two paths, chosen right after account creation:
+   - Personal: basic tools (profile, Community, Blog, Live Test Chat,
+     draft agent in Admin Studio, browse the Integration Center).
+   - Business (the upgrade): business profile, chat setup, install on
+     your website or shareable link, test chat, invite your team,
+     publish, inbox, bookings, workflows and analytics.
+   Progress is saved on this device and, for signed-in accounts, to
+   your account too — refresh or sign back in and setup resumes.
+   ===================================================================== */
+var ONB_KEY="sheszo.onboarding.v1";
+var KENYA={name:"Kenya McCullough",email:"silzeypublishing101@gmail.com"};
+var onbDest=null, onbResumeDismissed=false;
+var BASIC_TOOLS=[
+  {id:"live-chat",name:"Live Test Chat",desc:"Try the agent and hear how it answers",href:"#live-chat",icon:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/>'},
+  {id:"studio",name:"Admin Studio draft",desc:"Configure words, services and tone",href:"#studio",icon:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>'},
+  {id:"integrations",name:"Integration Center",desc:"Browse what Sheszo can connect to",href:"#integrations",icon:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0Z"/><path d="M12 16v5"/>'},
+  {id:"community",name:"Community",desc:"Owners helping owners, in the open",href:"#community",icon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.3 3.8 4.6"/>'},
+  {id:"blog",name:"Blog",desc:"Playbooks for a front desk that never sleeps",href:"#blog",icon:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'},
+  {id:"calculator",name:"Missed-inquiry calculator",desc:"See what slow replies cost you",href:"#calculator",icon:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/>'}
+];
+var BUSINESS_TOOLS=[
+  {id:"publish",name:"Publish & install",desc:"Put the chat on your website or share its link",href:"#integrations",icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>'},
+  {id:"inbox",name:"Customer inbox",desc:"Real conversations, assignments, human takeover",href:"#platform",icon:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/>'},
+  {id:"bookings",name:"Bookings",desc:"Real availability, confirmations and reminders",href:"#how",icon:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+  {id:"workflows",name:"Follow-up workflows",desc:"Missed-inquiry text-back and reminders",href:"#how",icon:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>'},
+  {id:"analytics",name:"Analytics",desc:"Inquiries, bookings, follow-ups, escalations",href:"#platform",icon:'<path d="M4 20v-6M9.5 20V10M15 20v-8M20 20V7"/>'},
+  {id:"team",name:"Team & invites",desc:"Employees with the access you choose",href:"#pilot",icon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M19 5v6M16 8h6"/>'}
+];
+function toolIcon(tool){
+  return '<span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+tool.icon+'</svg></span>';
+}
+function onbStore(){
+  try{
+    var raw=localStorage.getItem(ONB_KEY);
+    var data=raw?JSON.parse(raw):null;
+    if(data&&data.records) return data;
+  }catch(e){}
+  return {records:{},lastKey:null,open:false};
+}
+function onbSaveStore(store){
+  try{ localStorage.setItem(ONB_KEY,JSON.stringify(store)); }catch(e){}
+}
+function onbKeyFor(u){
+  if(!u) return null;
+  return u.uid?("uid:"+u.uid):("email:"+String(u.email||"").toLowerCase());
+}
+function onbBlank(u){
+  return {
+    name:u.name||"", email:u.email||"", uid:u.uid||null, firebase:!!u.firebase,
+    path:null, step:0, completed:false, completedAt:null, upgradedFrom:null,
+    profile:{headline:"",interests:[],language:"English & Spanish"},
+    tools:[],
+    business:{name:"",type:"",website:"",email:u.email||"",phone:"",hours:"Mon–Fri · 9am–5pm",description:""},
+    chat:{agent:"Ava",greeting:"",tone:"warm",color:"#0284c7",service:"",offer:""},
+    install:{method:"embed",slug:"",widgetId:""},
+    invites:[], tested:false, updatedAt:Date.now()
+  };
+}
+function onbRecordFor(u,create){
+  if(!u) return null;
+  var store=onbStore(), key=onbKeyFor(u), rec=store.records[key]||null;
+  /* a demo record and the later signed-in record for the same email meet here */
+  if(!rec&&u.email){
+    var byEmail=store.records["email:"+String(u.email).toLowerCase()];
+    if(byEmail){ rec=byEmail; store.records[key]=rec; }
+  }
+  if(!rec&&create){
+    rec=onbBlank(u); store.records[key]=rec;
+  }
+  if(rec){
+    if(u.name) rec.name=u.name;
+    if(u.email) rec.email=u.email;
+    if(u.uid) rec.uid=u.uid;
+    rec.firebase=!!u.firebase;
+    store.lastKey=key;
+    if(create) onbSaveStore(store);
+  }
+  return rec;
+}
+function onbPersist(rec){
+  if(!rec||!user) return;
+  rec.updatedAt=Date.now();
+  var store=onbStore(), key=onbKeyFor(user);
+  store.records[key]=rec; store.lastKey=key;
+  onbSaveStore(store);
+  /* signed-in accounts also save progress to the account itself */
+  var fb=window.SheszoFirebase;
+  if(user.firebase&&user.uid&&fb&&fb.saveOnboarding){
+    try{ fb.saveOnboarding(user.uid,JSON.parse(JSON.stringify(rec))).catch(function(){}); }catch(e){}
+  }
+}
+function onbPullRemote(){
+  var fb=window.SheszoFirebase;
+  if(!user||!user.firebase||!user.uid||!fb||!fb.loadOnboarding) return;
+  fb.loadOnboarding(user.uid).then(function(remote){
+    if(!remote||!user) return;
+    var local=onbRecordFor(user,true);
+    if(remote.updatedAt&&local&&remote.updatedAt>(local.updatedAt||0)){
+      var store=onbStore();
+      store.records[onbKeyFor(user)]=remote;
+      onbSaveStore(store);
+      syncAuthUI();
+      if(remote.completed&&onbIsOpen()) closeOnboarding(true);
+      else if(onbIsOpen()) renderOnboarding();
+    }
+  }).catch(function(){});
+}
+function onbSteps(rec){
+  if(!rec||!rec.path) return ["choose"];
+  if(rec.path==="personal") return ["choose","profile","tools","done"];
+  return ["choose","business","chat","install","test","invite","done"];
+}
+function onbStepId(rec){
+  var steps=onbSteps(rec);
+  return steps[Math.min(rec.step||0,steps.length-1)];
+}
+function onbIsOpen(){
+  var s=$("onbScrim");
+  return !!(s&&!s.hidden&&s.classList.contains("open"));
+}
+function slugify(text){
+  return String(text||"your-business").toLowerCase().replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-+|-+$/g,"")||"your-business";
+}
+function ensureInstall(rec){
+  if(!rec.install.slug) rec.install.slug=slugify(rec.business.name||rec.name);
+  if(!rec.install.widgetId)
+    rec.install.widgetId=rec.install.slug+"-"+Math.random().toString(36).slice(2,8);
+}
+function embedSnippet(rec){
+  ensureInstall(rec);
+  return '<script src="https://cdn.sheszo.app/widget.js" data-business="'+
+    rec.install.slug+'" data-color="'+(rec.chat.color||"#0284c7")+'" async><\/script>';
+}
+function chatUrl(rec){
+  ensureInstall(rec);
+  return "https://sheszo.app/chat/"+rec.install.widgetId;
+}
+function openOnboarding(opts){
+  if(!user){ openLogin(); setLoginMode("signup"); return; }
+  opts=opts||{};
+  var rec=onbRecordFor(user,true);
+  if(opts.upgrade&&rec.path!=="business"){
+    rec.upgradedFrom=rec.path||"personal";
+    rec.path="business"; rec.completed=false; rec.step=1;
+    onbPersist(rec);
+  }
+  if(opts.restart){ rec.step=0; }
+  closeLogin();
+  document.body.classList.remove("menu-open");
+  var store=onbStore(); store.open=true; store.lastKey=onbKeyFor(user); onbSaveStore(store);
+  onbResumeDismissed=false;
+  var scrim=$("onbScrim");
+  scrim.hidden=false;
+  $("resumeChip").hidden=true;
+  document.body.style.overflow="hidden";
+  renderOnboarding();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    scrim.classList.add("open");
+    var first=$("onbBody").querySelector("input,select,textarea,button");
+    (first||$("onbNext")).focus();
+  });});
+  onbPullRemote();
+}
+function closeOnboarding(silent){
+  var scrim=$("onbScrim");
+  scrim.classList.remove("open");
+  var store=onbStore(); store.open=false; onbSaveStore(store);
+  setTimeout(function(){
+    scrim.hidden=true;
+    if($("loginScrim").hidden&&!$("sheet").classList.contains("open")&&
+       !$("appDrawer").classList.contains("open")&&
+       !document.body.classList.contains("menu-open"))
+      document.body.style.overflow="";
+    updateResumeChip();
+  },reduced?0:320);
+  if(!silent&&user){
+    var rec=onbRecordFor(user,false);
+    if(rec&&!rec.completed)
+      toast("info","Setup saved","Pick it back up any time with Get started or from your profile.");
+  }
+}
+function updateResumeChip(){
+  var chip=$("resumeChip"); if(!chip) return;
+  var rec=user?onbRecordFor(user,false):null;
+  var show=!!(user&&rec&&!rec.completed&&!onbIsOpen()&&!onbResumeDismissed&&!loggingOut);
+  chip.hidden=!show;
+  if(show){
+    $("resumeTitle").textContent="Finish setting up your account";
+    $("resumeSub").textContent=(rec.path==="business"
+      ? "Business setup for "+(rec.business.name||"your business")
+      : rec.path==="personal" ? "Personal account — basic tools included"
+      : "Choose a personal or business account")+" · progress saved";
+  }
+}
+function onbError(msg,field){
+  var e=$("onbError"); e.textContent=msg; e.classList.add("show");
+  if(field){ field.classList.add("invalid"); field.focus(); }
+  toast("error","Almost there",msg);
+}
+function clearOnbError(){
+  var e=$("onbError"); e.textContent=""; e.classList.remove("show");
+}
+function fieldHtml(id,label,value,opts){
+  opts=opts||{};
+  var control;
+  if(opts.textarea)
+    control='<textarea id="'+id+'" aria-label="'+esc(label)+'" placeholder="'+esc(opts.placeholder||"")+'" autocomplete="off">'+esc(value||"")+'</textarea>';
+  else if(opts.options)
+    control='<select id="'+id+'" aria-label="'+esc(label)+'">'+opts.options.map(function(o){
+      return '<option value="'+esc(o[0])+'"'+(o[0]===value?" selected":"")+'>'+esc(o[1])+'</option>';
+    }).join("")+'</select>';
+  else
+    control='<input id="'+id+'" type="'+(opts.type||"text")+'" value="'+esc(value||"")+
+      '" aria-label="'+esc(label)+'" placeholder="'+esc(opts.placeholder||"")+'" autocomplete="'+(opts.autocomplete||"off")+'">';
+  return '<div class="onb-field'+(opts.wide?" wide":"")+'"><label for="'+id+'">'+esc(label)+'</label>'+control+'</div>';
+}
+function renderOnboarding(){
+  var rec=onbRecordFor(user,true); if(!rec) return;
+  var steps=onbSteps(rec), stepId=onbStepId(rec);
+  var idx=steps.indexOf(stepId);
+  var pct=steps.length>1?Math.round(idx/(steps.length-1)*100):0;
+  $("onbProgressBar").style.width=pct+"%";
+  $("onbProgress").setAttribute("aria-valuenow",pct);
+  $("onbWho").textContent="Welcome, "+(user.name.split(" ")[0]||"there");
+  $("onbWhoSub").textContent=user.email+(user.firebase?" · your account":" · demo session");
+  $("onbStepLabel").textContent=rec.path
+    ? "Step "+(idx+1)+" of "+steps.length+" · "+(rec.path==="business"?"Business account":"Personal account")
+    : "Step 1 · Choose your path";
+  if(!rec.path){ $("onbProgressBar").style.width="8%"; $("onbProgress").setAttribute("aria-valuenow",8); }
+  clearOnbError();
+  var body=$("onbBody"), title=$("onbTitle"), lede=$("onbLede");
+  $("onbBack").hidden=idx===0;
+  $("onbSkip").hidden=!(stepId==="invite"||stepId==="tools");
+  $("onbNext").textContent=
+    stepId==="choose"?"Continue":
+    stepId==="done"?(rec.path==="business"?"Open my business tools":"Start using Sheszo"):
+    stepId==="invite"?"Finish setup":
+    stepId==="test"?"Looks good — continue":"Continue";
+
+  if(stepId==="choose"){
+    title.textContent="How will you use Sheszo?";
+    lede.textContent="Start personal with the basic tools, or set up a business front desk. Business is the upgrade — you can move up any time and keep your account, profile and drafts.";
+    body.innerHTML='<div class="onb-paths">'+
+      '<button class="onb-path" type="button" data-onb-path="personal" aria-pressed="'+(rec.path==="personal")+'">'+
+        '<span class="tag">Basic tools included</span><h3>Personal account</h3>'+
+        '<p>Explore Sheszo, learn the tools and shape a draft agent — no business needed.</p>'+
+        '<ul><li>Profile, Community and Blog</li><li>Live Test Chat</li>'+
+        '<li>Configure a draft in Admin Studio</li><li>Browse the Integration Center</li></ul></button>'+
+      '<button class="onb-path business" type="button" data-onb-path="business" aria-pressed="'+(rec.path==="business")+'">'+
+        '<span class="tag">The upgrade</span><h3>Business account</h3>'+
+        '<p>Everything personal includes, plus a live front desk answering for your business.</p>'+
+        '<ul><li>Publish &amp; install on your website</li><li>Customer inbox and bookings</li>'+
+        '<li>Live connections, workflows, analytics</li><li>Invite your team with set access</li></ul></button>'+
+      '</div>';
+    body.querySelectorAll("[data-onb-path]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        rec.path=btn.dataset.onbPath;
+        body.querySelectorAll("[data-onb-path]").forEach(function(x){
+          x.setAttribute("aria-pressed",x===btn?"true":"false");
+        });
+        onbPersist(rec); clearOnbError();
+      });
+    });
+  }
+  else if(stepId==="profile"){
+    title.textContent="Make it yours";
+    lede.textContent="Your profile is how the Community knows you. Add a headline and the topics you care about — you can change these any time.";
+    var interests=["Bookings","Spanish & English","Home services","Dental & clinics","Law offices","Salons","Restaurants","Follow-ups"];
+    body.innerHTML='<div class="onb-fields">'+
+      fieldHtml("onbName","Your name",user.name,{autocomplete:"name"})+
+      fieldHtml("onbHeadline","Headline",rec.profile.headline,{placeholder:"e.g. Owner, Bright Dental Studio"})+
+      fieldHtml("onbLanguage","Language",rec.profile.language,{options:[
+        ["English","English"],["Spanish","Español"],["English & Spanish","English & Spanish"]]})+
+      '</div><div class="onb-field wide" style="margin-top:16px"><label>Interests</label>'+
+      '<div class="onb-chips" id="onbInterests">'+interests.map(function(name){
+        return '<button class="onb-chip" type="button" data-interest="'+esc(name)+
+          '" aria-pressed="'+(rec.profile.interests.indexOf(name)>-1)+'">'+esc(name)+'</button>';
+      }).join("")+'</div></div>';
+    body.querySelectorAll("[data-interest]").forEach(function(chip){
+      chip.addEventListener("click",function(){
+        var name=chip.dataset.interest, at=rec.profile.interests.indexOf(name);
+        if(at>-1) rec.profile.interests.splice(at,1); else rec.profile.interests.push(name);
+        chip.setAttribute("aria-pressed",at===-1?"true":"false");
+        onbPersist(rec);
+      });
+    });
+  }
+  else if(stepId==="tools"){
+    title.textContent="Your basic tools";
+    lede.textContent="These are included with your personal account. Pick the ones you want up front — everything stays available from your profile.";
+    body.innerHTML='<div class="onb-tools">'+BASIC_TOOLS.map(function(tool){
+      return '<button class="onb-tool" type="button" data-onb-tool="'+tool.id+
+        '" aria-pressed="'+(rec.tools.indexOf(tool.id)>-1)+'">'+toolIcon(tool)+
+        '<span><b>'+esc(tool.name)+'</b><small>'+esc(tool.desc)+'</small></span></button>';
+    }).join("")+'</div>'+
+    '<p class="preview-note" style="margin-top:16px">Publishing a live chat, customer inbox, bookings, workflows, analytics and team invites come with the business upgrade.</p>';
+    body.querySelectorAll("[data-onb-tool]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=btn.dataset.onbTool, at=rec.tools.indexOf(id);
+        if(at>-1) rec.tools.splice(at,1); else rec.tools.push(id);
+        btn.setAttribute("aria-pressed",at===-1?"true":"false");
+        onbPersist(rec);
+      });
+    });
+  }
+  else if(stepId==="business"){
+    title.textContent="Tell us about your business";
+    lede.textContent="This becomes your front desk’s identity — who it answers for, what you do, and when you’re open.";
+    var types=["","Dental studio","Home services","Law office","Salon & spa","Yoga studio","Restaurant","Hotel","Auto repair","Real estate","Other"];
+    body.innerHTML='<div class="onb-fields">'+
+      fieldHtml("onbBizName","Business name",rec.business.name,{placeholder:"e.g. Bright Dental Studio",autocomplete:"organization"})+
+      fieldHtml("onbBizType","Business type",rec.business.type,{options:types.map(function(t){
+        return [t,t||"Choose a type"];})})+
+      fieldHtml("onbBizWebsite","Website (optional)",rec.business.website,{type:"url",placeholder:"https://yourbusiness.com"})+
+      fieldHtml("onbBizEmail","Business email",rec.business.email,{type:"email",autocomplete:"email"})+
+      fieldHtml("onbBizPhone","Business phone (optional)",rec.business.phone,{type:"tel",autocomplete:"tel",placeholder:"(555) 010-2030"})+
+      fieldHtml("onbBizHours","Business hours",rec.business.hours,{placeholder:"Mon–Fri · 9am–5pm"})+
+      fieldHtml("onbBizDesc","About your business (optional)",rec.business.description,{textarea:true,wide:true,placeholder:"What you offer, who you serve, anything customers ask first."})+
+      '</div>';
+  }
+  else if(stepId==="chat"){
+    title.textContent="Shape your front desk";
+    lede.textContent="Name your agent, write its first words, and pick how it sounds. You can refine all of this later in Admin Studio — draft first, publish when ready.";
+    if(!rec.chat.greeting)
+      rec.chat.greeting="Hi, thanks for reaching out to "+(rec.business.name||"us")+
+        "! I can help you book a visit or answer questions. What do you need?";
+    body.innerHTML='<div class="onb-fields">'+
+      fieldHtml("onbAgent","Agent name",rec.chat.agent,{placeholder:"e.g. Ava"})+
+      fieldHtml("onbTone","Tone",rec.chat.tone,{options:[
+        ["warm","Warm & friendly"],["pro","Professional"],["brief","Short & direct"]]})+
+      fieldHtml("onbGreeting","Welcome message",rec.chat.greeting,{textarea:true,wide:true})+
+      fieldHtml("onbService","Featured service",rec.chat.service,{placeholder:"e.g. New-patient exam"})+
+      fieldHtml("onbOffer","Current offer (optional)",rec.chat.offer,{placeholder:"e.g. $99 new-patient special"})+
+      '<div class="onb-field"><label>Brand color</label><div class="swatches" id="onbColors" role="group" aria-label="Brand color">'+
+      ["#0284c7","#000000","#0369a1","#0ea5e9","#164e63"].map(function(c){
+        return '<button type="button" data-onb-color="'+c+'" aria-label="Brand color '+c+
+          '" aria-pressed="'+(rec.chat.color===c)+'" style="background:'+c+'"></button>';
+      }).join("")+'</div></div></div>';
+    body.querySelectorAll("[data-onb-color]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        rec.chat.color=btn.dataset.onbColor;
+        body.querySelectorAll("[data-onb-color]").forEach(function(x){
+          x.setAttribute("aria-pressed",x===btn?"true":"false");
+        });
+        onbPersist(rec);
+      });
+    });
+  }
+  else if(stepId==="install"){
+    ensureInstall(rec);
+    title.textContent="Put it where customers are";
+    lede.textContent="Add the chat to your website with one snippet, or share its link anywhere — text, email, QR code, social profiles.";
+    body.innerHTML=
+      '<div class="onb-code"><b>Website embed</b>'+
+      '<p>Paste this just before the closing body tag on your site. It loads your chat with your branding.</p>'+
+      '<code id="onbEmbedCode">'+esc(embedSnippet(rec))+'</code>'+
+      '<button class="btn btn-primary" id="onbCopyEmbed" type="button">Copy embed code</button></div>'+
+      '<div class="onb-code"><b>Shareable chat link</b>'+
+      '<p>No website edit needed — this link opens your chat on its own page.</p>'+
+      '<code id="onbChatUrl">'+esc(chatUrl(rec))+'</code>'+
+      '<button class="btn btn-primary" id="onbCopyUrl" type="button">Copy chat link</button></div>';
+    var copy=function(text,label){
+      var done=function(){ toast("success",label+" copied","Paste it wherever your customers will find it."); };
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(done,function(){
+          toast("info",label,text);
+        });
+      else toast("info",label,text);
+    };
+    $("onbCopyEmbed").addEventListener("click",function(){ copy(embedSnippet(rec),"Embed code"); });
+    $("onbCopyUrl").addEventListener("click",function(){ copy(chatUrl(rec),"Chat link"); });
+  }
+  else if(stepId==="test"){
+    title.textContent="Test it like a customer";
+    lede.textContent="Send a message and hear your front desk answer with the words you just set. Test chats stay separate from real customer conversations.";
+    body.innerHTML='<div class="onb-test"><div class="onb-test-head">'+
+      '<span class="auth-avatar">'+esc(initials(rec.chat.agent||"A"))+'</span>'+
+      '<span><b>'+esc(rec.chat.agent||"Ava")+' · '+esc(rec.business.name||"Your business")+'</b>'+
+      '<small>Test chat · only you can see this</small></span></div>'+
+      '<div class="onb-test-log" id="onbTestLog" aria-live="polite">'+
+      '<div class="msg agent">'+esc(rec.chat.greeting||"Hi! How can I help?")+'</div></div>'+
+      '<form class="onb-test-form" id="onbTestForm">'+
+      '<input id="onbTestInput" type="text" placeholder="Ask about booking, prices, hours…" autocomplete="off" aria-label="Test message">'+
+      '<button class="btn btn-primary" type="submit">Send</button></form></div>';
+    $("onbTestForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      var input=$("onbTestInput"), text=input.value.trim();
+      if(!text) return;
+      var log=$("onbTestLog");
+      var mine=document.createElement("div"); mine.className="msg user"; mine.textContent=text;
+      log.appendChild(mine); input.value=""; log.scrollTop=log.scrollHeight;
+      rec.tested=true; onbPersist(rec);
+      setTimeout(function(){
+        var reply=document.createElement("div"); reply.className="msg agent";
+        var lower=text.toLowerCase();
+        reply.textContent=
+          /price|cost|how much/.test(lower)
+            ? "Happy to help with pricing"+(rec.chat.offer?" — right now we have "+rec.chat.offer+".":"")+
+              " Want me to hold a time for "+(rec.chat.service||"a visit")+"?"
+          : /book|appointment|open|availab|tomorrow/.test(lower)
+            ? "I can check real availability for "+(rec.chat.service||"your visit")+
+              " and hold a time while you confirm. What day works best?"
+          : /español|espanol|spanish/.test(lower)
+            ? "¡Claro! Puedo atenderle en español. ¿En qué puedo ayudarle hoy?"
+            : "Thanks for asking — I can help with "+(rec.chat.service||"booking")+
+              ", hours ("+(rec.business.hours||"ask us")+"), and questions about "+
+              (rec.business.name||"the business")+". Anything else?";
+        log.appendChild(reply); log.scrollTop=log.scrollHeight;
+      },reduced?60:650);
+    });
+  }
+  else if(stepId==="invite"){
+    title.textContent="Bring your team in";
+    lede.textContent="Invite employees and choose what each person can do. They accept before they get access — or skip this and invite later.";
+    body.innerHTML='<div class="onb-fields">'+
+      fieldHtml("onbInviteEmail","Employee email","",{type:"email",placeholder:"teammate@yourbusiness.com"})+
+      fieldHtml("onbInviteRole","Access","support",{options:[
+        ["admin","Administrator — everything"],["manager","Manager — conversations & bookings"],
+        ["support","Support — answer conversations"]]})+
+      '</div><div style="margin-top:14px"><button class="btn btn-outline" id="onbAddInvite" type="button">Add invitation</button></div>'+
+      '<div class="onb-invites" id="onbInviteList"></div>';
+    var paintInvites=function(){
+      $("onbInviteList").innerHTML=rec.invites.map(function(inv,i){
+        return '<div class="onb-invite-row"><span style="min-width:0"><b>'+esc(inv.email)+'</b>'+
+          '<small>'+esc({admin:"Administrator",manager:"Manager",support:"Support"}[inv.role]||inv.role)+
+          ' · invitation ready</small></span>'+
+          '<button type="button" data-remove-invite="'+i+'">Remove</button></div>';
+      }).join("");
+      $("onbInviteList").querySelectorAll("[data-remove-invite]").forEach(function(btn){
+        btn.addEventListener("click",function(){
+          rec.invites.splice(+btn.dataset.removeInvite,1);
+          onbPersist(rec); paintInvites();
+        });
+      });
+    };
+    paintInvites();
+    $("onbAddInvite").addEventListener("click",function(){
+      var email=$("onbInviteEmail").value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        onbError("Add a complete email address for your teammate.",$("onbInviteEmail")); return;
+      }
+      clearOnbError();
+      rec.invites.push({email:email,role:$("onbInviteRole").value});
+      $("onbInviteEmail").value="";
+      onbPersist(rec); paintInvites();
+      toast("success","Invitation added",email+" will be invited when you finish setup.");
+    });
+  }
+  else if(stepId==="done"){
+    var business=rec.path==="business";
+    title.textContent=business?"Your front desk is ready":"You’re all set";
+    lede.textContent=business
+      ? (rec.business.name||"Your business")+" is set up with "+(rec.chat.agent||"your agent")+
+        " answering. Publish when you’re ready, watch conversations come in, and hand anything sensitive to a human."
+      : "Your personal account includes the basic tools — profile, Community, Blog, Live Test Chat, a draft agent and the Integration Center. Upgrade to Business whenever you want a live front desk.";
+    body.innerHTML='<div class="onb-done"><span class="auth-avatar">'+esc(initials(user.name))+'</span>'+
+      '<div class="onb-summary">'+
+      '<div class="profile-kv" style="display:contents">'+
+      '<div><span>Account</span><b>'+esc(user.name)+' · '+esc(user.email)+'</b></div>'+
+      '<div><span>Account type</span><b>'+(business?"Business (upgrade)":"Personal · basic tools")+'</b></div>'+
+      (business
+        ? '<div><span>Business</span><b>'+esc(rec.business.name||"—")+'</b></div>'+
+          '<div><span>Agent</span><b>'+esc(rec.chat.agent||"Ava")+' · '+esc(rec.chat.service||"Bookings")+'</b></div>'+
+          '<div><span>Chat link</span><b>'+esc(chatUrl(rec))+'</b></div>'+
+          '<div><span>Team</span><b>'+(rec.invites.length?rec.invites.length+" invitation"+(rec.invites.length>1?"s":"")+" ready":"Just you for now")+'</b></div>'
+        : '<div><span>Headline</span><b>'+esc(rec.profile.headline||"Add one from your profile")+'</b></div>'+
+          '<div><span>Tools up front</span><b>'+(rec.tools.length?rec.tools.length+" selected":"All basic tools")+'</b></div>')+
+      '</div></div>'+
+      (business?"":'<button class="btn btn-outline" id="onbUpgradeNow" type="button">Upgrade to Business</button>')+
+      '</div>';
+    var up=$("onbUpgradeNow");
+    if(up) up.addEventListener("click",function(){
+      rec.completed=true; rec.completedAt=Date.now(); onbPersist(rec);
+      openOnboarding({upgrade:true});
+    });
+  }
+  $("onbCard").scrollTop=0;
+}
+function collectOnboarding(rec){
+  var stepId=onbStepId(rec);
+  var val=function(id){ var el=$(id); return el?el.value.trim():""; };
+  if(stepId==="choose"){
+    if(!rec.path){ onbError("Choose a personal or business account to continue."); return false; }
+  }
+  else if(stepId==="profile"){
+    var name=val("onbName");
+    if(name.length<2){ onbError("Add your name so the Community knows who you are.",$("onbName")); return false; }
+    user.name=name; rec.name=name;
+    rec.profile.headline=val("onbHeadline");
+    rec.profile.language=val("onbLanguage")||rec.profile.language;
+  }
+  else if(stepId==="business"){
+    rec.business.name=val("onbBizName");
+    rec.business.type=val("onbBizType");
+    rec.business.website=val("onbBizWebsite");
+    rec.business.email=val("onbBizEmail");
+    rec.business.phone=val("onbBizPhone");
+    rec.business.hours=val("onbBizHours");
+    rec.business.description=val("onbBizDesc");
+    if(rec.business.name.length<2){
+      onbError("Add your business name — it’s who your front desk answers for.",$("onbBizName")); return false;
+    }
+    if(rec.business.website&&!/^https?:\/\/[^\s]+\.[^\s]+/.test(rec.business.website)){
+      onbError("That website doesn’t look complete — include https:// and the full address.",$("onbBizWebsite")); return false;
+    }
+    if(rec.business.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rec.business.email)){
+      onbError("That business email doesn’t look complete.",$("onbBizEmail")); return false;
+    }
+    rec.install.slug=slugify(rec.business.name);
+    if(!rec.chat.service&&rec.business.type) rec.chat.service="";
+  }
+  else if(stepId==="chat"){
+    rec.chat.agent=val("onbAgent")||"Ava";
+    rec.chat.tone=val("onbTone")||"warm";
+    rec.chat.greeting=val("onbGreeting");
+    rec.chat.service=val("onbService");
+    rec.chat.offer=val("onbOffer");
+    if(rec.chat.greeting.length<8){
+      onbError("Write a welcome message — the first words every customer hears.",$("onbGreeting")); return false;
+    }
+    /* carry the setup into Admin Studio so the draft matches */
+    if($("fBiz")) $("fBiz").value=rec.business.name||$("fBiz").value;
+    if($("fAgent")) $("fAgent").value=rec.chat.agent;
+    if($("fGreet")) $("fGreet").value=rec.chat.greeting;
+    if($("fService")&&rec.chat.service) $("fService").value=rec.chat.service;
+    if($("fOffer")&&rec.chat.offer) $("fOffer").value=rec.chat.offer;
+    if($("fTone")) $("fTone").value=rec.chat.tone;
+    ["fBiz","fAgent","fGreet","fService","fOffer","fTone"].forEach(function(id){
+      var el=$(id); if(el) el.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+  }
+  onbPersist(rec);
+  return true;
+}
+function finishOnboarding(rec){
+  rec.completed=true;
+  rec.completedAt=Date.now();
+  onbPersist(rec);
+  syncAuthUI();
+  var business=rec.path==="business";
+  closeOnboarding(true);
+  toast("success",business?"Business account ready":"Personal account ready",
+    business
+      ? (rec.business.name||"Your business")+" is set up. Your chat link and embed code are in your profile."
+      : "Your basic tools are open — Community, Blog, Live Test Chat and your draft agent.");
+  var dest=onbDest; onbDest=null;
+  setTimeout(function(){
+    location.hash=dest||(business?"studio":"community");
+    window.scrollTo(0,0);
+  },reduced?60:380);
+}
+$("onbNext").addEventListener("click",function(){
+  if(!user) return;
+  var rec=onbRecordFor(user,true);
+  if(!collectOnboarding(rec)) return;
+  var steps=onbSteps(rec), stepId=onbStepId(rec);
+  if(stepId==="done"){ finishOnboarding(rec); return; }
+  rec.step=Math.min((rec.step||0)+1,steps.length-1);
+  onbPersist(rec);
+  renderOnboarding();
+  var first=$("onbBody").querySelector("input,select,textarea,button");
+  if(first) first.focus();
+});
+$("onbBack").addEventListener("click",function(){
+  if(!user) return;
+  var rec=onbRecordFor(user,true);
+  collectOnboarding(rec);
+  rec.step=Math.max(0,(rec.step||0)-1);
+  onbPersist(rec);
+  renderOnboarding();
+});
+$("onbSkip").addEventListener("click",function(){ $("onbNext").click(); });
+$("onbLater").addEventListener("click",function(){ closeOnboarding(); });
+$("onbScrim").addEventListener("click",function(e){ if(e.target===this) closeOnboarding(); });
+$("resumeBtn").addEventListener("click",function(){ openOnboarding(); });
+$("resumeDismiss").addEventListener("click",function(){
+  onbResumeDismissed=true; updateResumeChip();
+});
+$("getStartedBtn").addEventListener("click",function(){
+  document.body.classList.remove("menu-open");
+  if(!user){
+    openLogin();
+    setLoginMode("signup");
+    toast("info","Create your account","Then choose a personal account with basic tools, or a business account — the upgrade.");
+    return;
+  }
+  var rec=onbRecordFor(user,true);
+  if(rec.completed&&rec.path!=="business") openOnboarding({upgrade:true});
+  else if(rec.completed) openLogin();
+  else openOnboarding();
+});
+
+/* ---------- built-out user profile ---------- */
+function renderProfile(){
+  if(!user) return;
+  var rec=onbRecordFor(user,true);
+  var business=rec.path==="business";
+  $("signedAvatar").textContent=initials(user.name);
+  $("signedName").textContent=user.name;
+  $("signedEmail").textContent=user.email+(user.firebase?" · your account":" · demo session");
+  $("profilePlanBadge").textContent=business?"Business account · upgrade":
+    rec.path==="personal"?"Personal account · basic tools":"Account type not chosen";
+  $("profileSetupBadge").textContent=rec.completed?"Setup complete":
+    rec.path?"Setup in progress":"Setup not started";
+  $("profileSessionBadge").textContent=user.firebase?"Signed in securely":"Demo session";
+  $("profileAccountType").textContent=business?"Business":
+    rec.path==="personal"?"Personal":"Not chosen yet";
+  $("profileBusiness").textContent=business?(rec.business.name||"Business setup in progress"):
+    "Upgrade to add your business";
+  $("profileRole").textContent=business?"Owner":"Member";
+  $("profileLanguage").textContent=rec.profile.language||"English & Spanish";
+  $("profileNameInput").value=user.name;
+  $("profileHeadlineInput").value=rec.profile.headline||"";
+  $("profileSetupBtn").textContent=rec.completed
+    ? (business?"Review business setup":"Upgrade to Business")
+    : "Finish setup";
+  $("profileToolsTitle").textContent=business?"Your business tools":"Your basic tools";
+  var toolsHtml=BASIC_TOOLS.map(function(tool){
+    return '<a class="profile-tool" href="'+tool.href+'" data-profile-tool="'+tool.id+'">'+
+      toolIcon(tool)+'<span><b>'+esc(tool.name)+'</b><small>'+esc(tool.desc)+'</small></span></a>';
+  }).join("");
+  toolsHtml+=BUSINESS_TOOLS.map(function(tool){
+    if(business)
+      return '<a class="profile-tool" href="'+tool.href+'" data-profile-tool="'+tool.id+'">'+
+        toolIcon(tool)+'<span><b>'+esc(tool.name)+'</b><small>'+esc(tool.desc)+'</small></span></a>';
+    return '<button class="profile-tool locked" type="button" data-upgrade-tool="'+tool.id+'">'+
+      toolIcon(tool)+'<span><b>'+esc(tool.name)+'</b><small>'+esc(tool.desc)+'</small></span>'+
+      '<span class="lock">Upgrade</span></button>';
+  }).join("");
+  $("profileTools").innerHTML=toolsHtml;
+  $("profileTools").querySelectorAll("[data-profile-tool]").forEach(function(el){
+    el.addEventListener("click",closeLogin);
+  });
+  $("profileTools").querySelectorAll("[data-upgrade-tool]").forEach(function(el){
+    el.addEventListener("click",function(){
+      toast("info","Business upgrade",
+        "That comes with a business account. Your profile and drafts carry over.");
+      openOnboarding({upgrade:true});
+    });
+  });
+  /* account list — Kenya's demo session lives here alongside yours */
+  var accounts=[{name:user.name,email:user.email,session:user.firebase?"your account":"demo session",current:true}];
+  if(user.email.toLowerCase()!==KENYA.email)
+    accounts.push({name:KENYA.name,email:KENYA.email,session:"demo session",current:false});
+  /* listing only — switching accounts always goes through sign-in */
+  $("accountList").innerHTML=accounts.map(function(acct){
+    return '<div class="account-row"'+(acct.current?' aria-current="true"':'')+'>'+
+      '<span class="auth-avatar">'+esc(initials(acct.name))+'</span>'+
+      '<span style="flex:1; min-width:0"><b>'+esc(acct.name)+'</b>'+
+      '<small>'+esc(acct.email)+' · '+esc(acct.session)+'</small></span>'+
+      (acct.current?'<span class="current">Current</span>':'')+'</div>';
+  }).join("");
+}
+$("profileSaveBtn").addEventListener("click",function(){
+  if(!user) return;
+  var name=$("profileNameInput").value.trim();
+  if(name.length<2){
+    toast("error","Check your profile","Add your name so the Community knows who you are.");
+    $("profileNameInput").focus(); return;
+  }
+  user.name=name;
+  var rec=onbRecordFor(user,true);
+  rec.name=name;
+  rec.profile.headline=$("profileHeadlineInput").value.trim();
+  onbPersist(rec);
+  syncAuthUI(); renderProfile();
+  toast("success","Profile saved","Your name and headline are updated.");
+});
+$("profileSetupBtn").addEventListener("click",function(){
+  if(!user) return;
+  var rec=onbRecordFor(user,true);
+  if(rec.completed&&rec.path!=="business") openOnboarding({upgrade:true});
+  else if(rec.completed) openOnboarding({restart:true});
+  else openOnboarding();
+});
+/* refresh mid-setup: reopen exactly where it left off */
+(function resumeAfterRefresh(){
+  var store=onbStore();
+  if(!store.open||!store.lastKey) return;
+  var rec=store.records[store.lastKey];
+  if(!rec||rec.completed) return;
+  if(rec.firebase) return; /* restored sign-in resumes via setExternalUser */
+  setTimeout(function(){
+    if(user||loggingOut) return;
+    user={name:rec.name||nameFromEmail(rec.email),email:rec.email};
+    syncAuthUI();
+    openOnboarding();
+    toast("info","Welcome back","Your setup is right where you left it.");
+  },reduced?200:1100);
+})();
 /* Maps Firebase Auth errors: provider/network problems fall back to the
    demo session with a clear toast; real credential errors stay errors. */
 function firebaseAuthError(err,name,email){
@@ -8161,6 +9156,8 @@ function logout(){
     if(wasFirebase&&window.SheszoFirebase&&SheszoFirebase.signOut){
       try{ SheszoFirebase.signOut().catch(function(){}); }catch(e){}
     }
+    if(onbIsOpen()) closeOnboarding(true);
+    onbResumeDismissed=false; onbDest=null;
     user=null; intendedRoute=null;
     syncAuthUI();
     if($("donorName").value===fullName) $("donorName").value="";
@@ -8246,16 +9243,6 @@ document.querySelectorAll("[data-social]").forEach(function(btn){
       fb.signInWithGoogle().then(function(fbUser){
         buttonLoading(btn,false); loginInProgress=false;
         completeLogin(firebaseToLocal(fbUser),"Google");
-        if(fbUser && fbUser.isNewUser){
-          try{ localStorage.setItem("sheszo.onboardingPending","1"); }catch(e){}
-          if(window.SheszoAppUrl){
-            toast("success","Account created","Taking you to onboarding to set up your business.");
-            setTimeout(function(){ location.href=window.SheszoAppUrl.replace(/\/$/,"")+"/?onboarding=1"; },900);
-          }else{
-            toast("info","Account created — next: onboarding",
-              "Open the Sheszo app and tap Get started to set up your business.",8000);
-          }
-        }
       }).catch(function(err){
         buttonLoading(btn,false); loginInProgress=false;
         var code=(err&&err.code)||"";
@@ -8306,19 +9293,6 @@ $("loginForm").addEventListener("submit",function(e){
       buttonLoading(submit,false); loginInProgress=false;
       if(fb.logEvent) fb.logEvent(loginMode==="signup"?"sign_up":"login",{method:"email"});
       completeLogin(firebaseToLocal(fbUser,loginMode==="signup"?name:null));
-      if(loginMode==="signup"){
-        /* New account -> onboarding in the signed-in app. App URL is
-           configured via window.SheszoAppUrl; without it, tell the user
-           the next step instead of silently dropping them on Home. */
-        try{ localStorage.setItem("sheszo.onboardingPending","1"); }catch(e){}
-        if(window.SheszoAppUrl){
-          toast("success","Account created","Taking you to onboarding to set up your business.");
-          setTimeout(function(){ location.href=window.SheszoAppUrl.replace(/\/$/,"")+"/?onboarding=1"; },900);
-        }else{
-          toast("info","Account created — next: onboarding",
-            "Open the Sheszo app and tap Get started to set up your business.",8000);
-        }
-      }
     }).catch(function(err){
       buttonLoading(submit,false); loginInProgress=false;
       firebaseAuthError(err,loginMode==="signup"?name:null,email);
@@ -9638,13 +10612,15 @@ $("micBtn").addEventListener("click",function(){
 
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
-    if(!$("loginScrim").hidden) closeLogin();
+    if(onbIsOpen()) closeOnboarding();
+    else if(!$("loginScrim").hidden) closeLogin();
     else if($("leftDrawer").classList.contains("open")) closeLeftDrawer();
     else if($("appDrawer").classList.contains("open")) closeDrawer();
   }
   if(e.key==="Tab"){
     var container=null;
-    if(!$("loginScrim").hidden) container=$("loginCard");
+    if(onbIsOpen()) container=$("onbCard");
+    else if(!$("loginScrim").hidden) container=$("loginCard");
     else if($("leftDrawer").classList.contains("open")) container=$("leftDrawer");
     else if($("appDrawer").classList.contains("open")&&window.innerWidth<=1024) container=$("appDrawer");
     if(!container) return;
@@ -9665,6 +10641,8 @@ window.TAI={
   get user(){ return user; },
   toast:toast, showLoader:showLoader, hideLoader:hideLoader,
   openLogin:openLogin, closeLogin:closeLogin, requireAuth:requireAuth,
+  openOnboarding:openOnboarding, closeOnboarding:closeOnboarding,
+  get onboarding(){ return user?onbRecordFor(user,false):null; },
   setExternalUser:setExternalUser,
   get loginInProgress(){ return loginInProgress; },
   logout:logout, openDrawer:openDrawer, closeDrawer:closeDrawer,
@@ -10540,7 +11518,7 @@ function isVisibleField(el){
 function navFields(input){
   if(isChat(input)) return [input];
   var root=input.form||input.closest(
-    ".panel,.left-drawer,.sidebar,.login-card,.reader,.sheet,section,aside")||
+    ".panel,.left-drawer,.sidebar,.login-card,.onb-card,.reader,.sheet,section,aside")||
     document;
   return Array.prototype.filter.call(
     root.querySelectorAll("input,textarea"),function(el){
@@ -12170,10 +13148,7 @@ window.SheszoFirebase = {
     return ensureReady().then(function(){
       var provider = new window.firebase.auth.GoogleAuthProvider();
       return state.auth.signInWithPopup(provider);
-    }).then(function(cred){
-      cred.user.isNewUser = !!(cred.additionalUserInfo && cred.additionalUserInfo.isNewUser);
-      return cred.user;
-    });
+    }).then(function(cred){ return cred.user; });
   },
   submitDemoLead: function(lead){
     return ensureReady().then(function(){
@@ -12184,6 +13159,25 @@ window.SheszoFirebase = {
       data.createdAt = window.firebase.firestore.FieldValue.serverTimestamp();
       return withTimeout(state.db.collection("demoLeads").add(data), 10000, "firestore/timeout");
     }).then(function(ref){ return {id: ref && ref.id}; });
+  },
+  saveOnboarding: function(uid, data){
+    return ensureReady().then(function(){
+      var payload = {};
+      Object.keys(data || {}).forEach(function(k){ payload[k] = data[k]; });
+      payload.projectId = firebaseConfig.projectId;
+      payload.savedAt = window.firebase.firestore.FieldValue.serverTimestamp();
+      return withTimeout(
+        state.db.collection("users").doc(uid).set({onboarding: payload}, {merge:true}),
+        10000, "firestore/timeout");
+    });
+  },
+  loadOnboarding: function(uid){
+    return ensureReady().then(function(){
+      return withTimeout(state.db.collection("users").doc(uid).get(), 10000, "firestore/timeout");
+    }).then(function(doc){
+      var data = doc && doc.exists ? doc.data() : null;
+      return data && data.onboarding ? data.onboarding : null;
+    });
   },
   logEvent: function(name, params){
     try{
