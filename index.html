@@ -8246,6 +8246,16 @@ document.querySelectorAll("[data-social]").forEach(function(btn){
       fb.signInWithGoogle().then(function(fbUser){
         buttonLoading(btn,false); loginInProgress=false;
         completeLogin(firebaseToLocal(fbUser),"Google");
+        if(fbUser && fbUser.isNewUser){
+          try{ localStorage.setItem("sheszo.onboardingPending","1"); }catch(e){}
+          if(window.SheszoAppUrl){
+            toast("success","Account created","Taking you to onboarding to set up your business.");
+            setTimeout(function(){ location.href=window.SheszoAppUrl.replace(/\/$/,"")+"/?onboarding=1"; },900);
+          }else{
+            toast("info","Account created — next: onboarding",
+              "Open the Sheszo app and tap Get started to set up your business.",8000);
+          }
+        }
       }).catch(function(err){
         buttonLoading(btn,false); loginInProgress=false;
         var code=(err&&err.code)||"";
@@ -8296,6 +8306,19 @@ $("loginForm").addEventListener("submit",function(e){
       buttonLoading(submit,false); loginInProgress=false;
       if(fb.logEvent) fb.logEvent(loginMode==="signup"?"sign_up":"login",{method:"email"});
       completeLogin(firebaseToLocal(fbUser,loginMode==="signup"?name:null));
+      if(loginMode==="signup"){
+        /* New account -> onboarding in the signed-in app. App URL is
+           configured via window.SheszoAppUrl; without it, tell the user
+           the next step instead of silently dropping them on Home. */
+        try{ localStorage.setItem("sheszo.onboardingPending","1"); }catch(e){}
+        if(window.SheszoAppUrl){
+          toast("success","Account created","Taking you to onboarding to set up your business.");
+          setTimeout(function(){ location.href=window.SheszoAppUrl.replace(/\/$/,"")+"/?onboarding=1"; },900);
+        }else{
+          toast("info","Account created — next: onboarding",
+            "Open the Sheszo app and tap Get started to set up your business.",8000);
+        }
+      }
     }).catch(function(err){
       buttonLoading(submit,false); loginInProgress=false;
       firebaseAuthError(err,loginMode==="signup"?name:null,email);
@@ -12147,7 +12170,10 @@ window.SheszoFirebase = {
     return ensureReady().then(function(){
       var provider = new window.firebase.auth.GoogleAuthProvider();
       return state.auth.signInWithPopup(provider);
-    }).then(function(cred){ return cred.user; });
+    }).then(function(cred){
+      cred.user.isNewUser = !!(cred.additionalUserInfo && cred.additionalUserInfo.isNewUser);
+      return cred.user;
+    });
   },
   submitDemoLead: function(lead){
     return ensureReady().then(function(){

@@ -4,13 +4,14 @@ import {
 } from "@nestjs/common";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
-  AgentConfigDocument, CreateOnboardingBusiness, OnboardingStep,
+  AccountTypeChoice, AgentConfigDocument, CreateOnboardingBusiness,
+  OnboardingStep, PersonalProfile,
   type AuthUser,
 } from "@sheszo/contracts";
 import { DatabaseService } from "../database/database.service";
 import { audit, parseBody, uuidParam, withOrg, withUser } from "../common/tenant";
 
-const PROGRESS_COLS = `id,user_id,organization_id,business_id,status,current_step,
+const PROGRESS_COLS = `id,user_id,organization_id,business_id,status,current_step,account_type,
   data,idempotency_key,created_at,updated_at,completed_at`;
 const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
   .replace(/^-+|-+$/g, "").slice(0, 48) || "business";
@@ -73,10 +74,57 @@ const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
       return r.rows[0];
     });
   }
+  /** Choose/upgrade account type. Personal -> business reopens onboarding
+   *  at the business profile step; business -> personal only before a
+   *  business exists (never deletes a business). */
+  async setAccountType(user: AuthUser, body: unknown) {
+    const input = parseBody(AccountTypeChoice, body);
+    return withUser(this.db, user, async (c, userId) => {
+      await c.query(`INSERT INTO onboarding_progress(user_id) VALUES($1)
+        ON CONFLICT (user_id) DO NOTHING`, [userId]);
+      const cur = (await c.query(
+        `SELECT ${PROGRESS_COLS} FROM onboarding_progress WHERE user_id=$1`, [userId])).rows[0];
+      if (input.accountType === "personal" && cur.organization_id)
+        throw new ConflictException("This account already has a business; it cannot switch to personal");
+      const upgrading = cur.account_type === "personal" && input.accountType === "business";
+      const r = await c.query(
+        `UPDATE onboarding_progress SET account_type=$2,
+           status=CASE WHEN $3 THEN 'in_progress' ELSE status END,
+           completed_at=CASE WHEN $3 THEN NULL ELSE completed_at END,
+           current_step=CASE WHEN $3 THEN 3
+                             WHEN current_step < 3 THEN 3 ELSE current_step END,
+           updated_at=now()
+         WHERE user_id=$1 RETURNING ${PROGRESS_COLS}`,
+        [userId, input.accountType, upgrading]);
+      await c.query(`UPDATE users SET account_type=$2 WHERE id=$1`, [userId, input.accountType]);
+      return r.rows[0];
+    });
+  }
+  /** Personal path profile: name/avatar/interests. Creates no business. */
+  async savePersonalProfile(user: AuthUser, body: unknown) {
+    const input = parseBody(PersonalProfile, body);
+    return withUser(this.db, user, async (c, userId) => {
+      const cur = (await c.query(
+        `SELECT account_type FROM onboarding_progress WHERE user_id=$1`, [userId])).rows[0];
+      if (cur?.account_type !== "personal")
+        throw new ConflictException("Choose a personal account first");
+      await c.query(
+        `UPDATE users SET display_name=$2, avatar_url=COALESCE($3,avatar_url),
+           interests=$4 WHERE id=$1`,
+        [userId, input.displayName, input.avatarUrl ?? null, input.interests]);
+      const r = await c.query(
+        `UPDATE onboarding_progress SET current_step=GREATEST(current_step,4),
+           data=data || $2::jsonb, updated_at=now()
+         WHERE user_id=$1 RETURNING ${PROGRESS_COLS}`,
+        [userId, JSON.stringify({ personalProfile: input })]);
+      return r.rows[0];
+    });
+  }
   async complete(user: AuthUser) {
     return withUser(this.db, user, async (c, userId) => {
       const r = await c.query(
-        `UPDATE onboarding_progress SET status='completed',current_step=7,
+        `UPDATE onboarding_progress SET status='completed',
+           current_step=CASE WHEN account_type='personal' THEN 4 ELSE 8 END,
            completed_at=now(),updated_at=now()
          WHERE user_id=$1 RETURNING ${PROGRESS_COLS}`, [userId]);
       if (!r.rows[0]) throw new NotFoundException("Onboarding not started");
@@ -166,7 +214,7 @@ const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
         `INSERT INTO onboarding_progress(user_id,organization_id,business_id,current_step,idempotency_key,data)
          VALUES($1,$2,$3,4,$4,$5)
          ON CONFLICT (user_id) DO UPDATE SET organization_id=EXCLUDED.organization_id,
-           business_id=EXCLUDED.business_id,current_step=GREATEST(onboarding_progress.current_step,4),
+           business_id=EXCLUDED.business_id,current_step=GREATEST(onboarding_progress.current_step,5),account_type='business',
            idempotency_key=COALESCE(onboarding_progress.idempotency_key,EXCLUDED.idempotency_key),
            data=onboarding_progress.data || EXCLUDED.data,updated_at=now()`,
         [userId, orgId, business.id, input.idempotencyKey,

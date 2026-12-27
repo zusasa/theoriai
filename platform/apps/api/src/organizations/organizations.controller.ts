@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from "@nestjs/common";
 import type { AuthUser } from "@sheszo/contracts";
 import { FirebaseAuthGuard } from "../auth/firebase-auth.guard";
+import { BusinessEntitlementGuard } from "../auth/entitlement";
 import { CurrentUser } from "../common/current-user.decorator";
 import { OrganizationsService } from "./organizations.service";
 @UseGuards(FirebaseAuthGuard) @Controller("organizations")
@@ -15,6 +16,7 @@ export class OrganizationsController {
   @Post("invitations/accept") accept(@CurrentUser() u: AuthUser, @Body() b: unknown) { return this.svc.acceptInvitation(u, b); }
   @Get(":id/invitations") invitations(@CurrentUser() u: AuthUser, @Param("id") id: string) { return this.svc.listInvitations(u, id); }
   @Delete(":id/invitations/:invitationId") revoke(@CurrentUser() u: AuthUser, @Param("id") id: string, @Param("invitationId") inv: string) { return this.svc.revokeInvitation(u, id, inv); }
+  @UseGuards(BusinessEntitlementGuard)
   @Post(":id/invitations") invite(@CurrentUser() u: AuthUser, @Param("id") id: string, @Body() b: unknown) { return this.svc.invite(u, id, b); }
   @Patch(":id/members/:memberId") role(@CurrentUser() u: AuthUser, @Param("id") id: string, @Param("memberId") m: string, @Body() b: unknown) { return this.svc.updateMemberRole(u, id, m, b); }
   @Get(":id/members/:memberId/locations") assignments(@CurrentUser() u: AuthUser, @Param("id") id: string, @Param("memberId") m: string) { return this.svc.getLocationAssignments(u, id, m); }

@@ -3,6 +3,7 @@ import {
 } from "@nestjs/common";
 import type { AuthUser } from "@sheszo/contracts";
 import { FirebaseAuthGuard } from "../auth/firebase-auth.guard";
+import { BusinessEntitlementGuard } from "../auth/entitlement";
 import { PlatformAdminGuard } from "../auth/platform-admin";
 import { CurrentUser } from "../common/current-user.decorator";
 import { V1Service } from "./v1.service";
@@ -28,32 +29,40 @@ export class ProviderWebhookController {
 @UseGuards(FirebaseAuthGuard) @Controller("organizations/:orgId")
 export class V1Controller {
   constructor(private svc: V1Service) {}
+  @UseGuards(BusinessEntitlementGuard)
   @Patch("pause") pauseOrg(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Body() b: unknown) {
     return this.svc.pauseOrganization(u, o, b);
   }
+  @UseGuards(BusinessEntitlementGuard)
   @Patch("agent-configs/:id/pause") pauseAgent(@CurrentUser() u: AuthUser, @Param("orgId") o: string,
     @Param("id") id: string, @Body() b: unknown) { return this.svc.pauseAgent(u, o, id, b); }
+  @UseGuards(BusinessEntitlementGuard)
   @Patch("channel-endpoints/:id/pause") pauseChannel(@CurrentUser() u: AuthUser, @Param("orgId") o: string,
     @Param("id") id: string, @Body() b: unknown) { return this.svc.pauseChannel(u, o, id, b); }
+  @UseGuards(BusinessEntitlementGuard)
   @Patch("workflows/:id/pause") pauseWorkflow(@CurrentUser() u: AuthUser, @Param("orgId") o: string,
     @Param("id") id: string, @Body() b: unknown) { return this.svc.pauseWorkflow(u, o, id, b); }
   @Get("sms-opt-outs") optOuts(@CurrentUser() u: AuthUser, @Param("orgId") o: string) {
     return this.svc.listOptOuts(u, o);
   }
+  @UseGuards(BusinessEntitlementGuard)
   @Post("sms-opt-outs") addOptOut(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Body() b: unknown) {
     return this.svc.addOptOut(u, o, b);
   }
   @Get("subscription") subscription(@CurrentUser() u: AuthUser, @Param("orgId") o: string) {
     return this.svc.getSubscription(u, o);
   }
+  @UseGuards(BusinessEntitlementGuard)
   @Post("billing/checkout") checkout(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Body() b: unknown) {
     return this.svc.createCheckout(u, o, b);
   }
+  @UseGuards(BusinessEntitlementGuard)
   @Post("outbox/process") processOutbox(@CurrentUser() u: AuthUser, @Param("orgId") o: string) {
     return this.svc.processOutbox(u, o);
   }
   @Get("monitoring") monitoring(@CurrentUser() u: AuthUser, @Param("orgId") o: string,
     @Query("days") d?: string) { return this.svc.monitoring(u, o, Number(d ?? 7)); }
+  @UseGuards(BusinessEntitlementGuard)
   @Post("capability-reviews") requestReview(@CurrentUser() u: AuthUser, @Param("orgId") o: string,
     @Body() b: unknown) { return this.svc.requestReview(u, o, b); }
   @Get("capability-reviews") reviews(@CurrentUser() u: AuthUser, @Param("orgId") o: string) {

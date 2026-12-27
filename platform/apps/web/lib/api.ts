@@ -16,7 +16,7 @@ async function authHeaders(): Promise<Record<string, string>> {
     authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   });
-  const user = getAuth().currentUser;
+  const user = await waitForAuthUser();
   if (!user) throw new Error("Sign in required");
   return { authorization: `Bearer ${await user.getIdToken()}` };
 }
@@ -36,7 +36,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers: { "content-type": "application/json", ...(await authHeaders()), ...init.headers },
   });
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.message ? JSON.stringify(body.message) : `API ${res.status}`);
+  if (!res.ok) {
+    const msg = body?.message;
+    if (msg?.code === "upgrade_required" || body?.code === "upgrade_required") {
+      window.dispatchEvent(new CustomEvent("sheszo:upgrade-required",
+        { detail: msg?.message ?? "Upgrade to a business account to use this feature." }));
+      throw new Error(msg?.message ?? "Upgrade to a business account to use this feature.");
+    }
+    throw new Error(msg ? (typeof msg === "string" ? msg : JSON.stringify(msg)) : `API ${res.status}`);
+  }
   return body as T;
 }
 
@@ -70,11 +78,35 @@ export async function sendPasswordReset(email: string) {
   const { sendPasswordResetEmail } = await import("firebase/auth");
   await sendPasswordResetEmail(await firebaseAuth(), email);
 }
+/**
+ * Wait for Firebase to restore the persisted session. Reading
+ * auth.currentUser immediately on page load races session restore and
+ * returns null for a signed-in user — that race skipped onboarding.
+ */
+export async function waitForAuthUser(): Promise<any | null> {
+  if (DEV_AUTH) return { email: "dev@sheszo.local", emailVerified: true, uid: "dev-owner" };
+  const auth = await firebaseAuth();
+  if (auth.currentUser) return auth.currentUser;
+  const { onAuthStateChanged } = await import("firebase/auth");
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => { unsub(); resolve(auth.currentUser); }, 4000);
+    const unsub = onAuthStateChanged(auth, (user: any) => {
+      clearTimeout(timer); unsub(); resolve(user);
+    });
+  });
+}
+/** Subscribe to sign-in/sign-out so routing reacts to account creation. */
+export async function subscribeAuth(cb: (user: any | null) => void): Promise<() => void> {
+  if (DEV_AUTH) { cb({ email: "dev@sheszo.local", emailVerified: true, uid: "dev-owner" }); return () => {}; }
+  const auth = await firebaseAuth();
+  const { onAuthStateChanged } = await import("firebase/auth");
+  return onAuthStateChanged(auth, cb);
+}
 export async function currentUserState() {
   if (DEV_AUTH) return { email: "dev@sheszo.local", emailVerified: true };
-  const user = (await firebaseAuth()).currentUser;
+  const user = await waitForAuthUser();
   if (!user) return null;
-  await user.reload();
+  await user.reload().catch(() => undefined);
   return { email: user.email, emailVerified: user.emailVerified };
 }
 

@@ -4,7 +4,8 @@ import AgentEditor from "../components/AgentEditor";
 import { DeveloperEmbed, TestLiveChat, UsersPanel } from "../components/Panels";
 import Onboarding from "../components/Onboarding";
 import UserProfile from "../components/UserProfile";
-import { api, DEV_AUTH, signInWithGoogle } from "../lib/api";
+import { api, DEV_AUTH, landingLink, signInWithGoogle, subscribeAuth } from "../lib/api";
+import { decideRoute } from "../lib/routing";
 
 const TABS = ["Business profile", "Words & scripts", "Services & offers", "Rules & approvals", "Workflows", "Preview & publish", "Test Live Chat", "Developer embed", "Users", "Onboarding"] as const;
 
@@ -21,11 +22,62 @@ export default function AdminStudio() {
   const [error, setError] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [notice, setNotice] = useState("");
+  const [personalHome, setPersonalHome] = useState(false);
+  const [upgradePrompt, setUpgradePrompt] = useState("");
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => {
+    const onUpgrade = (e: Event) => setUpgradePrompt((e as CustomEvent).detail as string);
+    window.addEventListener("sheszo:upgrade-required", onUpgrade);
+    return () => window.removeEventListener("sheszo:upgrade-required", onUpgrade);
+  }, []);
+  const startUpgrade = async () => {
+    setUpgradePrompt("");
+    await api("/onboarding/account-type", { method: "PUT",
+      body: JSON.stringify({ accountType: "business" }) }).catch(() => null);
+    setPersonalHome(false); setTab("Onboarding");
+  };
+  useEffect(() => {
     setBusinessId(localStorage.getItem("sheszo.businessId") ?? "");
     setOrgId(localStorage.getItem("sheszo.orgId") ?? "");
+  }, []);
+
+  // Post-auth gate: new/incomplete accounts go to onboarding automatically;
+  // completed onboarding (or an existing organization) lands on the dashboard.
+  useEffect(() => {
+    let alive = true; let unsub = () => {};
+    const route = async (user: any | null) => {
+      const demoSession = !!localStorage.getItem("sheszo.demoSession");
+      if (!user && !DEV_AUTH) {
+        const d = decideRoute({ signedIn: false, emailVerified: false, demoSession });
+        if (alive && d.view === "onboarding") setTab("Onboarding");
+        return;
+      }
+      try {
+        const r = await api<any>("/onboarding");
+        const d = decideRoute({
+          signedIn: true, devAuth: DEV_AUTH, demoSession,
+          emailVerified: user?.emailVerified === true || r.emailVerified === true,
+          progress: r.progress, organizationCount: r.organizations?.length ?? 0,
+        });
+        if (!alive) return;
+        if (d.view === "onboarding") setTab("Onboarding");
+        else if (d.view === "personal-home") setPersonalHome(true);
+        else {
+          if (r.progress?.organization_id) {
+            setOrgId(r.progress.organization_id);
+            localStorage.setItem("sheszo.orgId", r.progress.organization_id);
+          }
+          if (r.progress?.business_id) {
+            setBusinessId(r.progress.business_id);
+            localStorage.setItem("sheszo.businessId", r.progress.business_id);
+          }
+          setTab((t) => (t === "Onboarding" ? "Users" : t));
+        }
+      } catch { if (alive && !DEV_AUTH) setTab("Onboarding"); }
+    };
+    void subscribeAuth((user) => void route(user)).then((u) => { unsub = u; });
+    return () => { alive = false; unsub(); };
   }, []);
 
   const load = useCallback(async () => {
@@ -81,6 +133,7 @@ export default function AdminStudio() {
       <div className="topbar">
         <div className="brand">Sheszo <span>Admin Studio</span></div>
         <div className="row">
+          <button className="primary" onClick={() => setTab("Onboarding")}>Get started</button>
           {!DEV_AUTH && <button className="ghost" onClick={() => void signInWithGoogle()}>Sign in with Google</button>}
           <button className="ghost" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
             {theme === "light" ? "Night" : "Day"}
@@ -184,7 +237,9 @@ export default function AdminStudio() {
           <div className="row">
             <button className="ghost" onClick={() => void doPreview("en")}>Preview EN</button>
             <button className="ghost" onClick={() => void doPreview("es")}>Preview ES</button>
-            <button className="primary" onClick={() => setConfirmPublish(true)}>Publish draft</button>
+            <button className="primary" onClick={() => personalHome
+              ? setUpgradePrompt("Publishing your agent is a business feature. Upgrade to go live — your draft is preserved.")
+              : setConfirmPublish(true)}>Publish draft</button>
           </div>
           {preview && <div><h3>{preview.greeting}</h3><p className="muted">{preview.disclosure}</p>
             <ul>{(preview.services ?? []).map((s: any) => <li key={s.id}>{s.name}{s.price ? ` · ${s.price.display}` : ""}{s.durationMinutes ? ` · ${s.durationMinutes} min` : ""}</li>)}</ul>
@@ -197,15 +252,51 @@ export default function AdminStudio() {
         </section>
       )}
 
+      {personalHome && ["Developer embed", "Users"].includes(tab) && (
+        <section className="card"><h2>{tab} is a business feature</h2>
+          <p className="muted">Browse and preview free on your personal account; go live with a business upgrade.</p>
+          <button className="primary" onClick={() => void startUpgrade()}>Upgrade to business</button>
+        </section>
+      )}
       {tab === "Test Live Chat" && <TestLiveChat orgId={orgId} configId={cfg?.id} />}
       {tab === "Developer embed" && <DeveloperEmbed orgId={orgId} />}
       {tab === "Users" && <UsersPanel orgId={orgId} />}
-      {tab === "Onboarding" && <Onboarding onDone={(o, b) => {
+      {personalHome && tab !== "Onboarding" && (
+        <section className="card"><h2>Welcome to Sheszo</h2>
+          <p className="muted">Your personal account is ready. Community and Blog are open,
+            and your profile lives in the menu above.</p>
+          <div className="row">
+            <a className="primary" href={landingLink("community")}>Go to Community</a>
+            <a className="ghost" href={landingLink("blog")}>Read the Blog</a>
+            <button className="ghost" onClick={() => void (async () => {
+              await api("/onboarding/account-type", { method: "PUT",
+                body: JSON.stringify({ accountType: "business" }) }).catch(() => null);
+              setPersonalHome(false); setTab("Onboarding");
+            })()}>Upgrade to a business account</button>
+          </div>
+        </section>
+      )}
+      {tab === "Onboarding" && <Onboarding onDone={(o, b, type) => {
         if (o) { setOrgId(o); localStorage.setItem("sheszo.orgId", o); }
         if (b) { setBusinessId(b); localStorage.setItem("sheszo.businessId", b); }
-        setTab("Users");
+        if (type === "personal") { setPersonalHome(true); setTab("Users"); }
+        else setTab("Users");
       }} />}
 
+      {upgradePrompt && (
+        <div className="modal-backdrop"><div className="modal" role="dialog" aria-modal="true">
+          <h2>Upgrade to a business account</h2>
+          <p className="muted">{upgradePrompt}</p>
+          <p className="muted">Personal includes profile, Community, Blog, Live Test Chat,
+            Admin Studio drafts/preview, and browsing integrations. Business adds publishing,
+            live installation, inbox, connectors, bookings, workflows, analytics, and team invites.
+            Your account, profile, and drafts carry over.</p>
+          <div className="row">
+            <button className="primary" onClick={() => void startUpgrade()}>Upgrade now</button>
+            <button className="ghost" onClick={() => setUpgradePrompt("")}>Not now</button>
+          </div>
+        </div></div>
+      )}
       {confirmPublish && (
         <div className="modal-backdrop"><div className="modal" role="dialog" aria-modal="true">
           <h2>Publish this draft?</h2>

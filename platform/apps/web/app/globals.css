@@ -49,3 +49,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1p
 @keyframes shz-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.loader{animation:none}}
 @media (max-width:640px){.profile-menu{position:fixed;left:12px;right:12px;top:76px;width:auto}}
+.choice-card{text-align:left;cursor:pointer;font:inherit;color:inherit}
+.choice-card:hover{border-color:#0ea5e9;transform:translateY(-1px)}
+.choice-card strong{font-size:1.05rem}

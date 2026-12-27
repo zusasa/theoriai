@@ -378,9 +378,21 @@ export const OnboardingChatConfig = z.object({
 }).strict();
 export type OnboardingChatConfig = z.infer<typeof OnboardingChatConfig>;
 export const OnboardingStep = z.object({
-  step: z.number().int().min(1).max(7),
+  step: z.number().int().min(1).max(8),
   data: z.record(z.string(), z.unknown()).default({}),
 }).strict();
+export const AccountTypeChoice = z.object({
+  accountType: z.enum(["personal", "business"]),
+}).strict();
+export type AccountTypeChoice = z.infer<typeof AccountTypeChoice>;
+export const PersonalProfile = z.object({
+  displayName: z.string().trim().min(1).max(120),
+  avatarUrl: z.string().trim().url().max(2048)
+    .refine((u) => u.startsWith("https://"), "avatarUrl must be https")
+    .nullable().optional(),
+  interests: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+}).strict();
+export type PersonalProfile = z.infer<typeof PersonalProfile>;
 export const CreateOnboardingBusiness = z.object({
   idempotencyKey: z.string().min(8).max(200),
   profile: OnboardingProfile,
