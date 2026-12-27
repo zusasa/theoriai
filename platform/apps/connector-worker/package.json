@@ -1,0 +1,6 @@
+{
+  "name": "@sheszo/connector-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated execution workers: run connector adapters (typed SDK + MCP where useful) after Permission & Execution Engine authorization/approval; credentials injected from Secret Manager/KMS at execution time."
+}

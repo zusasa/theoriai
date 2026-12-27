@@ -1,3 +1,2 @@
-# Workers (Phase 3+ — connector execution)
-Roadmap surface, intentionally not built in Phase 1. Entry criteria: connector engine design + Google OAuth credentials via secure handoff.
-Build here as isolated Cloud Run jobs/services: tool-executor, webhook, billing, maintenance. Third-party execution never runs in the API process.
+# Workers
+Superseded by apps/{agent-worker,workflow-worker,connector-worker} scaffolds (separate Cloud Run services). Kept as a pointer; build workers there. Third-party execution never runs in the API process.

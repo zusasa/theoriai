@@ -1,0 +1,209 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import AgentEditor from "../components/AgentEditor";
+import { api, DEV_AUTH, signInWithGoogle } from "../lib/api";
+
+const TABS = ["Business profile", "Words & scripts", "Services & offers", "Rules & approvals", "Workflows", "Preview & publish"] as const;
+
+export default function AdminStudio() {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Words & scripts");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [businessId, setBusinessId] = useState("");
+  const [orgId, setOrgId] = useState("");
+  const [data, setData] = useState<any>(null);
+  const [locations, setLocations] = useState<any[]>([]);
+  const [versions, setVersions] = useState<any[]>([]);
+  const [preview, setPreview] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => {
+    setBusinessId(localStorage.getItem("sheszo.businessId") ?? "");
+    setOrgId(localStorage.getItem("sheszo.orgId") ?? "");
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!businessId) return;
+    setLoading(true); setError("");
+    try {
+      localStorage.setItem("sheszo.businessId", businessId);
+      localStorage.setItem("sheszo.orgId", orgId);
+      const res = await api<any>(`/businesses/${businessId}/configuration`);
+      setData(res);
+      if (orgId) setLocations(await api<any[]>(`/organizations/${orgId}/locations`).catch(() => []));
+      if (res.configuration?.id) setVersions(await api<any[]>(`/agents/${res.configuration.id}/versions`).catch(() => []));
+    } catch (e: any) { setError(e.message); }
+    finally { setLoading(false); }
+  }, [businessId, orgId]);
+  useEffect(() => { if (businessId) void load(); }, [load, businessId]);
+
+  const cfg = data?.configuration;
+  const doc = cfg?.draft;
+  const revision = cfg?.draftVersion?.revision ?? 1;
+
+  async function saveDoc(next: any) {
+    const res = await api<any>(`/businesses/${businessId}/configuration/draft`, {
+      method: "PUT", body: JSON.stringify({ config: next, expectedRevision: revision }),
+    });
+    setData({ ...data, configuration: { ...cfg, draft: next, draftVersion: res.version } });
+    setNotice("Draft saved — live agent unchanged until publish.");
+  }
+  async function doPreview(language: string) {
+    setError("");
+    try { setPreview(await api(`/businesses/${businessId}/configuration/preview`, { method: "POST", body: JSON.stringify({ language, source: "draft" }) })); }
+    catch (e: any) { setError(e.message); }
+  }
+  async function doPublish() {
+    setConfirmPublish(false); setError("");
+    try {
+      await api(`/businesses/${businessId}/configuration/publish`, { method: "POST", body: "{}" });
+      setNotice("Published — the live agent now uses this version.");
+      await load();
+    } catch (e: any) { setError(e.message); }
+  }
+  async function doRollback(versionId: string) {
+    setError("");
+    try {
+      await api(`/agents/${cfg.id}/rollback/${versionId}`, { method: "POST", body: "{}" });
+      setNotice("Rolled back to the selected version.");
+      await load();
+    } catch (e: any) { setError(e.message); }
+  }
+
+  return (
+    <main className="shell">
+      <div className="topbar">
+        <div className="brand">Sheszo <span>Admin Studio</span></div>
+        <div className="row">
+          {!DEV_AUTH && <button className="ghost" onClick={() => void signInWithGoogle()}>Sign in with Google</button>}
+          <button className="ghost" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+            {theme === "light" ? "Night" : "Day"}
+          </button>
+        </div>
+      </div>
+      <section className="card">
+        <div className="grid">
+          <label className="field"><span>Business ID</span>
+            <input value={businessId} onChange={(e) => setBusinessId(e.target.value)} placeholder="Business UUID from the API" /></label>
+          <label className="field"><span>Organization ID (for locations)</span>
+            <input value={orgId} onChange={(e) => setOrgId(e.target.value)} placeholder="Organization UUID" /></label>
+        </div>
+        <button className="primary" disabled={loading || !businessId} onClick={() => void load()}>
+          {loading ? "Loading…" : "Load configuration"}
+        </button>
+        {DEV_AUTH && <p className="muted">Dev auth mode (NEXT_PUBLIC_DEV_AUTH) — API must run with AUTH_DISABLED locally.</p>}
+        {error && <p className="error">{error}</p>}
+        {notice && <p className="muted" role="status">{notice}</p>}
+      </section>
+
+      <nav className="tabs">{TABS.map((t) => (
+        <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>{t}</button>
+      ))}</nav>
+
+      {!doc && !loading && <section className="card"><p className="muted">
+        {data ? "This business has no agent configuration yet — create one via the API (preset or custom), then reload."
+              : "Enter a business ID to load its real configuration from the API. No mock data is shown."}
+      </p></section>}
+
+      {doc && tab === "Business profile" && (
+        <section className="card"><h2>Business profile</h2>
+          <p><strong>{data.business?.name}</strong> · type: {data.business?.vertical} · status: {data.business?.status}</p>
+          <h3>Locations</h3>
+          {locations.length ? <table><tbody>{locations.map((l: any) => (
+            <tr key={l.id}><td>{l.name}</td><td>{l.timezone}</td><td>{l.address ?? ""}</td></tr>))}</tbody></table>
+            : <p className="muted">No locations loaded (set organization ID).</p>}
+          <h3>Business hours (draft)</h3>
+          <table><tbody>{(doc.businessHours ?? []).map((h: any) => (
+            <tr key={h.day}><td>{h.day}</td><td>{h.closed ? "Closed" : `${h.open}–${h.close}`}</td></tr>))}</tbody></table>
+        </section>
+      )}
+
+      {doc && tab === "Words & scripts" && (
+        <>
+          <AgentEditor businessId={businessId} doc={doc} revision={revision}
+            onSaved={(next, rev) => setData({ ...data, configuration: { ...cfg, draft: next, draftVersion: { ...cfg.draftVersion, revision: rev } } })} />
+          <section className="card"><h2>Qualification questions</h2>
+            {(doc.qualificationQuestions ?? []).length
+              ? <ol>{doc.qualificationQuestions.map((q: any) => <li key={q.id}>{q.prompt.en} <span className="muted">/ {q.prompt.es}</span></li>)}</ol>
+              : <p className="muted">No questions configured.</p>}
+            <p className="muted">Fallback EN: {doc.fallback?.en}<br />Fallback ES: {doc.fallback?.es}</p>
+          </section>
+        </>
+      )}
+
+      {doc && tab === "Services & offers" && (
+        <section className="card"><h2>Services & offers</h2>
+          <table><thead><tr><th>Service</th><th>Duration</th><th>Price</th><th>Deposit</th><th>Resource</th></tr></thead>
+          <tbody>{(doc.services ?? []).map((s: any, i: number) => (
+            <tr key={s.id}><td>{s.name.en}</td>
+              <td><input type="number" style={{ width: 80 }} value={s.durationMinutes ?? ""}
+                onChange={(e) => { const next = structuredClone(doc); next.services[i].durationMinutes = Number(e.target.value) || undefined; void saveDoc(next).catch((err) => setError(err.message)); }} /></td>
+              <td>{s.price ? `${s.price.kind === "from" ? "from " : ""}$${(s.price.amountCents / 100).toFixed(2)}` : s.priceNote?.en ?? "—"}</td>
+              <td>{s.deposit?.required ? (s.deposit.percent ? `${s.deposit.percent}%` : "Required") : "None"}</td>
+              <td>{s.resourceSelection?.label?.en ?? "—"}</td></tr>))}</tbody></table>
+          <h3>Offers</h3>
+          {(doc.offers ?? []).length ? <ul>{doc.offers.map((o: any) => <li key={o.id}>{o.title.en} — {o.description.en}</li>)}</ul>
+            : <p className="muted">No offers configured.</p>}
+        </section>
+      )}
+
+      {doc && tab === "Rules & approvals" && (
+        <section className="card"><h2>Rules & approvals</h2>
+          <p>Booking: {doc.rules?.booking?.enabled ? "enabled" : "disabled"} · confirmation {doc.rules?.booking?.requireConfirmation ? "required" : "not required"}
+            · lead time {doc.rules?.booking?.leadTimeHours}h · deposit collection {doc.rules?.booking?.collectDeposit ? "on" : "off"}</p>
+          <p>Follow-up: max {doc.rules?.followUp?.maxAttempts} attempts · quiet {doc.rules?.followUp?.quietHoursStart}–{doc.rules?.followUp?.quietHoursEnd}</p>
+          <h3>Escalation triggers</h3>
+          <div className="row">{["emergency","explicit_human_request","angry_customer","low_confidence","sensitive_or_financial","clinical_or_legal_advice","complaint"].map((t) => (
+            <label key={t} className="row"><input type="checkbox" checked={(doc.escalation?.triggers ?? []).includes(t)}
+              onChange={(e) => { const next = structuredClone(doc);
+                next.escalation.triggers = e.target.checked ? [...next.escalation.triggers, t] : next.escalation.triggers.filter((x: string) => x !== t);
+                void saveDoc(next).catch((err) => setError(err.message)); }} />{t}</label>))}</div>
+          <p className="muted">Tool permissions and approvals are managed per connection grant in the Connector Engine; the agent can never grant itself permissions.</p>
+        </section>
+      )}
+
+      {tab === "Workflows" && (
+        <section className="card"><h2>Workflows</h2>
+          <p className="muted">No workflows yet. The workflow engine (triggers → conditions → actions: follow-ups,
+          reminders, missed-call text-back, review requests) arrives in Phase 5; this screen will list real
+          workflow definitions from the API. Nothing here is mocked.</p>
+        </section>
+      )}
+
+      {doc && tab === "Preview & publish" && (
+        <section className="card"><h2>Preview & publish</h2>
+          <p className="muted">Draft revision {revision}. Saving a draft never changes the live agent — only publish does.
+            Published version: {cfg.publishedVersion?.version_number ?? "none"}.</p>
+          <div className="row">
+            <button className="ghost" onClick={() => void doPreview("en")}>Preview EN</button>
+            <button className="ghost" onClick={() => void doPreview("es")}>Preview ES</button>
+            <button className="primary" onClick={() => setConfirmPublish(true)}>Publish draft</button>
+          </div>
+          {preview && <div><h3>{preview.greeting}</h3><p className="muted">{preview.disclosure}</p>
+            <ul>{(preview.services ?? []).map((s: any) => <li key={s.id}>{s.name}{s.price ? ` · ${s.price.display}` : ""}{s.durationMinutes ? ` · ${s.durationMinutes} min` : ""}</li>)}</ul>
+            <p>Next question: {preview.nextQuestion?.prompt ?? "—"}</p></div>}
+          <h3>Revision history</h3>
+          {versions.length ? <table><tbody>{versions.map((v: any) => (
+            <tr key={v.id}><td>v{v.version_number}</td><td>{v.status}</td><td>rev {v.revision}</td>
+              <td>{v.status === "archived" && <button className="ghost" onClick={() => void doRollback(v.id)}>Roll back</button>}</td></tr>))}</tbody></table>
+            : <p className="muted">No versions loaded.</p>}
+        </section>
+      )}
+
+      {confirmPublish && (
+        <div className="modal-backdrop"><div className="modal" role="dialog" aria-modal="true">
+          <h2>Publish this draft?</h2>
+          <p className="muted">The live agent will immediately use draft revision {revision} for new conversations.
+            The current published version is archived and can be rolled back.</p>
+          <div className="row">
+            <button className="primary" onClick={() => void doPublish()}>Publish</button>
+            <button className="ghost" onClick={() => setConfirmPublish(false)}>Cancel</button>
+          </div>
+        </div></div>
+      )}
+    </main>
+  );
+}

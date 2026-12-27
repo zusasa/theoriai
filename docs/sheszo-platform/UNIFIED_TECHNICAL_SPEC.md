@@ -6,6 +6,13 @@ Sheszo is a configurable, multi-business AI front-desk and business-automation p
 Customer outcome: fewer missed inquiries, more qualified leads, more bookings, automatic follow-ups, human escalation. Promise: "Your business, answered around the clock." Jobs: Answer, Qualify, Book, Follow up, Escalate. Bilingual English/Spanish.
 Surfaces: Landing page = marketing only (no infrastructure/profile/settings). App = customer dashboard + Agent Studio + profile/settings. Platform Admin = Sheszo operations. Developer portal = later.
 
+## 0.1 Five engines (locked 2026-12-27)
+Business Configuration Engine (what the agent may say; presets as data, versioned configs, per-location overrides) · Connector Engine (typed adapters + MCP where useful) · Agent Runtime (separate service; rules/language/intent/permissions) · Workflow Engine (Redis+BullMQ follow-ups/reminders/text-backs) · Multi-tenant Platform (isolation of business/location/employee/conversation/connection/permission). One configurable platform — not 35 apps, not a connector marketplace.
+KEY RULE: agent never connects directly to Gmail/Stripe/Calendar/CRM; it requests an action from the backend Permission & Execution Engine, which checks authorization/approval, retrieves credentials securely, executes the connector, records the result.
+Flow: channels (phone/SMS/web/WhatsApp/social/email) -> Channel Gateway (normalize) -> Agent Runtime -> Permission & Execution Engine -> calendar/CRM/email/payments.
+Hierarchy: account -> businesses (organizations) -> locations -> agents/channels/workflows/connections. Standard config per business type + per-location overrides. Owner/admin all locations; staff/receptionist assigned locations only.
+Stack reconciliation: adopted TS monorepo, Next.js, NestJS, Postgres, Redis+BullMQ, WebSockets, Zod, separate agent runtime, typed adapters+MCP, OpenTelemetry+error tracking, Stripe. Earlier locks retained over pasted plan: Firebase Auth (not Auth.js), Cloud SQL, Cloud Functions 2nd gen + Firebase, Firebase/GCS storage (not S3), Secret Manager/KMS. Prisma: LOCKED DECISION (Romello confirmed 2026-12-27) — keep raw SQL + RLS, no Prisma. pnpm/turbo scaffolded; npm remains verified toolchain until deliberate migration.
+
 ## 1. Architecture
 TypeScript-first modular monolith + independently deployable execution workers. No microservices in V1.
 - Web: Next.js + TypeScript + Tailwind (dashboard, Agent Studio, inbox, connectors, analytics, admin).
@@ -61,8 +68,8 @@ Auth/me; organizations + members + locations; agents + config versions + publish
 
 ## 11. Build order
 Phase 1 Foundation: monorepo, Postgres schema/migrations, auth, orgs/locations, RBAC, API skeleton.
-Phase 2 Agent Studio: presets, config packs, versioning, test chat, publish.
-Phase 3 Connector engine: Google Calendar/Gmail live, grants, approvals, execution, audit.
+Phase 2 Business Configuration Engine / Agent Studio backend: BUILT 2026-12-27 (local, unpushed) — migration 0004 (business_presets seeded for 4 pilot verticals, agent_configs + agent_config_versions draft/published/archived, publish/rollback, per-location override configs, location_assignments), contracts, NestJS endpoints (presets, CRUD, draft update, versions, publish, rollback, deterministic EN/ES preview — no fake AI), RBAC + FORCE RLS, audit. Dashboard UI (Next.js) still to build on this API.
+Phase 3 Connector Engine: BUILT 2026-12-27 (local, unpushed) — migration 0005 (connector_tools registry seeded: google_calendar.list_events/create_event, gmail.search_messages/send_message; connections with AES-256-GCM vault envelope; connection_grants per agent/location/tool with permission level + approval policy; execution_requests with per-org idempotency; approvals; immutable usage_ledger; oauth_states hashed/expiring/single-use), Permission & Execution Engine (validate -> grant -> level -> approval -> rate limit -> adapter outside txn -> usage+audit; idempotent replay; disconnect clears credential), Google Calendar/Gmail real HTTP adapters (token refresh, SSRF host allowlist, redirect refusal, header-injection-safe send), OAuth start/callback (state-hash RLS path; 503 until owner configures Google OAuth client). Verified: 17/17 unit tests, real-Postgres E2E 30/30 as non-owner role.
 Phase 4 Channels + inbox + bookings: website chat, SMS/WhatsApp/phone, unified inbox, booking flow, escalation.
 Phase 5 Automation + analytics + billing: follow-ups, workflows, dashboards, plans/metering.
 Phase 6 Production readiness: security/tenant-isolation/load tests, backups/restore, monitoring, pilot onboarding.
@@ -76,7 +83,16 @@ Landing page (marketing, cleaned 2026-12-27), Firebase demo auth/leads, Function
 Owner decisions: first pilot business type, domain, Stripe/pricing, legal/banking/tax, budget, pilot customers, outreach authority.
 
 ## 14. Locked platform: Firebase + Google Cloud (2026-12-27)
-Romello decision: Firebase and Google Cloud. Mapping: Firebase Auth (identity), Firestore (realtime/app data, demo leads), Firebase Storage, Firebase Hosting/App Hosting or Vercel landing, Cloud Run (TypeScript API + agent runtime + connector/execution workers), Cloud SQL for PostgreSQL (relational core: orgs, grants, bookings, billing ledger), Memorystore Redis, Cloud Tasks/Pub/Sub (jobs/webhooks), Cloud Storage, Secret Manager + Cloud KMS (credentials), Cloud Logging/Monitoring/Error Reporting. Firebase Functions prototype migrates into Cloud Run services; no AWS.
+Romello decision: Firebase and Google Cloud. Mapping: Firebase Auth (identity), Firestore (realtime/app data, demo leads), Firebase Storage, Firebase Hosting/App Hosting or Vercel landing, Cloud Functions 2nd gen (NestJS API via firebase-functions onRequest; scheduled/queue functions for workflow/connector workers via Cloud Tasks/Pub/Sub; BullMQ only with Memorystore Redis), Cloud SQL for PostgreSQL (relational core: orgs, grants, bookings, billing ledger), Memorystore Redis, Cloud Tasks/Pub/Sub (jobs/webhooks), Cloud Storage, Secret Manager + Cloud KMS (credentials), Cloud Logging/Monitoring/Error Reporting. Platform API deploys as its own functions codebase alongside the prototype; no AWS.
 Database core locked 2026-12-27: Firebase Auth + Cloud SQL PostgreSQL core, Firestore for realtime/app data.
 
 Pilot verticals locked 2026-12-27, in order: 1) home service contractors, 2) lawyers, 3) yoga studios, 4) dental practices. Lawyers: intake/qualification/booking only, no legal advice. Dental: scheduling/reminders/intake, no diagnosis/treatment advice, escalate clinical questions.
+
+## 15. Entity mapping (starter Prisma schema reconciled 2026-12-27)
+Romello confirmed: keep raw SQL + RLS, no Prisma (locked). The starter schema's entities map onto the existing/Phase 3 tables; its own pre-production adds (composite tenant FKs, location memberships, FORCE RLS) already exist here.
+- Exist: User=`users`, Organization=`organizations`, Member=`organization_members` (+`location_assignments`), BusinessPreset=`business_presets`, Agent=`agent_configs`, AgentVersion=`agent_config_versions`, AuditEvent=`audit_logs`.
+- Phase 3 (built): Connection=`connections`, SecretReference=the AES-256-GCM envelope columns on `connections` (ciphertext/IV/tag/key version; plaintext never stored or returned), AgentGrant=`connection_grants`, ApprovalRequest=`approvals`, ToolExecution=`execution_requests`, UsageEvent=`usage_ledger` (immutable), plus `connector_tools` registry and `oauth_states`.
+- Phase 4: ChannelEndpoint, Conversation, Message, Lead, Booking.
+- Phase 5: Workflow, WorkflowRun, subscriptions/billing.
+Organization vs Business: today `organizations` combines account + business. Before Phase 4 multi-business accounts, add an explicit `businesses` layer under organization (account -> businesses -> locations) via additive migration: create `businesses`, backfill one business per organization, add nullable `business_id` to locations/agent_configs/connections, backfill, then enforce NOT NULL + composite FKs + RLS; API keeps organization scoping until the cutover. Do not destabilize Phase 3 for this.
+Roles: ours owner/admin/staff/read_only are kept (starter OWNER/ADMIN/MANAGER/STAFF). MANAGER is a future alias consideration (likely staff + location-scoped admin rights), not a rename.

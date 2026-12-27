@@ -1,3 +1,12 @@
-# Web app (Phase 2 — Agent Studio)
-Roadmap surface, intentionally not built in Phase 1. Entry criteria: Phase 1 API deployed, Firebase Auth enabled, domain chosen.
-Build here: Next.js + TypeScript + Tailwind customer dashboard (overview, Agent Studio, connectors, inbox, bookings, analytics, profile/settings). Landing page stays a separate marketing surface; profile/settings live in this app only.
+# Sheszo Admin Studio (Next.js + React + TypeScript)
+Screens: Business profile, Words & scripts (AgentEditor: typed draft state,
+generic update<K>, autosave PUT /v1/businesses/:businessId/configuration/draft
+with expectedRevision, saving/saved/error/conflict states), Services & offers,
+Rules & approvals, Workflows (honest empty state until definitions exist),
+Preview & publish (preview EN/ES, publish confirmation, revision history,
+rollback). Theme: white/black/sky-blue glass, day/night. No mock data — real
+API calls with loading/empty/error states; frontend calls API only, never DB.
+Auth: Firebase ID token (NEXT_PUBLIC_FIREBASE_* + Google sign-in) or documented
+dev mode NEXT_PUBLIC_DEV_AUTH=true matching API AUTH_DISABLED locally.
+Env: NEXT_PUBLIC_API_URL (default http://localhost:3001/v1).
+Run: npm install && npm run build (verified) / npm run dev.

@@ -1,0 +1,6 @@
+{
+  "name": "@sheszo/agent-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Separate agent runtime service: Channel Gateway events -> rules/language/intent -> action requests to the Permission & Execution Engine. Never holds provider credentials."
+}

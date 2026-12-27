@@ -1,0 +1,6 @@
+{
+  "name": "@sheszo/widget",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Embeddable website chat widget that talks to the Channel Gateway; configured per business/location from published agent config."
+}

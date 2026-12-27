@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { createHash, randomBytes, randomUUID } from "crypto";
 import type { PoolClient } from "pg";
-import { AcceptInvitation, CreateLocation, CreateOrganization, InviteMember, UpdateMemberRole, hasRole, type AuthUser, type Role } from "@sheszo/contracts";
+import { AcceptInvitation, CreateLocation, CreateOrganization, InviteMember, SetLocationAssignments, UpdateMemberRole, hasRole, type AuthUser, type Role } from "@sheszo/contracts";
 import { DatabaseService } from "../database/database.service";
 @Injectable() export class OrganizationsService {
   constructor(private db: DatabaseService) {}
@@ -77,8 +77,42 @@ import { DatabaseService } from "../database/database.service";
     });
   }
   async listLocations(user: AuthUser, orgId: string) {
-    return this.withOrg(user, orgId, "read_only", async (c) =>
-      (await c.query("SELECT * FROM locations WHERE organization_id=$1 ORDER BY created_at", [orgId])).rows);
+    // Owner/admin see all locations; staff/read_only only assigned locations.
+    return this.withOrg(user, orgId, "read_only", async (c, userId, role) => {
+      if (role === "owner" || role === "admin")
+        return (await c.query("SELECT * FROM locations WHERE organization_id=$1 ORDER BY created_at", [orgId])).rows;
+      return (await c.query(
+        `SELECT l.* FROM locations l JOIN location_assignments a ON a.location_id=l.id
+         WHERE l.organization_id=$1 AND a.organization_id=$1 AND a.user_id=$2 ORDER BY l.created_at`,
+        [orgId, userId])).rows;
+    });
+  }
+  async getLocationAssignments(user: AuthUser, orgId: string, memberId: string) {
+    const targetId = this.uuid(memberId, "member id");
+    return this.withOrg(user, orgId, "admin", async (c) => {
+      const member = (await c.query("SELECT role FROM organization_members WHERE organization_id=$1 AND user_id=$2", [orgId, targetId])).rows[0];
+      if (!member) throw new NotFoundException("Member not found");
+      const rows = (await c.query("SELECT location_id FROM location_assignments WHERE organization_id=$1 AND user_id=$2", [orgId, targetId])).rows;
+      return { memberId: targetId, role: member.role, allLocations: member.role === "owner" || member.role === "admin", locationIds: rows.map((r: any) => r.location_id) };
+    });
+  }
+  async setLocationAssignments(user: AuthUser, orgId: string, memberId: string, body: unknown) {
+    const input = this.parse<{ locationIds: string[] }>(SetLocationAssignments, body);
+    const targetId = this.uuid(memberId, "member id");
+    return this.withOrg(user, orgId, "admin", async (c, userId) => {
+      const member = (await c.query("SELECT role FROM organization_members WHERE organization_id=$1 AND user_id=$2", [orgId, targetId])).rows[0];
+      if (!member) throw new NotFoundException("Member not found");
+      const ids = [...new Set(input.locationIds)];
+      if (ids.length) {
+        const found = (await c.query("SELECT id FROM locations WHERE organization_id=$1 AND id = ANY($2::uuid[])", [orgId, ids])).rows;
+        if (found.length !== ids.length) throw new BadRequestException("Every locationId must belong to this organization");
+      }
+      await c.query("DELETE FROM location_assignments WHERE organization_id=$1 AND user_id=$2", [orgId, targetId]);
+      for (const locationId of ids)
+        await c.query("INSERT INTO location_assignments(organization_id,user_id,location_id) VALUES($1,$2,$3)", [orgId, targetId, locationId]);
+      await this.audit(c, orgId, userId, "member.location_assignments_updated", "member", targetId);
+      return { memberId: targetId, role: member.role, allLocations: member.role === "owner" || member.role === "admin", locationIds: ids };
+    });
   }
   async listMembers(user: AuthUser, orgId: string) {
     return this.withOrg(user, orgId, "read_only", async (c) =>

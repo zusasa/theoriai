@@ -8,4 +8,11 @@ describe("config validation", () => {
     expect(() => loadConfig({ ...base, PLATFORM_ADMIN_EMAILS: "zedure@gmail" })).toThrow(/incomplete/);
     expect(() => loadConfig({ ...base, PORT: "99999" })).toThrow(/PORT/);
   });
+  it("validates vault key and Google OAuth config (Phase 3)", () => {
+    expect(() => loadConfig({ ...base, CREDENTIAL_ENCRYPTION_KEY: "too-short" })).toThrow(/CREDENTIAL_ENCRYPTION_KEY/);
+    expect(() => loadConfig({ ...base, NODE_ENV: "production" })).toThrow(/CREDENTIAL_ENCRYPTION_KEY is required/);
+    expect(loadConfig({ ...base, CREDENTIAL_ENCRYPTION_KEY: "a".repeat(64) }).credentialKeyVersion).toBe(1);
+    expect(() => loadConfig({ ...base, GOOGLE_OAUTH_CLIENT_ID: "only-id" })).toThrow(/Google OAuth requires/);
+    expect(() => loadConfig({ ...base, EXECUTION_RATE_LIMIT_PER_MINUTE: "0" })).toThrow(/RATE_LIMIT/);
+  });
 });

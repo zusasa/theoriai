@@ -3,5 +3,8 @@ import { HealthController } from "./health/health.controller";
 import { DatabaseModule } from "./database/database.module";
 import { OrganizationsModule } from "./organizations/organizations.module";
 import { AdminController } from "./admin/admin.controller";
-@Module({ imports: [DatabaseModule, OrganizationsModule], controllers: [HealthController, AdminController] })
+import { AgentConfigsModule } from "./agent-configs/agent-configs.module";
+import { ConnectorsModule } from "./connectors/connectors.module";
+import { ChannelsModule } from "./channels/channels.module";
+@Module({ imports: [DatabaseModule, OrganizationsModule, AgentConfigsModule, ConnectorsModule, ChannelsModule], controllers: [HealthController, AdminController] })
 export class AppModule {}

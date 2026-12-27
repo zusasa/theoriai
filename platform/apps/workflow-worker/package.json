@@ -1,0 +1,6 @@
+{
+  "name": "@sheszo/workflow-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BullMQ worker for follow-ups, reminders, missed-call text-backs, review requests (Redis-backed)."
+}

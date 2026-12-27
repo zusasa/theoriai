@@ -1,0 +1,47 @@
+import { Body, Controller, Get, Header, Headers, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { WIDGET_JS } from "./widget-script";
+import type { AuthUser } from "@sheszo/contracts";
+import { FirebaseAuthGuard } from "../auth/firebase-auth.guard";
+import { CurrentUser } from "../common/current-user.decorator";
+import { ChannelsService } from "./channels.service";
+
+/** Public channel gateway: widget key / webhook secret auth, no Firebase. */
+@Controller()
+export class ChannelGatewayController {
+  constructor(private svc: ChannelsService) {}
+  @Get("widget.js") @Header("content-type", "application/javascript") @Header("cache-control", "public, max-age=3600")
+  widgetJs() { return WIDGET_JS; }
+  @Get("widget/:publicKey/config")
+  widgetConfig(@Param("publicKey") k: string) { return this.svc.widgetConfig(k); }
+  @Post("widget/:publicKey/messages")
+  widget(@Param("publicKey") k: string, @Body() b: unknown) { return this.svc.widgetMessage(k, b); }
+  @Post("channels/webhook/:endpointId")
+  webhook(@Param("endpointId") id: string, @Headers("x-sheszo-secret") s: string | undefined, @Body() b: unknown) {
+    return this.svc.webhookMessage(id, s, b);
+  }
+}
+
+@UseGuards(FirebaseAuthGuard) @Controller("organizations/:orgId")
+export class ChannelsController {
+  constructor(private svc: ChannelsService) {}
+  @Post("channel-endpoints") createEndpoint(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Body() b: unknown) { return this.svc.createEndpoint(u, o, b); }
+  @Get("channel-endpoints") listEndpoints(@CurrentUser() u: AuthUser, @Param("orgId") o: string) { return this.svc.listEndpoints(u, o); }
+  @Post("channel-endpoints/:endpointId/simulate") simulate(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("endpointId") e: string, @Body() b: unknown) { return this.svc.simulate(u, o, e, b); }
+  @Get("conversations") conversations(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Query("status") s?: string) { return this.svc.listConversations(u, o, s); }
+  @Get("conversations/:id") conversation(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string) { return this.svc.getConversation(u, o, id); }
+  @Post("conversations/:id/reply") reply(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string, @Body() b: unknown) { return this.svc.reply(u, o, id, b); }
+  @Patch("conversations/:id") updateConversation(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string, @Body() b: unknown) { return this.svc.updateConversation(u, o, id, b); }
+  @Get("leads") leads(@CurrentUser() u: AuthUser, @Param("orgId") o: string) { return this.svc.listLeads(u, o); }
+  @Patch("leads/:id") updateLead(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string, @Body() b: unknown) { return this.svc.updateLead(u, o, id, b); }
+  @Get("bookings") bookings(@CurrentUser() u: AuthUser, @Param("orgId") o: string) { return this.svc.listBookings(u, o); }
+  @Post("bookings") createBooking(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Body() b: unknown) { return this.svc.createBooking(u, o, b); }
+  @Post("bookings/:id/cancel") cancelBooking(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string) { return this.svc.cancelBooking(u, o, id); }
+  @Post("bookings/:id/reschedule") reschedule(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string, @Body() b: unknown) { return this.svc.rescheduleBooking(u, o, id, b); }
+  @Get("analytics") analytics(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Query("days") d?: string) { return this.svc.analytics(u, o, Number(d ?? 30)); }
+  @Post("workflows") createWorkflow(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Body() b: unknown) { return this.svc.createWorkflow(u, o, b); }
+  @Get("workflows") workflows(@CurrentUser() u: AuthUser, @Param("orgId") o: string) { return this.svc.listWorkflows(u, o); }
+  @Post("workflows/:id/trigger") trigger(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string, @Body() b: unknown) { return this.svc.triggerWorkflow(u, o, id, b); }
+  @Get("workflow-runs") runs(@CurrentUser() u: AuthUser, @Param("orgId") o: string) { return this.svc.listWorkflowRuns(u, o); }
+  @Post("workflow-runs/process-due") processDue(@CurrentUser() u: AuthUser, @Param("orgId") o: string) { return this.svc.processDueWorkflowRuns(u, o); }
+  @Post("workflow-runs/:id/cancel") cancelRun(@CurrentUser() u: AuthUser, @Param("orgId") o: string, @Param("id") id: string) { return this.svc.cancelWorkflowRun(u, o, id); }
+}
